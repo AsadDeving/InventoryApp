@@ -43,6 +43,7 @@ fun initKoinIos(
                 single { ApiConfig(baseUrl = baseUrl, appVersion = appVersion) }
                 single { ScanConfig(qrDomains.toSet()) }
                 single { scanFeedback }
+                single<app.cash.sqldelight.db.SqlDriver> { uz.ttpu.inventar.data.local.openIosDatabase() }
             },
         ),
     )

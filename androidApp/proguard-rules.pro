@@ -9,3 +9,7 @@
 -keep class com.google.android.gms.internal.mlkit_vision_barcode_bundled.** { *; }
 -keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
 -keep class com.google.android.gms.internal.mlkit_common.** { *; }
+
+# K4.1 SQLCipher: native code calls back into these classes by name (JNI); R8 must not rename or drop them.
+-keep class net.zetetic.database.** { *; }
+-keep class net.zetetic.database.sqlcipher.** { *; }

@@ -1,6 +1,12 @@
 package uz.ttpu.inventar.di
 
 import org.koin.dsl.module
+import uz.ttpu.inventar.data.local.LocalDatabase
+import uz.ttpu.inventar.data.local.OutboxRepositoryImpl
+import uz.ttpu.inventar.data.remote.CountingApi
+import uz.ttpu.inventar.data.repository.CountingRepositoryImpl
+import uz.ttpu.inventar.domain.counting.CountingRepository
+import uz.ttpu.inventar.domain.sync.OutboxRepository
 import uz.ttpu.inventar.data.repository.PushRepositoryImpl
 import uz.ttpu.inventar.domain.push.PushRepository
 import uz.ttpu.inventar.data.remote.GateApi
@@ -66,4 +72,11 @@ val networkModule = module {
     single { GateApi(get()) }
     single<GateRepository> { GateRepositoryImpl(get()) }
     single<PushRepository> { PushRepositoryImpl(get(), get()) }
+
+    // K4.1 offline database (the platform module supplies the SqlDriver).
+    single { LocalDatabase(get()) }
+    single { OutboxRepositoryImpl(get()) }
+    single<OutboxRepository> { get<OutboxRepositoryImpl>() }
+    single { CountingApi(get()) }
+    single<CountingRepository> { CountingRepositoryImpl(get(), get(), get()) }
 }

@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     // Swift interop (plan): StateFlow -> AsyncSequence, sealed classes -> Swift enums. Runs only when linking iOS.
     alias(libs.plugins.skie)
+    // K4.1 offline database (NFT-1.5, NFT-2.5): typed SQL for Android and iOS.
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -47,12 +49,18 @@ kotlin {
             implementation(libs.ktor.serialization.json)
             implementation(libs.kotlinx.serialization.json)
             api(libs.kotlinx.datetime) // dates in domain rules (permit expiry, session dates)
+            implementation(libs.sqldelight.coroutines)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.sqldelight.android.driver)
+            // K4.1 / K6.1: the database file is encrypted with SQLCipher; the key lives in the Keystore-backed SecureStore.
+            implementation(libs.sqlcipher.android)
+            implementation(libs.androidx.sqlite)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
+            implementation(libs.sqldelight.native.driver)
             implementation(libs.multiplatform.settings)
         }
         commonTest.dependencies {
@@ -61,6 +69,21 @@ kotlin {
             implementation(libs.turbine)
             implementation(libs.koin.test)
             implementation(libs.ktor.client.mock)
+        }
+        getByName("androidHostTest").dependencies {
+            // Real SQLite on the JVM so DB tests run the same SQL as the phone.
+            implementation(libs.sqldelight.sqlite.driver)
+        }
+    }
+}
+
+sqldelight {
+    databases {
+        create("InventarDatabase") {
+            packageName.set("uz.ttpu.inventar.data.local.db")
+            // Schema history for upgrades (NFT-2.5: data must survive app updates, not only reboots).
+            schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
+            verifyMigrations.set(true)
         }
     }
 }

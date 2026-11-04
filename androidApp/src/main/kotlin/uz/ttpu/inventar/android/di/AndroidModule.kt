@@ -1,7 +1,9 @@
 package uz.ttpu.inventar.android.di
 
 import org.koin.android.ext.koin.androidContext
+import app.cash.sqldelight.db.SqlDriver
 import org.koin.dsl.module
+import uz.ttpu.inventar.data.local.openEncryptedDatabase
 import uz.ttpu.inventar.android.BuildConfig
 import uz.ttpu.inventar.android.scan.AndroidScanFeedback
 import uz.ttpu.inventar.android.scan.AndroidScanner
@@ -20,4 +22,6 @@ val androidModule = module {
     single { AndroidScanner() }
     single<Scanner> { get<AndroidScanner>() }
     single<ScanFeedback> { AndroidScanFeedback(androidContext()) }
+    // K4.1/K6.1: encrypted offline database.
+    single<SqlDriver> { openEncryptedDatabase(androidContext(), get()) }
 }

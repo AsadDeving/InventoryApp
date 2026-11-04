@@ -35,6 +35,7 @@ class SharedModuleTest {
             single { ApiConfig(baseUrl = "https://test.local/", appVersion = "test") }
             single { ScanConfig(setOf("inventar.ttpu.uz")) }
             single<Scanner> { object : Scanner { override val scans = emptyFlow<RawScan>() } }
+            single<app.cash.sqldelight.db.SqlDriver> { uz.ttpu.inventar.testing.testSqlDriver() }
             single<ScanFeedback> { object : ScanFeedback { override fun success() {}; override fun warning() {}; override fun error() {} } }
         }
         val koin = initKoin(extraModules = listOf(platformModule)) { allowOverride(true) }.koin
@@ -52,6 +53,7 @@ class SharedModuleTest {
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.gate.GateViewModel>())
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.shell.ShellViewModel>())
         assertNotNull(koin.get<uz.ttpu.inventar.domain.push.PushTokenSync>())
+        assertNotNull(koin.get<uz.ttpu.inventar.domain.counting.CountingRepository>())
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.issue.IssueViewModel> { org.koin.core.parameter.parametersOf(uz.ttpu.inventar.domain.movement.MovementKind.TRANSFER) })
     }
 }
