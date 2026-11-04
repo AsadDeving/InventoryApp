@@ -46,5 +46,6 @@ class SharedModuleTest {
         assertNotNull(koin.get<uz.ttpu.inventar.feature.item.ItemCardViewModel>())
         assertNotNull(koin.get<uz.ttpu.inventar.domain.label.LabelVerifier>())
         assertNotNull(koin.get<uz.ttpu.inventar.feature.labeling.InitialLabelingViewModel>())
+        assertNotNull(koin.get<uz.ttpu.inventar.feature.issue.IssueViewModel>())
     }
 }

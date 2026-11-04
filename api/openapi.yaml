@@ -208,6 +208,97 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/InitialLabelingAccepted' }
         '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/employees:
+    get:
+      operationId: searchEmployees
+      summary: Find a recipient by name (data from the HR system, TZ 7.1)
+      parameters:
+        - { name: query, in: query, required: true, schema: { type: string, minLength: 2 } }
+      responses:
+        '200':
+          description: Matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/EmployeeSummary' }
+  /api/v1/issues:
+    post:
+      operationId: issueItem
+      summary: Warehouse issues an item to a room and recipient; item becomes IN_TRANSIT (FT-5.1, FT-5.2). Idempotent on clientId.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IssueRequest' }
+      responses:
+        '200':
+          description: Issued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IssueCreated' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/v1/acceptances/pending:
+    get:
+      operationId: pendingAcceptances
+      summary: Items issued to the current user, waiting for confirmation (FT-5.3, FT-14.2)
+      responses:
+        '200':
+          description: Pending list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PendingAcceptance' }
+  /api/v1/acceptances/{issueId}/otp:
+    post:
+      operationId: requestAcceptanceCode
+      summary: Send a one-time confirmation code to the recipient (FT-5.3)
+      parameters:
+        - { name: issueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Code sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OtpSent' }
+  /api/v1/acceptances/{issueId}/confirm:
+    post:
+      operationId: confirmAcceptance
+      parameters:
+        - { name: issueId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, clientId]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+                clientId: { type: string, format: uuid }
+      responses:
+        '204': { description: 'Accepted: item IN_USE, responsibility moves to the recipient' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/acceptances/{issueId}/reject:
+    post:
+      operationId: rejectAcceptance
+      summary: Reject with a reason; item returns to the warehouse (FT-5.4)
+      parameters:
+        - { name: issueId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason, clientId]
+              properties:
+                reason: { type: string, minLength: 5 }
+                clientId: { type: string, format: uuid }
+      responses:
+        '204': { description: Rejected }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -391,6 +482,46 @@ components:
         linked: { type: integer }
         extras: { type: integer }
         missing: { type: integer }
+    EmployeeSummary:
+      type: object
+      required: [id, fullName]
+      properties:
+        id: { type: string }
+        fullName: { type: string }
+        department: { type: [string, 'null'] }
+        position: { type: [string, 'null'] }
+    IssueRequest:
+      type: object
+      required: [clientId, itemId, roomId, recipientId]
+      description: Either serviceLetterNumber or exceptionNote is required (FT-5.1)
+      properties:
+        clientId: { type: string, format: uuid }
+        itemId: { type: string }
+        roomId: { type: string }
+        recipientId: { type: string }
+        serviceLetterNumber: { type: [string, 'null'] }
+        exceptionNote: { type: [string, 'null'] }
+    IssueCreated:
+      type: object
+      required: [issueId, status]
+      properties:
+        issueId: { type: string }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+    PendingAcceptance:
+      type: object
+      required: [issueId, item, room, fromName, issuedAt]
+      properties:
+        issueId: { type: string }
+        item: { $ref: '#/components/schemas/ItemSummary' }
+        room: { $ref: '#/components/schemas/RoomInfo' }
+        fromName: { type: string }
+        issuedAt: { type: string, format: date-time }
+    OtpSent:
+      type: object
+      required: [sentTo, expiresInSeconds]
+      properties:
+        sentTo: { type: string, example: '+998 ** *** 12 34' }
+        expiresInSeconds: { type: integer }
     Problem:
       type: object
       required: [status, title]

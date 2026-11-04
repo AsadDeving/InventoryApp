@@ -11,6 +11,8 @@ import uz.ttpu.inventar.feature.home.HomeViewModel
 import uz.ttpu.inventar.feature.item.ItemCardViewModel
 import uz.ttpu.inventar.feature.label.LabelVerificationViewModel
 import uz.ttpu.inventar.feature.labeling.InitialLabelingViewModel
+import uz.ttpu.inventar.feature.issue.IssueViewModel
+import uz.ttpu.inventar.feature.acceptance.AcceptanceViewModel
 import uz.ttpu.inventar.feature.login.LoginViewModel
 import uz.ttpu.inventar.feature.root.RootViewModel
 import uz.ttpu.inventar.feature.scan.ScannerViewModel
@@ -68,6 +70,8 @@ class IosScreenScope : ViewModelStoreOwner {
     fun itemCard(): ItemCardViewModel = provider[ItemCardViewModel::class]
     fun labelVerification(): LabelVerificationViewModel = provider[LabelVerificationViewModel::class]
     fun initialLabeling(): InitialLabelingViewModel = provider[InitialLabelingViewModel::class]
+    fun issue(): IssueViewModel = provider[IssueViewModel::class]
+    fun acceptance(): AcceptanceViewModel = provider[AcceptanceViewModel::class]
 
     fun clear() = viewModelStore.clear()
 }
