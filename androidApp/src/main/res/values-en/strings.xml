@@ -176,4 +176,19 @@
     <string name="transfer_note">You stay responsible until the new responsible person confirms.</string>
     <string name="transfer_done">Sent. Waiting for the new responsible person to confirm.</string>
     <string name="transfer_not_in_use">Only items in use can be transferred. Current status: %1$s</string>
+
+    <!-- Fault report (K3.3) -->
+    <string name="fault_open">Report a fault</string>
+    <string name="fault_title">Fault report</string>
+    <string name="fault_description">What is not working?</string>
+    <string name="fault_urgency">Urgency</string>
+    <string name="fault_urgency_low">Low</string>
+    <string name="fault_urgency_normal">Normal</string>
+    <string name="fault_urgency_high">High</string>
+    <string name="fault_add_photo">Add photo</string>
+    <string name="fault_photo_added">Photo added (retake)</string>
+    <string name="fault_send">Send</string>
+    <string name="fault_done">Ticket opened: %1$s</string>
+    <string name="fault_warranty">The item is under warranty. Supplier: %1$s</string>
+    <string name="fault_written_off">Written-off items can\'t get a repair ticket</string>
 </resources>

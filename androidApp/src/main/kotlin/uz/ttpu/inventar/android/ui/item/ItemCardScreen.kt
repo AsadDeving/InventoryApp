@@ -82,7 +82,13 @@ fun StatusChip(status: AccountStatus) {
 
 /** K2.2 item card (FT-8.1, TZ §6.2). Value rows are hidden when the server withholds them (FT-8.7). */
 @Composable
-fun ItemCardScreen(state: ItemCardUiState, onBack: () -> Unit, onChoose: (ItemSummary) -> Unit, onRetry: () -> Unit) {
+fun ItemCardScreen(
+    state: ItemCardUiState,
+    onBack: () -> Unit,
+    onChoose: (ItemSummary) -> Unit,
+    onRetry: () -> Unit,
+    onReportFault: ((String) -> Unit)? = null,
+) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize()) {
             TextButton(onClick = onBack, modifier = Modifier.padding(Spacing.s75).testTag("cardBack")) {
@@ -92,7 +98,7 @@ fun ItemCardScreen(state: ItemCardUiState, onBack: () -> Unit, onChoose: (ItemSu
                 ItemCardUiState.Idle, ItemCardUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                is ItemCardUiState.Loaded -> CardContent(state.card, state.history, state.fromCache)
+                is ItemCardUiState.Loaded -> CardContent(state.card, state.history, state.fromCache, onReportFault)
                 is ItemCardUiState.Choose -> ChooseList(state.matches, onChoose)
                 is ItemCardUiState.NotFound -> Message(stringResource(R.string.card_not_found, state.query))
                 is ItemCardUiState.Error -> Column(Modifier.padding(Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s200)) {
@@ -105,7 +111,7 @@ fun ItemCardScreen(state: ItemCardUiState, onBack: () -> Unit, onChoose: (ItemSu
 }
 
 @Composable
-private fun CardContent(card: ItemCard, history: List<HistoryEntry>, fromCache: Boolean) {
+private fun CardContent(card: ItemCard, history: List<HistoryEntry>, fromCache: Boolean, onReportFault: ((String) -> Unit)?) {
     LazyColumn(
         Modifier.fillMaxSize().testTag("itemCard"),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.s200),
@@ -120,6 +126,12 @@ private fun CardContent(card: ItemCard, history: List<HistoryEntry>, fromCache: 
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s75), verticalAlignment = Alignment.CenterVertically) {
                     Text(card.inventoryNumber, style = InventoryNumberStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     StatusChip(card.status)
+                }
+                // FT-7.1 / NFT-4.3: scan → card → report = 3 taps.
+                if (onReportFault != null && card.status != AccountStatus.WRITTEN_OFF) {
+                    androidx.compose.material3.OutlinedButton(onClick = { onReportFault(card.id) }, modifier = Modifier.fillMaxWidth().testTag("reportFault")) {
+                        Text(stringResource(R.string.fault_open))
+                    }
                 }
             }
         }

@@ -81,6 +81,7 @@ class IosScreenScope : ViewModelStoreOwner {
     fun issue(): IssueViewModel = provider.get(IssueViewModel::class.qualifiedName + ".ISSUE", IssueViewModel::class)
     fun transfer(): IssueViewModel = provider.get(IssueViewModel::class.qualifiedName + ".TRANSFER", IssueViewModel::class)
     fun acceptance(): AcceptanceViewModel = provider[AcceptanceViewModel::class]
+    fun faultReport(): uz.ttpu.inventar.presentation.fault.FaultReportViewModel = provider[uz.ttpu.inventar.presentation.fault.FaultReportViewModel::class]
 
     fun clear() = viewModelStore.clear()
 }
