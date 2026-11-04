@@ -2,7 +2,6 @@ package uz.ttpu.inventar.domain.scan
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /**
@@ -14,17 +13,16 @@ import kotlin.time.TimeSource
  */
 class ScanSession(
     private val parser: QrParser,
-    private val timeSource: TimeSource = TimeSource.Monotonic,
-    private val cameraDebounce: Duration = 1_500.milliseconds,
+    timeSource: TimeSource = TimeSource.Monotonic,
+    cameraDebounce: Duration = 1_500.milliseconds,
 ) {
     private val seen = mutableSetOf<ScanTarget>()
-    private var lastCameraText: String? = null
-    private var lastCameraMark: TimeMark? = null
+    private val debouncer = CameraDebouncer(timeSource, cameraDebounce)
 
     val acceptedCount: Int get() = seen.size
 
     fun submit(scan: RawScan): ScanOutcome {
-        if (scan.source == ScanSource.CAMERA && isCameraRepeat(scan.text)) return ScanOutcome.Ignored
+        if (scan.source == ScanSource.CAMERA && debouncer.isRepeat(scan.text)) return ScanOutcome.Ignored
 
         val target = when (scan.source) {
             ScanSource.MANUAL -> parser.parseManual(scan.text)
@@ -37,14 +35,6 @@ class ScanSession(
     /** Start a new room / new run: forget what was scanned. */
     fun reset() {
         seen.clear()
-        lastCameraText = null
-        lastCameraMark = null
-    }
-
-    private fun isCameraRepeat(text: String): Boolean {
-        val repeat = text == lastCameraText && lastCameraMark?.let { it.elapsedNow() < cameraDebounce } == true
-        lastCameraText = text
-        lastCameraMark = timeSource.markNow()
-        return repeat
+        debouncer.reset()
     }
 }

@@ -146,6 +146,37 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/ItemSummary' }
+  /api/v1/labeling/queue:
+    get:
+      operationId: labelingQueue
+      summary: Items whose label is printed but not yet verified by a scan (FT-4.5)
+      responses:
+        '200':
+          description: Queue for the current warehouse
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ItemSummary' }
+  /api/v1/items/{id}/label-verification:
+    post:
+      operationId: verifyLabel
+      summary: Mark the item "Markirovka qilingan" after its new label was scanned (FT-4.5). Idempotent on clientId.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LabelVerification' }
+      responses:
+        '200':
+          description: Verified (also returned for a repeated clientId)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LabelVerified' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -266,6 +297,18 @@ components:
         type: { type: string, enum: [RECEIPT, ISSUE, TRANSFER, RETURN, REPAIR, COUNT, VALUE, LABEL, OTHER] }
         title: { type: string, example: "Ombordan berildi: B blok, 105-xona" }
         actor: { type: [string, 'null'], example: Dilnoza Yusupova }
+    LabelVerification:
+      type: object
+      required: [scannedCode, clientId]
+      properties:
+        scannedCode: { type: string, example: 'https://inventar.ttpu.uz/a/AV-004311' }
+        clientId: { type: string, format: uuid }
+    LabelVerified:
+      type: object
+      required: [itemId, labeledAt]
+      properties:
+        itemId: { type: string }
+        labeledAt: { type: string, format: date-time }
     Problem:
       type: object
       required: [status, title]

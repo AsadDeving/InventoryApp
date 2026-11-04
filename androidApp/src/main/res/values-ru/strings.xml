@@ -92,4 +92,18 @@
     <string name="card_not_found">Предмет не найден: %1$s</string>
     <string name="card_choose">Найдено несколько предметов, выберите один</string>
     <string name="card_retry">Повторить</string>
+
+    <!-- Label verification (K2.3) -->
+    <string name="label_title">Проверка этикеток</string>
+    <string name="label_open">Проверка этикеток</string>
+    <string name="label_queue_hint">Отсканируйте этикетку или выберите предмет из списка</string>
+    <string name="label_queue_empty">Непроверенных этикеток нет</string>
+    <string name="label_scan_now">Отсканируйте наклеенную этикетку</string>
+    <string name="label_match">Маркировка подтверждена</string>
+    <string name="label_wrong_item">Этикетка другого предмета: %1$s</string>
+    <string name="label_room_code">Это QR-код помещения, отсканируйте этикетку предмета</string>
+    <string name="label_foreign">Это не этикетка TTPU</string>
+    <string name="label_not_in_queue">Этого предмета нет в списке проверки: %1$s</string>
+    <string name="label_verified_count">Проверено сегодня: %1$d</string>
+    <string name="label_change_item">Выбрать другой предмет</string>
 </resources>

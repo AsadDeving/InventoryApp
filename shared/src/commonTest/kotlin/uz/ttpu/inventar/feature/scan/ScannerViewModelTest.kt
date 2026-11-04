@@ -2,7 +2,6 @@ package uz.ttpu.inventar.feature.scan
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -14,7 +13,6 @@ import uz.ttpu.inventar.domain.scan.ScanSession
 import uz.ttpu.inventar.domain.scan.ScanSource
 import uz.ttpu.inventar.domain.scan.ScanTarget
 import uz.ttpu.inventar.platform.ScanFeedback
-import uz.ttpu.inventar.platform.Scanner
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -25,10 +23,6 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScannerViewModelTest {
 
-    private class FakeScanner : Scanner {
-        override val scans = MutableSharedFlow<RawScan>(extraBufferCapacity = 8)
-    }
-
     private class RecordingFeedback : ScanFeedback {
         val events = mutableListOf<String>()
         override fun success() { events += "ok" }
@@ -36,14 +30,13 @@ class ScannerViewModelTest {
         override fun error() { events += "error" }
     }
 
-    private val scanner = FakeScanner()
     private val feedback = RecordingFeedback()
     private lateinit var vm: ScannerViewModel
 
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        vm = ScannerViewModel(scanner, ScanSession(QrParser(setOf("inventar.ttpu.uz"))), feedback)
+        vm = ScannerViewModel(ScanSession(QrParser(setOf("inventar.ttpu.uz"))), feedback)
     }
 
     @AfterTest
@@ -51,9 +44,9 @@ class ScannerViewModelTest {
 
     @Test
     fun hardwareScansGiveFeedbackAndCount() = runTest {
-        scanner.scans.emit(RawScan("https://inventar.ttpu.uz/a/A1", ScanSource.HID))
-        scanner.scans.emit(RawScan("https://inventar.ttpu.uz/a/A1", ScanSource.HID))
-        scanner.scans.emit(RawScan("https://other.org/a/A1", ScanSource.TERMINAL))
+        vm.onScan(RawScan("https://inventar.ttpu.uz/a/A1", ScanSource.HID))
+        vm.onScan(RawScan("https://inventar.ttpu.uz/a/A1", ScanSource.HID))
+        vm.onScan(RawScan("https://other.org/a/A1", ScanSource.TERMINAL))
 
         assertEquals(listOf("ok", "warn", "error"), feedback.events)
         assertEquals(1, vm.state.value.acceptedCount)

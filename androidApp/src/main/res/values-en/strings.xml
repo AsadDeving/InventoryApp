@@ -90,4 +90,18 @@
     <string name="card_not_found">Item not found: %1$s</string>
     <string name="card_choose">Several items match, pick one</string>
     <string name="card_retry">Try again</string>
+
+    <!-- Label verification (K2.3) -->
+    <string name="label_title">Label verification</string>
+    <string name="label_open">Verify labels</string>
+    <string name="label_queue_hint">Scan a label or pick an item from the list</string>
+    <string name="label_queue_empty">No labels waiting for verification</string>
+    <string name="label_scan_now">Scan the label you just stuck on</string>
+    <string name="label_match">Label verified</string>
+    <string name="label_wrong_item">This label belongs to another item: %1$s</string>
+    <string name="label_room_code">That is a room code; scan the item label</string>
+    <string name="label_foreign">This is not a TTPU label</string>
+    <string name="label_not_in_queue">This item is not in the verification list: %1$s</string>
+    <string name="label_verified_count">Verified today: %1$d</string>
+    <string name="label_change_item">Pick another item</string>
 </resources>

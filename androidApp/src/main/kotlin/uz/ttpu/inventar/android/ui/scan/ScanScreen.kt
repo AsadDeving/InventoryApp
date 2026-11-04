@@ -67,6 +67,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import uz.ttpu.inventar.android.R
 import uz.ttpu.inventar.android.scan.AndroidScanner
 import uz.ttpu.inventar.android.scan.CameraScanner
+import uz.ttpu.inventar.android.scan.HardwareScansEffect
 import uz.ttpu.inventar.android.scan.TerminalScanEffect
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.android.ui.theme.InventarThemeExtras
@@ -102,6 +103,7 @@ fun ScanRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val card by cardViewModel.state.collectAsStateWithLifecycle()
     TerminalScanEffect(scanner) // terminals work in every mode
+    HardwareScansEffect(scanner, viewModel::onScan)
 
     // K2.2 / FT-8.1: an item scan (or a re-scan) opens its card straight away — NFT-4.3, one tap from the tab.
     LaunchedEffect(state.last) {
