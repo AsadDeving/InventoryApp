@@ -289,4 +289,22 @@
     <string name="reprint_print">Chop etish</string>
     <string name="reprint_done">Chop etildi. Raqam o\'zgarmadi.</string>
     <string name="reprint_failed">Chop etib bo\'lmadi: %1$s</string>
+
+    <!-- Write-off and repair return (K5.3) -->
+    <string name="wo_open">Hisobdan chiqarishga ariza</string>
+    <string name="wo_title">Hisobdan chiqarish arizasi</string>
+    <string name="wo_reason">Asos</string>
+    <string name="wo_reason_unusable">Yaroqsiz</string>
+    <string name="wo_reason_obsolete">Ma\'naviy eskirgan</string>
+    <string name="wo_reason_lost">Yo\'qolgan</string>
+    <string name="wo_reason_stolen">O\'g\'irlangan</string>
+    <string name="wo_reason_emergency">Favqulodda hodisa</string>
+    <string name="wo_description">Tavsif (belgilar soni kamida: %1$d)</string>
+    <string name="wo_photos_required">Rasmlar: %1$d / %2$d (kamida bitta kerak)</string>
+    <string name="wo_photos_optional">Rasmlar: %1$d / %2$d (ixtiyoriy)</string>
+    <string name="wo_remove_photos">Rasmlarni o\'chirish</string>
+    <string name="wo_not_allowed">Bu holatdagi buyum uchun ariza berib bo\'lmaydi</string>
+    <string name="wo_done">Ariza yuborildi: %1$s</string>
+    <string name="wo_next_steps">Keyingi bosqichlar: texnik ekspertiza → komissiya dalolatnomasi → rektor tasdig\'i.</string>
+    <string name="appr_type_repair_return">Ta\'mirdan qaytdi</string>
 </resources>

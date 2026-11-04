@@ -300,4 +300,22 @@
     <string name="reprint_print">Печать</string>
     <string name="reprint_done">Напечатано. Номер не изменился.</string>
     <string name="reprint_failed">Не удалось напечатать: %1$s</string>
+
+    <!-- Write-off and repair return (K5.3) -->
+    <string name="wo_open">Заявка на списание</string>
+    <string name="wo_title">Заявка на списание</string>
+    <string name="wo_reason">Основание</string>
+    <string name="wo_reason_unusable">Непригоден</string>
+    <string name="wo_reason_obsolete">Морально устарел</string>
+    <string name="wo_reason_lost">Утерян</string>
+    <string name="wo_reason_stolen">Украден</string>
+    <string name="wo_reason_emergency">Чрезвычайное происшествие</string>
+    <string name="wo_description">Описание (минимум символов: %1$d)</string>
+    <string name="wo_photos_required">Фото: %1$d / %2$d (нужно хотя бы одно)</string>
+    <string name="wo_photos_optional">Фото: %1$d / %2$d (необязательно)</string>
+    <string name="wo_remove_photos">Удалить фото</string>
+    <string name="wo_not_allowed">Для предмета в этом статусе заявку подать нельзя</string>
+    <string name="wo_done">Заявка отправлена: %1$s</string>
+    <string name="wo_next_steps">Дальше: техническая экспертиза → акт комиссии → утверждение ректора.</string>
+    <string name="appr_type_repair_return">Возврат из ремонта</string>
 </resources>

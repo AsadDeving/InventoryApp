@@ -288,4 +288,22 @@
     <string name="reprint_print">Print</string>
     <string name="reprint_done">Printed. The ID is unchanged.</string>
     <string name="reprint_failed">Could not print: %1$s</string>
+
+    <!-- Write-off and repair return (K5.3) -->
+    <string name="wo_open">Write-off application</string>
+    <string name="wo_title">Write-off application</string>
+    <string name="wo_reason">Reason</string>
+    <string name="wo_reason_unusable">Unusable</string>
+    <string name="wo_reason_obsolete">Obsolete</string>
+    <string name="wo_reason_lost">Lost</string>
+    <string name="wo_reason_stolen">Stolen</string>
+    <string name="wo_reason_emergency">Emergency</string>
+    <string name="wo_description">Description (minimum length: %1$d)</string>
+    <string name="wo_photos_required">Photos: %1$d / %2$d (at least one needed)</string>
+    <string name="wo_photos_optional">Photos: %1$d / %2$d (optional)</string>
+    <string name="wo_remove_photos">Remove photos</string>
+    <string name="wo_not_allowed">An application can\'t be filed for an item in this status</string>
+    <string name="wo_done">Application sent: %1$s</string>
+    <string name="wo_next_steps">Next: technical expertise → commission act → rector\'s approval.</string>
+    <string name="appr_type_repair_return">Back from repair</string>
 </resources>

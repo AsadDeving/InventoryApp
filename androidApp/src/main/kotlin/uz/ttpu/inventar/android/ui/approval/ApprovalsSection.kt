@@ -47,6 +47,7 @@ fun ApprovalType.label(): Int = when (this) {
     ApprovalType.EXIT_PERMIT -> R.string.appr_type_exit
     ApprovalType.WRITE_OFF -> R.string.appr_type_write_off
     ApprovalType.SERVICE_LETTER -> R.string.appr_type_letter
+    ApprovalType.REPAIR_RETURN -> R.string.appr_type_repair_return
     ApprovalType.OTHER -> R.string.appr_type_other
 }
 
