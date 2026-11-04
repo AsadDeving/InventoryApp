@@ -5,7 +5,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -76,8 +76,11 @@ class ScanLatencyTest {
 
     @AfterTest
     fun tearDown() {
-        vm.viewModelScope.cancel()
-        scope.cancel()
+        // Join, not just cancel: children finishing on Default must not resume on Main after resetMain.
+        runBlocking {
+            vm.viewModelScope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin()
+            scope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin()
+        }
         Dispatchers.resetMain()
     }
 
