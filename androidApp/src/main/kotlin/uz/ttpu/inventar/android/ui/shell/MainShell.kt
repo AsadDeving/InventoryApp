@@ -33,8 +33,8 @@ import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.domain.auth.Role
 import uz.ttpu.inventar.domain.auth.User
-import uz.ttpu.inventar.feature.shell.MainTab
-import uz.ttpu.inventar.feature.shell.tabsFor
+import uz.ttpu.inventar.presentation.shell.MainTab
+import uz.ttpu.inventar.presentation.shell.tabsFor
 
 internal data class TabSpec(@StringRes val label: Int, @DrawableRes val icon: Int, val milestone: String)
 

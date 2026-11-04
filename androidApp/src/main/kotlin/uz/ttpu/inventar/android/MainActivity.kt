@@ -7,7 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import uz.ttpu.inventar.android.ui.root.RootRoute
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
-import uz.ttpu.inventar.feature.root.RootViewModel
+import uz.ttpu.inventar.presentation.root.RootViewModel
 
 /** AppCompatActivity (not ComponentActivity) so per-app language switching works on Android 10–12 (NFT-4.1). */
 class MainActivity : AppCompatActivity() {

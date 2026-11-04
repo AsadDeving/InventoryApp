@@ -81,11 +81,11 @@ import uz.ttpu.inventar.domain.scan.ScanOutcome
 import uz.ttpu.inventar.domain.scan.ScanSource
 import uz.ttpu.inventar.domain.scan.ScanTarget
 import uz.ttpu.inventar.android.ui.item.ItemCardScreen
-import uz.ttpu.inventar.feature.item.ItemCardUiState
-import uz.ttpu.inventar.feature.item.ItemCardViewModel
-import uz.ttpu.inventar.feature.scan.ScanMode
-import uz.ttpu.inventar.feature.scan.ScannerUiState
-import uz.ttpu.inventar.feature.scan.ScannerViewModel
+import uz.ttpu.inventar.presentation.item.ItemCardUiState
+import uz.ttpu.inventar.presentation.item.ItemCardViewModel
+import uz.ttpu.inventar.presentation.scan.ScanMode
+import uz.ttpu.inventar.presentation.scan.ScannerUiState
+import uz.ttpu.inventar.presentation.scan.ScannerViewModel
 
 data class ScanActions(
     val onMode: (ScanMode) -> Unit = {},

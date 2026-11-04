@@ -13,7 +13,7 @@ import uz.ttpu.inventar.core.AppError
 import uz.ttpu.inventar.domain.item.AccountStatus
 import uz.ttpu.inventar.domain.item.ItemSummary
 import uz.ttpu.inventar.domain.label.LabelCheck
-import uz.ttpu.inventar.feature.label.LabelVerificationUiState
+import uz.ttpu.inventar.presentation.label.LabelVerificationUiState
 
 class LabelVerificationScreenTest {
     @get:Rule

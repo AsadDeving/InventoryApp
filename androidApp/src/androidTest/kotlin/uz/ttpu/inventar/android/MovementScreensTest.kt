@@ -20,9 +20,9 @@ import uz.ttpu.inventar.domain.item.TechCondition
 import uz.ttpu.inventar.domain.labeling.RoomInfo
 import uz.ttpu.inventar.domain.movement.EmployeeSummary
 import uz.ttpu.inventar.domain.movement.PendingAcceptance
-import uz.ttpu.inventar.feature.acceptance.AcceptanceUiState
-import uz.ttpu.inventar.feature.issue.IssueStep
-import uz.ttpu.inventar.feature.issue.IssueUiState
+import uz.ttpu.inventar.presentation.acceptance.AcceptanceUiState
+import uz.ttpu.inventar.presentation.issue.IssueStep
+import uz.ttpu.inventar.presentation.issue.IssueUiState
 
 class MovementScreensTest {
     @get:Rule

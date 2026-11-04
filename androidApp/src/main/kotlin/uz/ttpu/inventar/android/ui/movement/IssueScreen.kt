@@ -50,10 +50,10 @@ import uz.ttpu.inventar.android.ui.theme.InventoryNumberStyle
 import uz.ttpu.inventar.android.ui.theme.Radius
 import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.domain.movement.EmployeeSummary
-import uz.ttpu.inventar.feature.issue.IssueNotice
-import uz.ttpu.inventar.feature.issue.IssueStep
-import uz.ttpu.inventar.feature.issue.IssueUiState
-import uz.ttpu.inventar.feature.issue.IssueViewModel
+import uz.ttpu.inventar.presentation.issue.IssueNotice
+import uz.ttpu.inventar.presentation.issue.IssueStep
+import uz.ttpu.inventar.presentation.issue.IssueUiState
+import uz.ttpu.inventar.presentation.issue.IssueViewModel
 
 data class IssueActions(
     val onBack: () -> Unit = {},

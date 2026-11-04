@@ -9,7 +9,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import uz.ttpu.inventar.core.AppError
-import uz.ttpu.inventar.network.asAppError
+import uz.ttpu.inventar.core.asAppError
 import uz.ttpu.inventar.testing.FakeBackend
 import kotlin.test.Test
 import kotlin.test.assertEquals

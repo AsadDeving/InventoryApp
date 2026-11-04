@@ -13,7 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.ttpu.inventar.android.ui.login.LoginRoute
 import uz.ttpu.inventar.android.ui.shell.MainShell
 import uz.ttpu.inventar.domain.auth.SessionState
-import uz.ttpu.inventar.feature.root.RootViewModel
+import uz.ttpu.inventar.presentation.root.RootViewModel
 
 /** Splash → login → app, driven only by the shared SessionState. */
 @Composable

@@ -13,8 +13,8 @@ import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.domain.item.AccountStatus
 import uz.ttpu.inventar.domain.item.ItemSummary
 import uz.ttpu.inventar.domain.labeling.RoomInfo
-import uz.ttpu.inventar.feature.labeling.InitialLabelingUiState
-import uz.ttpu.inventar.feature.labeling.LabelingStep
+import uz.ttpu.inventar.presentation.labeling.InitialLabelingUiState
+import uz.ttpu.inventar.presentation.labeling.LabelingStep
 
 class InitialLabelingScreenTest {
     @get:Rule

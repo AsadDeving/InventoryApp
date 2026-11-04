@@ -40,3 +40,6 @@ sealed class AppError {
 
 /** Carries an [AppError] through code that can only throw (Ktor pipelines). */
 class AppException(val error: AppError) : Exception(error.toString())
+
+/** The [AppError] inside a failed [Result]. Data-layer calls always fail with [AppException]. */
+fun Throwable.asAppError(): AppError = (this as? AppException)?.error ?: AppError.Unknown(message)

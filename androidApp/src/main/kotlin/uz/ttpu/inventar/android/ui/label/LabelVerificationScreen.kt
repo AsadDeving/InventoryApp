@@ -53,8 +53,8 @@ import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.domain.item.AccountStatus
 import uz.ttpu.inventar.domain.item.ItemSummary
 import uz.ttpu.inventar.domain.label.LabelCheck
-import uz.ttpu.inventar.feature.label.LabelVerificationUiState
-import uz.ttpu.inventar.feature.label.LabelVerificationViewModel
+import uz.ttpu.inventar.presentation.label.LabelVerificationUiState
+import uz.ttpu.inventar.presentation.label.LabelVerificationViewModel
 
 data class LabelActions(
     val onBack: () -> Unit = {},

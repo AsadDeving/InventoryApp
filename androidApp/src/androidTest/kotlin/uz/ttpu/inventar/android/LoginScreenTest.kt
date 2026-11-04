@@ -12,7 +12,7 @@ import uz.ttpu.inventar.android.ui.login.LoginActions
 import uz.ttpu.inventar.android.ui.login.LoginScreen
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.core.AppError
-import uz.ttpu.inventar.feature.login.LoginUiState
+import uz.ttpu.inventar.presentation.login.LoginUiState
 
 class LoginScreenTest {
     @get:Rule
