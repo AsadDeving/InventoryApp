@@ -22,5 +22,5 @@ val sharedModule: Module = module {
 fun initKoin(extraModules: List<Module> = emptyList(), appDeclaration: KoinAppDeclaration = {}): KoinApplication =
     startKoin {
         appDeclaration()
-        modules(listOf(sharedModule) + extraModules)
+        modules(listOf(sharedModule, networkModule) + extraModules)
     }
