@@ -32,7 +32,9 @@ android {
         release {
             // TODO(deploy): confirm the production domain with the backend developer.
             buildConfigField("String", "API_BASE_URL", "\"https://inventar.ttpu.uz/\"")
-            isMinifyEnabled = false
+            // R8: smaller APK for cheap phones (TZ §14.2) and harder to reverse-engineer.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
