@@ -12,6 +12,14 @@
     <!-- K3.6: FT-13.x notifications (asked at runtime on Android 13+). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- K5.1: lets the app see whether E-IMZO Mobile can open eimzo:// links (Android 11+ package visibility). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="eimzo" />
+        </intent>
+    </queries>
+
     <application
         android:name=".InventarApp"
         android:allowBackup="false"

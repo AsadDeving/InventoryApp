@@ -10,6 +10,9 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
+import uz.ttpu.inventar.domain.signing.SigningFlow
+import uz.ttpu.inventar.platform.NoSigner
+import uz.ttpu.inventar.platform.Signer
 import uz.ttpu.inventar.domain.sync.SyncScheduler
 import uz.ttpu.inventar.platform.AssumeOnline
 import uz.ttpu.inventar.platform.Connectivity
@@ -83,7 +86,10 @@ val sharedModule: Module = module {
     single<InitialLabelingDraftStore> { SecureInitialLabelingDraftStore(get()) }
     viewModel { InitialLabelingViewModel(get(), get(), get(), get(), get()) }
     viewModel { (kind: MovementKind) -> IssueViewModel(kind, get(), get(), get(), get()) }
-    viewModel { AcceptanceViewModel(get()) }
+    // K5.1: platforms override Signer (Android opens E-IMZO Mobile).
+    single<Signer> { NoSigner }
+    factory { SigningFlow(get(), get()) }
+    viewModel { AcceptanceViewModel(get(), get()) }
     viewModel { FaultReportViewModel(get(), get()) }
     viewModel { MyPropertyViewModel(get(), get()) }
     viewModel { ApprovalsViewModel(get()) }

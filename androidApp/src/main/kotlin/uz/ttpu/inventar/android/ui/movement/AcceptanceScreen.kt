@@ -54,6 +54,7 @@ data class AcceptanceActions(
     val onStartReject: () -> Unit = {},
     val onReason: (String) -> Unit = {},
     val onReject: () -> Unit = {},
+    val onSignWithEimzo: () -> Unit = {},
 )
 
 /** Vazifalar tab, first part (FT-14.2): items issued to me waiting for my confirmation (FT-5.3, FT-5.4). */
@@ -65,6 +66,7 @@ fun AcceptanceRoute(viewModel: AcceptanceViewModel = koinViewModel()) {
         AcceptanceActions(
             viewModel::refresh, viewModel::select, viewModel::close, viewModel::startConfirm, viewModel::onCodeChanged,
             viewModel::confirm, viewModel::startReject, viewModel::onReasonChanged, viewModel::reject,
+            viewModel::confirmWithEimzo,
         ),
     )
 }
@@ -123,11 +125,21 @@ private fun Detail(state: AcceptanceUiState, p: PendingAcceptance, actions: Acce
         Text(stringResource(R.string.acc_responsibility_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         when (state.mode) {
-            AcceptanceMode.VIEW -> Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s100)) {
-                // Two buttons, one tap each (FT-14.2, NFT-4.3).
-                Button(onClick = actions.onStartConfirm, modifier = Modifier.weight(1f).height(48.dp).testTag("accConfirmStart")) { Text(stringResource(R.string.acc_confirm)) }
-                OutlinedButton(onClick = actions.onStartReject, modifier = Modifier.weight(1f).height(48.dp).testTag("accRejectStart")) { Text(stringResource(R.string.acc_reject)) }
+            AcceptanceMode.VIEW -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s100)) {
+                    // Two buttons, one tap each (FT-14.2, NFT-4.3).
+                    Button(onClick = actions.onStartConfirm, modifier = Modifier.weight(1f).height(48.dp).testTag("accConfirmStart")) { Text(stringResource(R.string.acc_confirm)) }
+                    OutlinedButton(onClick = actions.onStartReject, modifier = Modifier.weight(1f).height(48.dp).testTag("accRejectStart")) { Text(stringResource(R.string.acc_reject)) }
+                }
+                // K5.1 / FT-5.3: "code or ERI" — E-IMZO only when the app is installed.
+                if (state.eimzoAvailable) {
+                    OutlinedButton(onClick = actions.onSignWithEimzo, modifier = Modifier.fillMaxWidth().height(48.dp).testTag("accEimzo")) {
+                        Text(stringResource(R.string.acc_sign_eimzo))
+                    }
+                }
+                state.signOutcome?.let { Text(stringResource(R.string.acc_sign_not_done), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("accSignOutcome")) }
             }
+            AcceptanceMode.SIGNING -> Text(stringResource(R.string.acc_signing), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("accSigning"))
             AcceptanceMode.CONFIRM -> {
                 state.otp?.let { Text(stringResource(R.string.acc_code_sent, it.sentTo), style = MaterialTheme.typography.bodyMedium) }
                 OutlinedTextField(
