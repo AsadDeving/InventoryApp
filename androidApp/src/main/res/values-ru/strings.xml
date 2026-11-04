@@ -137,4 +137,36 @@
     <string name="il_no_candidates">Подходящих записей нет</string>
     <string name="il_notice_restored">Восстановлено неотправленное помещение</string>
     <string name="il_discard_room">Отменить помещение</string>
+
+    <!-- Issue and acceptance (K3.1) -->
+    <string name="issue_open">Выдача в подразделение</string>
+    <string name="issue_title">Выдача в подразделение</string>
+    <string name="issue_scan_item">Отсканируйте этикетку выдаваемого предмета</string>
+    <string name="issue_scan_room">Отсканируйте QR-код помещения получателя</string>
+    <string name="issue_item">Предмет</string>
+    <string name="issue_room">Помещение</string>
+    <string name="issue_recipient">Получатель</string>
+    <string name="issue_search_recipient">Поиск получателя (ФИО)</string>
+    <string name="issue_service_letter">Номер служебной записки</string>
+    <string name="issue_exception">Исключение: с разрешения руководителя</string>
+    <string name="issue_exception_note">Разрешивший руководитель и причина</string>
+    <string name="issue_send">Выдать</string>
+    <string name="issue_in_transit_note">До подтверждения получателем предмет «В пути», ответственность остаётся на складе.</string>
+    <string name="issue_done">Выдано. Ожидается подтверждение получателя.</string>
+    <string name="issue_next">Следующий предмет</string>
+    <string name="issue_step_back">Предыдущий шаг</string>
+    <string name="issue_not_in_warehouse">Выдать можно только предмет со склада. Текущий статус: %1$s</string>
+    <string name="issue_expected_item">Сначала отсканируйте этикетку предмета</string>
+    <string name="issue_expected_room">Теперь отсканируйте QR-код помещения</string>
+    <string name="acc_title">Ожидают подтверждения</string>
+    <string name="acc_refresh">Обновить</string>
+    <string name="acc_empty">Нет предметов, ожидающих подтверждения</string>
+    <string name="acc_from">%1$s · %2$s</string>
+    <string name="acc_responsibility_note">После подтверждения ответственность за предмет переходит к вам.</string>
+    <string name="acc_confirm">Подтвердить</string>
+    <string name="acc_reject">Отклонить</string>
+    <string name="acc_code_sent">Код отправлен: %1$s</string>
+    <string name="acc_reason">Причина отказа</string>
+    <string name="acc_done_accepted">Принято: %1$s</string>
+    <string name="acc_done_rejected">Отклонено, возвращается на склад: %1$s</string>
 </resources>

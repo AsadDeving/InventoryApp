@@ -24,6 +24,7 @@ import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.android.ui.label.LabelVerificationRoute
 import uz.ttpu.inventar.android.ui.labeling.InitialLabelingRoute
+import uz.ttpu.inventar.android.ui.movement.IssueRoute
 import uz.ttpu.inventar.domain.auth.Role
 import uz.ttpu.inventar.domain.auth.User
 import uz.ttpu.inventar.feature.home.HomeUiState
@@ -35,6 +36,11 @@ fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var labeling by rememberSaveable { mutableStateOf(false) }
     var initialLabeling by rememberSaveable { mutableStateOf(false) }
+    var issuing by rememberSaveable { mutableStateOf(false) }
+    if (issuing) {
+        IssueRoute(onBack = { issuing = false })
+        return
+    }
     if (labeling) {
         LabelVerificationRoute(onBack = { labeling = false })
         return
@@ -51,6 +57,7 @@ fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
         state, user,
         onOpenLabeling = if (canLabel) ({ labeling = true }) else null,
         onOpenInitialLabeling = if (canInitialLabel) ({ initialLabeling = true }) else null,
+        onOpenIssue = if (canLabel) ({ issuing = true }) else null,
     )
 }
 
@@ -62,6 +69,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onOpenLabeling: (() -> Unit)? = null,
     onOpenInitialLabeling: (() -> Unit)? = null,
+    onOpenIssue: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(Spacing.s200),
@@ -79,6 +87,11 @@ fun HomeScreen(
         onOpenInitialLabeling?.let {
             Button(onClick = it, modifier = Modifier.fillMaxWidth().testTag("openInitialLabeling")) {
                 Text(stringResource(R.string.il_open))
+            }
+        }
+        onOpenIssue?.let {
+            Button(onClick = it, modifier = Modifier.fillMaxWidth().testTag("openIssue")) {
+                Text(stringResource(R.string.issue_open))
             }
         }
     }

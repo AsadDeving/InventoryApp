@@ -21,6 +21,8 @@ import uz.ttpu.inventar.feature.item.ItemCardViewModel
 import uz.ttpu.inventar.domain.label.LabelVerifier
 import uz.ttpu.inventar.feature.label.LabelVerificationViewModel
 import uz.ttpu.inventar.feature.labeling.InitialLabelingViewModel
+import uz.ttpu.inventar.feature.issue.IssueViewModel
+import uz.ttpu.inventar.feature.acceptance.AcceptanceViewModel
 import uz.ttpu.inventar.domain.labeling.InitialLabelingDraftStore
 import uz.ttpu.inventar.domain.labeling.SecureInitialLabelingDraftStore
 import uz.ttpu.inventar.feature.home.HomeViewModel
@@ -67,6 +69,8 @@ val sharedModule: Module = module {
     viewModel { LabelVerificationViewModel(get(), get(), get()) }
     single<InitialLabelingDraftStore> { SecureInitialLabelingDraftStore(get()) }
     viewModel { InitialLabelingViewModel(get(), get(), get(), get(), get()) }
+    viewModel { IssueViewModel(get(), get(), get(), get()) }
+    viewModel { AcceptanceViewModel(get()) }
     viewModel { RootViewModel(get()) }
     viewModel { LoginViewModel(get()) }
 }

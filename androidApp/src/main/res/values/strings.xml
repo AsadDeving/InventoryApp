@@ -141,4 +141,36 @@
     <string name="il_no_candidates">Mos yozuv topilmadi</string>
     <string name="il_notice_restored">Yuborilmagan xona tiklandi</string>
     <string name="il_discard_room">Xonani bekor qilish</string>
+
+    <!-- Issue and acceptance (K3.1) -->
+    <string name="issue_open">Bo\'limga berish</string>
+    <string name="issue_title">Bo\'limga berish</string>
+    <string name="issue_scan_item">Beriladigan buyum yorlig\'ini skanerlang</string>
+    <string name="issue_scan_room">Qabul qiluvchi xona QR-kodini skanerlang</string>
+    <string name="issue_item">Buyum</string>
+    <string name="issue_room">Xona</string>
+    <string name="issue_recipient">Qabul qiluvchi</string>
+    <string name="issue_search_recipient">Qabul qiluvchini qidirish (F.I.Sh.)</string>
+    <string name="issue_service_letter">Xizmat xati raqami</string>
+    <string name="issue_exception">Istisno: rahbar ruxsati bilan</string>
+    <string name="issue_exception_note">Ruxsat bergan rahbar va sabab</string>
+    <string name="issue_send">Berish</string>
+    <string name="issue_in_transit_note">Buyum qabul qiluvchi tasdiqlaguncha \"Yo\'lda\" holatida bo\'ladi, javobgarlik omborda qoladi.</string>
+    <string name="issue_done">Berildi. Qabul qiluvchi tasdig\'i kutilmoqda.</string>
+    <string name="issue_next">Keyingi buyum</string>
+    <string name="issue_step_back">Oldingi qadam</string>
+    <string name="issue_not_in_warehouse">Faqat ombordagi buyumni berish mumkin. Hozirgi holati: %1$s</string>
+    <string name="issue_expected_item">Avval buyum yorlig\'ini skanerlang</string>
+    <string name="issue_expected_room">Endi xona QR-kodini skanerlang</string>
+    <string name="acc_title">Qabul qilishni kutayotganlar</string>
+    <string name="acc_refresh">Yangilash</string>
+    <string name="acc_empty">Tasdiqlash kutilayotgan buyum yo\'q</string>
+    <string name="acc_from">%1$s · %2$s</string>
+    <string name="acc_responsibility_note">Tasdiqlaganingizdan keyin buyum uchun siz javobgar bo\'lasiz.</string>
+    <string name="acc_confirm">Tasdiqlash</string>
+    <string name="acc_reject">Rad etish</string>
+    <string name="acc_code_sent">Kod yuborildi: %1$s</string>
+    <string name="acc_reason">Rad etish sababi</string>
+    <string name="acc_done_accepted">Qabul qilindi: %1$s</string>
+    <string name="acc_done_rejected">Rad etildi, omborga qaytadi: %1$s</string>
 </resources>

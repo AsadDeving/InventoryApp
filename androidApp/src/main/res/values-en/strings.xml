@@ -135,4 +135,36 @@
     <string name="il_no_candidates">No matching records</string>
     <string name="il_notice_restored">Unsent room restored</string>
     <string name="il_discard_room">Discard room</string>
+
+    <!-- Issue and acceptance (K3.1) -->
+    <string name="issue_open">Issue to department</string>
+    <string name="issue_title">Issue to department</string>
+    <string name="issue_scan_item">Scan the label of the item to issue</string>
+    <string name="issue_scan_room">Scan the recipient room QR code</string>
+    <string name="issue_item">Item</string>
+    <string name="issue_room">Room</string>
+    <string name="issue_recipient">Recipient</string>
+    <string name="issue_search_recipient">Search recipient (full name)</string>
+    <string name="issue_service_letter">Service letter number</string>
+    <string name="issue_exception">Exception: with a manager\'s permission</string>
+    <string name="issue_exception_note">Approving manager and reason</string>
+    <string name="issue_send">Issue</string>
+    <string name="issue_in_transit_note">Until the recipient confirms, the item is \"In transit\" and the warehouse stays responsible.</string>
+    <string name="issue_done">Issued. Waiting for the recipient to confirm.</string>
+    <string name="issue_next">Next item</string>
+    <string name="issue_step_back">Previous step</string>
+    <string name="issue_not_in_warehouse">Only items in the warehouse can be issued. Current status: %1$s</string>
+    <string name="issue_expected_item">Scan the item label first</string>
+    <string name="issue_expected_room">Now scan the room QR code</string>
+    <string name="acc_title">Waiting for your confirmation</string>
+    <string name="acc_refresh">Refresh</string>
+    <string name="acc_empty">Nothing waiting for confirmation</string>
+    <string name="acc_from">%1$s · %2$s</string>
+    <string name="acc_responsibility_note">Once you confirm, you are responsible for this item.</string>
+    <string name="acc_confirm">Confirm</string>
+    <string name="acc_reject">Reject</string>
+    <string name="acc_code_sent">Code sent to %1$s</string>
+    <string name="acc_reason">Reason for rejecting</string>
+    <string name="acc_done_accepted">Accepted: %1$s</string>
+    <string name="acc_done_rejected">Rejected, going back to the warehouse: %1$s</string>
 </resources>
