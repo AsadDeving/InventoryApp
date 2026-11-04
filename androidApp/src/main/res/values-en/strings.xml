@@ -280,4 +280,12 @@
     <string name="acc_sign_eimzo">Sign with E-IMZO</string>
     <string name="acc_signing">Sign in the E-IMZO app, then come back here…</string>
     <string name="acc_sign_not_done">Not signed. Try again or confirm with the SMS code.</string>
+
+    <!-- Label reprint (K5.2) -->
+    <string name="reprint_title">Reprint label</string>
+    <string name="reprint_no_printer">No paired printer. Pair it in Bluetooth settings and allow Bluetooth access.</string>
+    <string name="reprint_reason">Reason (e.g. label torn)</string>
+    <string name="reprint_print">Print</string>
+    <string name="reprint_done">Printed. The ID is unchanged.</string>
+    <string name="reprint_failed">Could not print: %1$s</string>
 </resources>

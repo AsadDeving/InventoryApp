@@ -3,6 +3,8 @@ package uz.ttpu.inventar.android.di
 import org.koin.android.ext.koin.androidContext
 import app.cash.sqldelight.db.SqlDriver
 import org.koin.dsl.module
+import uz.ttpu.inventar.android.platform.BluetoothLabelPrinter
+import uz.ttpu.inventar.platform.LabelPrinter
 import uz.ttpu.inventar.android.platform.AndroidSigner
 import uz.ttpu.inventar.platform.Signer
 import uz.ttpu.inventar.android.sync.AndroidConnectivity
@@ -30,4 +32,5 @@ val androidModule = module {
     single<SqlDriver> { openEncryptedDatabase(androidContext(), get()) }
     single<Connectivity> { AndroidConnectivity(androidContext()) }
     single<Signer> { AndroidSigner(androidContext()) }
+    single<LabelPrinter> { BluetoothLabelPrinter(androidContext()) }
 }
