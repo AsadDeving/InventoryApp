@@ -1,7 +1,6 @@
 <resources>
     <string name="app_owner">Собственность TTPU</string>
 
-    <string name="login_title">Вход в систему</string>
     <string name="login_subtitle">Войдите с университетской учётной записью</string>
     <string name="login_username">Логин</string>
     <string name="login_password">Пароль</string>
@@ -13,5 +12,27 @@
     <string name="login_2fa_code">Код</string>
     <string name="login_2fa_submit">Подтвердить</string>
     <string name="action_back">Назад</string>
-    <string name="loading">Загрузка…</string>
+
+    <string name="tab_home">Главная</string>
+    <string name="tab_scan">Сканер</string>
+    <string name="tab_counting">Пересчёт</string>
+    <string name="tab_gate">Проходная</string>
+    <string name="tab_my_property">Моё</string>
+    <string name="tab_tasks">Задачи</string>
+    <string name="tab_profile">Профиль</string>
+    <string name="coming_soon">Раздел появится на следующем этапе (%1$s).</string>
+    <string name="home_greeting">Добро пожаловать, %1$s</string>
+    <string name="profile_language">Язык</string>
+    <string name="profile_roles">Роли</string>
+    <string name="profile_logout">Выйти</string>
+    <string name="role_admin">Администратор</string>
+    <string name="role_warehouse_manager">Заведующий складом</string>
+    <string name="role_accountant">Бухгалтер</string>
+    <string name="role_finance">Финансы и закупки</string>
+    <string name="role_department_head">Руководитель подразделения</string>
+    <string name="role_responsible_person">Материально ответственное лицо</string>
+    <string name="role_commission_member">Член инвентаризационной комиссии</string>
+    <string name="role_technician">Техническая служба</string>
+    <string name="role_security">Служба безопасности</string>
+    <string name="role_management">Руководство</string>
 </resources>
