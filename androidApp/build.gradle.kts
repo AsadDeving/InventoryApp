@@ -23,6 +23,13 @@ android {
         // TODO(deploy): confirm with the backend developer (same placeholder as the release API URL).
         buildConfigField("String", "QR_DOMAINS", "\"inventar.ttpu.uz\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // K3.6 push (FCM). No google-services.json in the repo: the Firebase app is created in code from
+        // these values (gradle.properties / CI secrets). Empty = push disabled, the app works without it.
+        fun prop(name: String) = providers.gradleProperty(name).getOrElse("")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${prop("firebaseAppId")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${prop("firebaseApiKey")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${prop("firebaseProjectId")}\"")
+        buildConfigField("String", "FIREBASE_SENDER_ID", "\"${prop("firebaseSenderId")}\"")
     }
     buildTypes {
         debug {
@@ -72,6 +79,8 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
     implementation(libs.napier)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
