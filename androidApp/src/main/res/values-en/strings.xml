@@ -20,7 +20,6 @@
     <string name="tab_my_property">My items</string>
     <string name="tab_tasks">Tasks</string>
     <string name="tab_profile">Profile</string>
-    <string name="coming_soon">This section arrives in a later milestone (%1$s).</string>
     <string name="home_greeting">Welcome, %1$s</string>
     <string name="profile_language">Language</string>
     <string name="profile_roles">Roles</string>
@@ -233,4 +232,35 @@
     <!-- Push (K3.6) -->
     <string name="push_channel_default">Tasks and updates</string>
     <string name="push_channel_critical">Critical alerts</string>
+
+    <!-- Counting (K4.2) -->
+    <string name="count_sessions">Inventory sessions</string>
+    <string name="count_download_hint">Download the list before you go: after that it works without internet.</string>
+    <string name="count_no_sessions">No sessions assigned to you</string>
+    <string name="count_downloaded">Downloaded · open</string>
+    <string name="count_tap_to_download">Tap to download</string>
+    <string name="count_update_list">Update</string>
+    <string name="count_scan_room">Scan the QR by the door or pick a room</string>
+    <string name="count_scan_room_first">Scan the room QR first</string>
+    <string name="count_progress">Found: %1$d / %2$d</string>
+    <string name="count_room_done">Counted</string>
+    <string name="count_extras">Not on the list (yellow)</string>
+    <string name="count_other_room">From another room: %1$s</string>
+    <string name="count_unknown">Unknown label: %1$s</string>
+    <string name="count_duplicate">Already counted: %1$s</string>
+    <string name="count_mark_other_room">Belongs to another room</string>
+    <string name="count_mark_unknown">Not on the list</string>
+    <string name="count_condition">Condition</string>
+    <string name="count_comment">Comment</string>
+    <string name="count_save">Save</string>
+    <string name="count_finish">Finish room</string>
+    <string name="count_finish_title">Finish counting this room?</string>
+    <plurals name="count_finish_missing">
+        <item quantity="one">%1$d item was not found. It goes into the commission report.</item>
+        <item quantity="other">%1$d items were not found. They go into the commission report.</item>
+    </plurals>
+    <plurals name="sync_pending">
+        <item quantity="one">%1$d record waiting to send</item>
+        <item quantity="other">%1$d records waiting to send</item>
+    </plurals>
 </resources>

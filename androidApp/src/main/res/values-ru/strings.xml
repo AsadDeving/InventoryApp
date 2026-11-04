@@ -20,7 +20,6 @@
     <string name="tab_my_property">Моё</string>
     <string name="tab_tasks">Задачи</string>
     <string name="tab_profile">Профиль</string>
-    <string name="coming_soon">Раздел появится на следующем этапе (%1$s).</string>
     <string name="home_greeting">Добро пожаловать, %1$s</string>
     <string name="profile_language">Язык</string>
     <string name="profile_roles">Роли</string>
@@ -239,4 +238,39 @@
     <!-- Push (K3.6) -->
     <string name="push_channel_default">Задачи и уведомления</string>
     <string name="push_channel_critical">Важные предупреждения</string>
+
+    <!-- Counting (K4.2) -->
+    <string name="count_sessions">Сессии инвентаризации</string>
+    <string name="count_download_hint">Скачайте список до выхода в здание: дальше всё работает без интернета.</string>
+    <string name="count_no_sessions">Нет назначенных вам сессий</string>
+    <string name="count_downloaded">Скачано · открыть</string>
+    <string name="count_tap_to_download">Нажмите, чтобы скачать</string>
+    <string name="count_update_list">Обновить</string>
+    <string name="count_scan_room">Сканируйте QR у двери или выберите из списка</string>
+    <string name="count_scan_room_first">Сначала сканируйте QR помещения</string>
+    <string name="count_progress">Найдено: %1$d / %2$d</string>
+    <string name="count_room_done">Посчитано</string>
+    <string name="count_extras">Нет в списке (жёлтые)</string>
+    <string name="count_other_room">Из другого помещения: %1$s</string>
+    <string name="count_unknown">Неизвестная этикетка: %1$s</string>
+    <string name="count_duplicate">Уже посчитано: %1$s</string>
+    <string name="count_mark_other_room">Числится в другом помещении</string>
+    <string name="count_mark_unknown">Нет в списке</string>
+    <string name="count_condition">Техническое состояние</string>
+    <string name="count_comment">Комментарий</string>
+    <string name="count_save">Сохранить</string>
+    <string name="count_finish">Завершить помещение</string>
+    <string name="count_finish_title">Завершить подсчёт помещения?</string>
+    <plurals name="count_finish_missing">
+        <item quantity="one">Не найден %1$d предмет. Он попадёт в отчёт комиссии.</item>
+        <item quantity="few">Не найдено %1$d предмета. Они попадут в отчёт комиссии.</item>
+        <item quantity="many">Не найдено %1$d предметов. Они попадут в отчёт комиссии.</item>
+        <item quantity="other">Не найдено %1$d предмета. Они попадут в отчёт комиссии.</item>
+    </plurals>
+    <plurals name="sync_pending">
+        <item quantity="one">%1$d запись ждёт отправки</item>
+        <item quantity="few">%1$d записи ждут отправки</item>
+        <item quantity="many">%1$d записей ждут отправки</item>
+        <item quantity="other">%1$d записи ждут отправки</item>
+    </plurals>
 </resources>

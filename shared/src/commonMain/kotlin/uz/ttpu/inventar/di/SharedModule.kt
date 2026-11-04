@@ -10,6 +10,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
+import uz.ttpu.inventar.presentation.counting.CountingViewModel
 import uz.ttpu.inventar.domain.push.PushInbox
 import uz.ttpu.inventar.domain.push.PushTokenSync
 import uz.ttpu.inventar.presentation.shell.ShellViewModel
@@ -87,6 +88,7 @@ val sharedModule: Module = module {
     single { PushInbox() }
     single(createdAtStart = false) { PushTokenSync(get(), get(), get(), get(AppScope)).also { it.start() } }
     viewModel { ShellViewModel(get()) }
+    viewModel { CountingViewModel(get(), get(), get(), get()) }
     viewModel { RootViewModel(get()) }
     viewModel { LoginViewModel(get()) }
 }

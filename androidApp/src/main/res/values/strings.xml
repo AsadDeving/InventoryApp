@@ -23,7 +23,6 @@
     <string name="tab_my_property">Mulkim</string>
     <string name="tab_tasks">Vazifalar</string>
     <string name="tab_profile">Profil</string>
-    <string name="coming_soon">Bu bo\'lim keyingi bosqichda qo\'shiladi (%1$s).</string>
     <string name="home_greeting">Xush kelibsiz, %1$s</string>
     <string name="profile_language">Til</string>
     <string name="profile_roles">Rollar</string>
@@ -237,4 +236,33 @@
     <!-- Push (K3.6) -->
     <string name="push_channel_default">Vazifalar va xabarlar</string>
     <string name="push_channel_critical">Muhim ogohlantirishlar</string>
+
+    <!-- Counting (K4.2) -->
+    <string name="count_sessions">Inventarizatsiya sessiyalari</string>
+    <string name="count_download_hint">Binoga chiqishdan oldin ro\'yxatni yuklab oling: keyin internetsiz ishlaydi.</string>
+    <string name="count_no_sessions">Sizga biriktirilgan sessiya yo\'q</string>
+    <string name="count_downloaded">Yuklab olingan · ochish</string>
+    <string name="count_tap_to_download">Yuklab olish uchun bosing</string>
+    <string name="count_update_list">Yangilash</string>
+    <string name="count_scan_room">Xona eshigidagi QR-ni skanerlang yoki ro\'yxatdan tanlang</string>
+    <string name="count_scan_room_first">Avval xona QR-ini skanerlang</string>
+    <string name="count_progress">Topildi: %1$d / %2$d</string>
+    <string name="count_room_done">Sanaldi</string>
+    <string name="count_extras">Ro\'yxatda yo\'q (sariq)</string>
+    <string name="count_other_room">Boshqa xonadan: %1$s</string>
+    <string name="count_unknown">Noma\'lum yorliq: %1$s</string>
+    <string name="count_duplicate">Allaqachon sanalgan: %1$s</string>
+    <string name="count_mark_other_room">Boshqa xonaga tegishli</string>
+    <string name="count_mark_unknown">Ro\'yxatda yo\'q</string>
+    <string name="count_condition">Texnik holati</string>
+    <string name="count_comment">Izoh</string>
+    <string name="count_save">Saqlash</string>
+    <string name="count_finish">Xonani yakunlash</string>
+    <string name="count_finish_title">Xona sanog\'ini yakunlaysizmi?</string>
+    <plurals name="count_finish_missing">
+        <item quantity="other">%1$d ta buyum topilmadi. Ular komissiya hisobotiga tushadi.</item>
+    </plurals>
+    <plurals name="sync_pending">
+        <item quantity="other">%1$d ta yozuv yuborilishi kutilmoqda</item>
+    </plurals>
 </resources>

@@ -46,6 +46,7 @@ import uz.ttpu.inventar.android.ui.profile.ProfileScreen
 import uz.ttpu.inventar.android.ui.scan.ScanRoute
 import uz.ttpu.inventar.android.ui.approval.TasksRoute
 import uz.ttpu.inventar.android.ui.gate.GateRoute
+import uz.ttpu.inventar.android.ui.counting.CountingRoute
 import uz.ttpu.inventar.android.ui.property.MyPropertyRoute
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.android.ui.theme.Spacing
@@ -77,10 +78,12 @@ fun MainShell(user: User, onLogout: () -> Unit, modifier: Modifier = Modifier, s
     // K3.6: a tapped notification (FT-13.x) switches to its tab; item notifications open the card on top.
     val shell by shellViewModel.state.collectAsStateWithLifecycle()
     var pushItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pushSessionId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(shell.destination) {
         val dest = shell.destination ?: return@LaunchedEffect
         selectedName = shellViewModel.tabFor(dest, tabs).name
         if (dest is PushDestination.Item) pushItemId = dest.itemId
+        if (dest is PushDestination.CountingSession) pushSessionId = dest.sessionId
         shellViewModel.consumed()
     }
     NotificationPermissionRequest()
@@ -121,9 +124,9 @@ fun MainShell(user: User, onLogout: () -> Unit, modifier: Modifier = Modifier, s
                 MainTab.SCAN -> ScanRoute()
                 MainTab.MY_PROPERTY -> MyPropertyRoute(onOpenTasks = { selectedName = MainTab.TASKS.name })
                 MainTab.GATE -> GateRoute()
+                MainTab.COUNTING -> CountingRoute(openSessionId = pushSessionId, onSessionOpened = { pushSessionId = null })
                 MainTab.TASKS -> TasksRoute()
                 MainTab.PROFILE -> ProfileScreen(user = user, onLogout = onLogout)
-                else -> ComingSoon(selected)
             }
         }
     }
@@ -148,18 +151,6 @@ private fun NotificationPermissionRequest() {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-    }
-}
-
-@Composable
-private fun ComingSoon(tab: MainTab) {
-    Box(Modifier.fillMaxSize().padding(Spacing.s300)) {
-        Text(
-            stringResource(R.string.coming_soon, tab.spec.milestone),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("comingSoon"),
-        )
     }
 }
 
