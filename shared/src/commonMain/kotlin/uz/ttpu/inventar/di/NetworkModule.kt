@@ -2,6 +2,7 @@ package uz.ttpu.inventar.di
 
 import org.koin.dsl.module
 import uz.ttpu.inventar.network.AuthApi
+import uz.ttpu.inventar.network.ItemApi
 import uz.ttpu.inventar.network.SessionEvents
 import uz.ttpu.inventar.network.createHttpClient
 import uz.ttpu.inventar.network.platformHttpEngine
@@ -23,4 +24,5 @@ val networkModule = module {
         )
     }
     single { AuthApi(get()) }
+    single { ItemApi(get()) }
 }

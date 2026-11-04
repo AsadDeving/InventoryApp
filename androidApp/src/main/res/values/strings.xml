@@ -63,4 +63,37 @@
     <string name="scan_rejected">Bu QR-kod TTPU tizimiga tegishli emas</string>
     <string name="scan_camera_permission">Skanerlash uchun kameraga ruxsat kerak</string>
     <string name="scan_camera_grant">Ruxsat berish</string>
+
+    <!-- Item card (K2.2) -->
+    <string name="status_in_warehouse">Omborda</string>
+    <string name="status_in_transit">Yo\'lda</string>
+    <string name="status_in_use">Foydalanishda</string>
+    <string name="status_temporarily_outside">Vaqtincha tashqarida</string>
+    <string name="status_in_repair">Ta\'mirda</string>
+    <string name="status_searching">Qidiruvda</string>
+    <string name="status_write_off_recommended">Hisobdan chiqarishga tavsiya etilgan</string>
+    <string name="status_written_off">Hisobdan chiqarilgan</string>
+    <string name="condition_good">Soz</string>
+    <string name="condition_needs_repair">Ta\'mirtalab</string>
+    <string name="condition_unusable">Yaroqsiz</string>
+    <string name="card_identification">Identifikatsiya</string>
+    <string name="card_location">Joylashuv</string>
+    <string name="card_value">Qiymat</string>
+    <string name="card_history">Tarix</string>
+    <string name="card_serial">Seriya raqami</string>
+    <string name="card_category">Toifa</string>
+    <string name="card_model">Model</string>
+    <string name="card_room">Xona</string>
+    <string name="card_department">Bo\'lim</string>
+    <string name="card_responsible">Moddiy javobgar shaxs</string>
+    <string name="card_condition">Texnik holat</string>
+    <string name="card_purchase_date">Kirim sanasi</string>
+    <string name="card_warranty">Kafolat muddati</string>
+    <string name="card_initial_value">Boshlang\'ich qiymat</string>
+    <string name="card_residual_value">Qoldiq qiymat</string>
+    <string name="card_no_history">Tarix hali yo\'q</string>
+    <string name="card_from_cache">Internet yo\'q: oxirgi saqlangan ma\'lumot ko\'rsatilmoqda</string>
+    <string name="card_not_found">Buyum topilmadi: %1$s</string>
+    <string name="card_choose">Bir nechta buyum topildi, birini tanlang</string>
+    <string name="card_retry">Qayta urinish</string>
 </resources>

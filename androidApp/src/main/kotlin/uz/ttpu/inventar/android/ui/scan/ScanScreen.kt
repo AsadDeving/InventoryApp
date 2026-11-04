@@ -2,6 +2,7 @@ package uz.ttpu.inventar.android.ui.scan
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -75,6 +76,9 @@ import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.domain.scan.ScanOutcome
 import uz.ttpu.inventar.domain.scan.ScanSource
 import uz.ttpu.inventar.domain.scan.ScanTarget
+import uz.ttpu.inventar.android.ui.item.ItemCardScreen
+import uz.ttpu.inventar.feature.item.ItemCardUiState
+import uz.ttpu.inventar.feature.item.ItemCardViewModel
 import uz.ttpu.inventar.feature.scan.ScanMode
 import uz.ttpu.inventar.feature.scan.ScannerUiState
 import uz.ttpu.inventar.feature.scan.ScannerViewModel
@@ -90,9 +94,30 @@ data class ScanActions(
 
 /** K2.1 scan tab (Figma 15:1050, generic variant without a counting session). */
 @Composable
-fun ScanRoute(viewModel: ScannerViewModel = koinViewModel(), scanner: AndroidScanner = koinInject()) {
+fun ScanRoute(
+    viewModel: ScannerViewModel = koinViewModel(),
+    cardViewModel: ItemCardViewModel = koinViewModel(),
+    scanner: AndroidScanner = koinInject(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val card by cardViewModel.state.collectAsStateWithLifecycle()
     TerminalScanEffect(scanner) // terminals work in every mode
+
+    // K2.2 / FT-8.1: an item scan (or a re-scan) opens its card straight away — NFT-4.3, one tap from the tab.
+    LaunchedEffect(state.last) {
+        val target = when (val last = state.last) {
+            is ScanOutcome.Accepted -> last.target
+            is ScanOutcome.Duplicate -> last.target
+            else -> null
+        }
+        if (target is ScanTarget.Item || target is ScanTarget.InventoryNumber) cardViewModel.open(target)
+    }
+    if (card != ItemCardUiState.Idle) {
+        BackHandler(onBack = cardViewModel::close)
+        ItemCardScreen(card, onBack = cardViewModel::close, onChoose = cardViewModel::choose, onRetry = cardViewModel::retry)
+        return
+    }
+
     ScanScreen(
         state = state,
         actions = ScanActions(
