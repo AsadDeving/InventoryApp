@@ -3,12 +3,21 @@ package uz.ttpu.inventar.android.di
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import uz.ttpu.inventar.android.BuildConfig
+import uz.ttpu.inventar.android.scan.AndroidScanFeedback
+import uz.ttpu.inventar.android.scan.AndroidScanner
+import uz.ttpu.inventar.di.ScanConfig
 import uz.ttpu.inventar.network.ApiConfig
 import uz.ttpu.inventar.platform.KeystoreSecureStore
+import uz.ttpu.inventar.platform.ScanFeedback
+import uz.ttpu.inventar.platform.Scanner
 import uz.ttpu.inventar.platform.SecureStore
 
 /** What the shared graph needs from Android (see SharedModuleTest for the contract). */
 val androidModule = module {
     single<SecureStore> { KeystoreSecureStore(androidContext()) }
     single { ApiConfig(baseUrl = BuildConfig.API_BASE_URL, appVersion = BuildConfig.VERSION_NAME) }
+    single { ScanConfig(BuildConfig.QR_DOMAINS.split(',').map(String::trim).filter(String::isNotEmpty).toSet()) }
+    single { AndroidScanner() }
+    single<Scanner> { get<AndroidScanner>() }
+    single<ScanFeedback> { AndroidScanFeedback(androidContext()) }
 }

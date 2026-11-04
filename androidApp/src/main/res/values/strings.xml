@@ -41,4 +41,26 @@
     <string name="role_technician">Texnik xizmat</string>
     <string name="role_security">Xavfsizlik xizmati</string>
     <string name="role_management">Rahbariyat</string>
+
+    <!-- Scanner (K2.1), Figma 15:1050 -->
+    <string name="scan_hint">QR-kodni ramkaga to\'g\'rilang</string>
+    <string name="scan_mode_camera">Kamera</string>
+    <string name="scan_mode_hardware">Qo\'l skaneri</string>
+    <string name="scan_mode_manual">Raqam bo\'yicha</string>
+    <string name="scan_torch_on">Chiroqni yoqish</string>
+    <string name="scan_torch_off">Chiroqni o\'chirish</string>
+    <plurals name="scan_count">
+        <item quantity="other">%1$d ta skanerlandi</item>
+    </plurals>
+    <string name="scan_hardware_hint">Bluetooth skaner yoki terminal tugmasini bosing</string>
+    <string name="scan_manual_label">Inventar yoki seriya raqami</string>
+    <string name="scan_manual_submit">Qidirish</string>
+    <string name="scan_result_item">Buyum: %1$s</string>
+    <string name="scan_result_room">Xona: %1$s</string>
+    <string name="scan_result_number">Qidiruv: %1$s</string>
+    <string name="scan_result_next">Buyum kartochkasi keyingi bosqichda (K2.2) ochiladi</string>
+    <string name="scan_duplicate">Bu kod allaqachon skanerlangan</string>
+    <string name="scan_rejected">Bu QR-kod TTPU tizimiga tegishli emas</string>
+    <string name="scan_camera_permission">Skanerlash uchun kameraga ruxsat kerak</string>
+    <string name="scan_camera_grant">Ruxsat berish</string>
 </resources>

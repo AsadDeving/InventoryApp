@@ -1,6 +1,11 @@
 package uz.ttpu.inventar.di
 
+import kotlinx.coroutines.flow.emptyFlow
 import org.koin.core.context.stopKoin
+import uz.ttpu.inventar.domain.scan.RawScan
+import uz.ttpu.inventar.domain.scan.ScanSession
+import uz.ttpu.inventar.platform.ScanFeedback
+import uz.ttpu.inventar.platform.Scanner
 import org.koin.dsl.module
 import uz.ttpu.inventar.domain.auth.SessionRepository
 import uz.ttpu.inventar.feature.home.HomeViewModel
@@ -28,11 +33,15 @@ class SharedModuleTest {
             single<Platform> { FakePlatform }
             single<SecureStore> { FakeSecureStore() }
             single { ApiConfig(baseUrl = "https://test.local/", appVersion = "test") }
+            single { ScanConfig(setOf("inventar.ttpu.uz")) }
+            single<Scanner> { object : Scanner { override val scans = emptyFlow<RawScan>() } }
+            single<ScanFeedback> { object : ScanFeedback { override fun success() {}; override fun warning() {}; override fun error() {} } }
         }
         val koin = initKoin(extraModules = listOf(platformModule)) { allowOverride(true) }.koin
 
         assertEquals("Raqamli inventar", koin.get<HomeViewModel>().state.value.appName)
         assertNotNull(koin.get<SessionRepository>())
         assertNotNull(koin.get<LoginViewModel>())
+        assertNotNull(koin.get<ScanSession>())
     }
 }
