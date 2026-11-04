@@ -9,8 +9,8 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 | K2.1 Scanner abstraction (camera, HID, terminal, manual) | Done; CI green (android + ios) | #5 (stacked on #4) |
 | K2.2 Item card from scan / typed number | Done; CI green (android + ios) | #6 (stacked on #5) |
 | K2.3 Label verification (FT-4.5) | Done; local tests pass | #7 (stacked on #6) |
-| K2.4 Initial labeling mode (FT-1.5, §12.2) | Not started | — |
-| K2.5 Publish M2 view models for iOS | Partly: `IosViewModels.scanner()`, `itemCard()`, `labelVerification()` exist; scanner/item compile in CI | — |
+| K2.4 Initial labeling mode (FT-1.5, §12.2) | Done; local tests pass | #8 (stacked on #7) |
+| K2.5 Publish M2 view models for iOS | Partly: `IosViewModels.scanner()`, `itemCard()`, `labelVerification()`, `initialLabeling()` exist; compiled by the CI `ios` job | — |
 
 ## 2. Decisions made (not yet confirmed)
 
@@ -31,6 +31,12 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 | D31 | Label verification is sent online with a client UUID, **not through the outbox yet** | The outbox arrives in K4.3; the warehouse has Wi-Fi (TZ §9.3). A retry reuses the same UUID, so the server never double-counts. This is a temporary exception to the CLAUDE.md "outbox first" rule | `LabelVerificationViewModel.kt` |
 | D32 | Only the visible screen receives hardware (HID/terminal) scans | Before this change, the Scan tab's ViewModel would also have reacted while the label screen was open (double beep) | `HardwareScansEffect.kt` |
 | D33 | New draft endpoints `GET labeling/queue`, `POST items/{id}/label-verification` | Backend contract not delivered yet | `api/openapi.yaml` |
+| D34 | **Labels for initial labeling are pre-printed with an ID** (`/a/{labelId}`); the scan gives the label ID and the user links it to an imported record | FT-1.5: "skanerlangan QR bazadagi yozuvga bog'lanadi" — the QR exists before the record is bound | `InitialLabelingSession.kt` |
+| D35 | One record ↔ one label inside a room session; label IDs compare case-insensitively | Prevents double linking; scanners differ in letter case | `InitialLabelingSession.kt` |
+| D36 | Objects moved from another room can be linked via "search all rooms"; they never count as missing here | Typical in real rooms; avoids false "missing" | `InitialLabelingViewModel.searchEverywhere()` |
+| D37 | A room is sent as **one batch** (links, extras, missing) when the user finishes it, with a client UUID | FT-1.5 asks for both lists together; one request is robust on weak Wi-Fi. Until the outbox (K4.3), an unsent room lives only in memory — closing the app loses it | `InitialLabelingApi.kt` |
+| D38 | Initial labeling is opened from Home for commission members, warehouse managers and admins | TZ §12.2: the commission does it with the warehouse | `ui/home/HomeScreen.kt` |
+| D39 | Scanning another room plate mid-room is refused ("finish the current room first") | Prevents accidentally mixing two rooms' results | `InitialLabelingViewModel.onScan()` |
 | D28 | Status chip colours: green = in use / warehouse, blue = transit / outside, amber = repair / write-off recommended, red = searching / written off | Figma shows only green and amber; the rest follows the same token families | `ItemCardScreen.kt` |
 
 ## 3. What failed and how it was fixed
@@ -51,5 +57,5 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 
 ## 5. Next
 
-1. K2.4 initial labeling: scan the room QR, then link new labels to imported records (FT-1.5).
+1. **Risk:** an unsent initial-labeling room is lost if the app is killed (D37). Pull the outbox (K4.3) forward, or persist the session, before the pilot.
 2. Enable R8 for release builds and measure the APK size.

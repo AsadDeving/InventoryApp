@@ -23,6 +23,7 @@ import uz.ttpu.inventar.android.R
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.android.ui.label.LabelVerificationRoute
+import uz.ttpu.inventar.android.ui.labeling.InitialLabelingRoute
 import uz.ttpu.inventar.domain.auth.Role
 import uz.ttpu.inventar.domain.auth.User
 import uz.ttpu.inventar.feature.home.HomeUiState
@@ -33,18 +34,35 @@ import uz.ttpu.inventar.feature.home.HomeViewModel
 fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var labeling by rememberSaveable { mutableStateOf(false) }
+    var initialLabeling by rememberSaveable { mutableStateOf(false) }
     if (labeling) {
         LabelVerificationRoute(onBack = { labeling = false })
         return
     }
+    if (initialLabeling) {
+        InitialLabelingRoute(onBack = { initialLabeling = false })
+        return
+    }
     // FT-4.5 is the warehouse manager's job (TZ §4.3); admins can do it too.
     val canLabel = Role.WAREHOUSE_MANAGER in user.roles || Role.ADMIN in user.roles
-    HomeScreen(state, user, onOpenLabeling = if (canLabel) ({ labeling = true }) else null)
+    // TZ §12.2: initial labeling is done by the commission, with the warehouse.
+    val canInitialLabel = canLabel || Role.COMMISSION_MEMBER in user.roles
+    HomeScreen(
+        state, user,
+        onOpenLabeling = if (canLabel) ({ labeling = true }) else null,
+        onOpenInitialLabeling = if (canInitialLabel) ({ initialLabeling = true }) else null,
+    )
 }
 
 /** M1 placeholder home: real dashboard ("Sizga 2 ta buyum berildi", KPI cards) arrives with M2/M3. */
 @Composable
-fun HomeScreen(state: HomeUiState, user: User, modifier: Modifier = Modifier, onOpenLabeling: (() -> Unit)? = null) {
+fun HomeScreen(
+    state: HomeUiState,
+    user: User,
+    modifier: Modifier = Modifier,
+    onOpenLabeling: (() -> Unit)? = null,
+    onOpenInitialLabeling: (() -> Unit)? = null,
+) {
     Column(
         modifier = modifier.fillMaxSize().padding(Spacing.s200),
         verticalArrangement = Arrangement.spacedBy(Spacing.s75),
@@ -56,6 +74,11 @@ fun HomeScreen(state: HomeUiState, user: User, modifier: Modifier = Modifier, on
         onOpenLabeling?.let {
             Button(onClick = it, modifier = Modifier.fillMaxWidth().padding(top = Spacing.s200).testTag("openLabeling")) {
                 Text(stringResource(R.string.label_open))
+            }
+        }
+        onOpenInitialLabeling?.let {
+            Button(onClick = it, modifier = Modifier.fillMaxWidth().testTag("openInitialLabeling")) {
+                Text(stringResource(R.string.il_open))
             }
         }
     }

@@ -177,6 +177,37 @@ paths:
               schema: { $ref: '#/components/schemas/LabelVerified' }
         '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/rooms/{roomId}/expected-items:
+    get:
+      operationId: roomExpectedItems
+      summary: Imported records expected in a room, for initial labeling (FT-1.5)
+      parameters:
+        - { name: roomId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Room and its expected records
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomExpected' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/initial-labeling/rooms/{roomId}:
+    post:
+      operationId: submitInitialLabeling
+      summary: One finished room - label links, extra objects, missing records (FT-1.5). Idempotent on clientId.
+      parameters:
+        - { name: roomId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InitialLabelingResult' }
+      responses:
+        '200':
+          description: Accepted counts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InitialLabelingAccepted' }
+        '409': { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -309,6 +340,57 @@ components:
       properties:
         itemId: { type: string }
         labeledAt: { type: string, format: date-time }
+    RoomInfo:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, example: B-105 }
+        name: { type: string, example: 105-xona }
+        building: { type: [string, 'null'], example: B blok }
+    RoomExpected:
+      type: object
+      required: [room, items]
+      properties:
+        room: { $ref: '#/components/schemas/RoomInfo' }
+        items:
+          type: array
+          items:
+            type: object
+            required: [item]
+            properties:
+              item: { $ref: '#/components/schemas/ItemSummary' }
+              alreadyLabeled: { type: boolean, default: false }
+    InitialLabelingResult:
+      type: object
+      required: [clientId, links, extras, missingItemIds]
+      properties:
+        clientId: { type: string, format: uuid }
+        links:
+          type: array
+          items:
+            type: object
+            required: [labelId, itemId]
+            properties:
+              labelId: { type: string }
+              itemId: { type: string }
+        extras:
+          type: array
+          items:
+            type: object
+            required: [labelId, description]
+            properties:
+              labelId: { type: string }
+              description: { type: string }
+        missingItemIds:
+          type: array
+          items: { type: string }
+    InitialLabelingAccepted:
+      type: object
+      required: [linked, extras, missing]
+      properties:
+        linked: { type: integer }
+        extras: { type: integer }
+        missing: { type: integer }
     Problem:
       type: object
       required: [status, title]
