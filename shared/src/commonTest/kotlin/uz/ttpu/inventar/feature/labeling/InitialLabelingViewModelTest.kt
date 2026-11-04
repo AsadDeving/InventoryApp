@@ -65,6 +65,11 @@ class InitialLabelingViewModelTest {
     }
     private val client = createHttpClient(engine, ApiConfig("https://test.local/", "t"), FakeTokenStore(AuthTokens("a", "r"))) {}
     private lateinit var vm: InitialLabelingViewModel
+    private val store = uz.ttpu.inventar.testing.FakeSecureStore()
+    private fun newVm() = InitialLabelingViewModel(
+        InitialLabelingApi(client), ItemApi(client), QrParser(setOf("inventar.ttpu.uz")), feedback,
+        uz.ttpu.inventar.domain.labeling.SecureInitialLabelingDraftStore(store),
+    )
 
     private val room = RawScan("https://inventar.ttpu.uz/r/B-105", ScanSource.HID)
     private fun label(id: String) = RawScan("https://inventar.ttpu.uz/a/$id", ScanSource.HID)
@@ -72,7 +77,7 @@ class InitialLabelingViewModelTest {
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        vm = InitialLabelingViewModel(InitialLabelingApi(client), ItemApi(client), QrParser(setOf("inventar.ttpu.uz")), feedback)
+        vm = newVm()
     }
 
     @AfterTest
@@ -133,6 +138,42 @@ class InitialLabelingViewModelTest {
         val hit = vm.state.first { it.candidates.isNotEmpty() }.candidates.single()
         vm.link(hit)
         assertEquals(listOf("L-7" to hit), vm.state.value.links)
+    }
+
+    @Test
+    fun unsentRoomSurvivesAppRestartAndKeepsClientId() = runTest {
+        vm.onScan(room)
+        await(LabelingStep.SCAN_LABEL)
+        vm.onScan(label("L-1"))
+        vm.markExtra("Kreslo")
+        vm.review()
+        submitFails = true
+        vm.submit()
+        vm.state.first { it.error != null }
+
+        // App killed: a brand-new ViewModel reads the draft back.
+        val restored = newVm()
+        val s = restored.state.value
+        assertEquals(LabelingNotice.DraftRestored, s.notice)
+        assertEquals("B-105", s.room?.id)
+        assertEquals(1, s.extras.size)
+
+        submitFails = false
+        restored.review()
+        restored.submit()
+        restored.state.first { it.step == LabelingStep.DONE }
+        val ids = submitted.map { Regex("\"clientId\":\"([^\"]+)\"").find(it)!!.groupValues[1] }
+        assertEquals(ids[0], ids[1], "resend after restart is still idempotent")
+        assertEquals(null, store.get("draft.initialLabeling.v1"), "draft removed after success")
+    }
+
+    @Test
+    fun discardRoomDropsDraft() = runTest {
+        vm.onScan(room)
+        await(LabelingStep.SCAN_LABEL)
+        vm.discardRoom()
+        assertEquals(LabelingStep.SCAN_ROOM, vm.state.value.step)
+        assertEquals(null, newVm().state.value.room)
     }
 
     @Test

@@ -133,4 +133,6 @@
     <string name="il_notice_not_label">That is a room code. Finish the current room first</string>
     <string name="il_notice_foreign">This is not a TTPU code</string>
     <string name="il_no_candidates">No matching records</string>
+    <string name="il_notice_restored">Unsent room restored</string>
+    <string name="il_discard_room">Discard room</string>
 </resources>

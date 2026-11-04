@@ -72,6 +72,7 @@ data class InitialLabelingActions(
     val onBackToScan: () -> Unit = {},
     val onSubmit: () -> Unit = {},
     val onNextRoom: () -> Unit = {},
+    val onDiscardRoom: () -> Unit = {},
 )
 
 /** K2.4 initial labeling (FT-1.5, TZ §12.2): room → labels → review → send. */
@@ -103,6 +104,7 @@ fun InitialLabelingRoute(
             onBackToScan = viewModel::backToScanning,
             onSubmit = viewModel::submit,
             onNextRoom = viewModel::startNextRoom,
+            onDiscardRoom = viewModel::discardRoom,
         ),
     )
 }
@@ -129,6 +131,9 @@ fun InitialLabelingScreen(state: InitialLabelingUiState, actions: InitialLabelin
                 ScanStep(stringResource(R.string.il_scan_label), showCamera, actions.onCameraCode)
                 Button(onClick = actions.onReview, modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.s200).testTag("ilFinishRoom")) {
                     Text(stringResource(R.string.il_finish_room))
+                }
+                TextButton(onClick = actions.onDiscardRoom, modifier = Modifier.padding(horizontal = Spacing.s200).testTag("ilDiscard")) {
+                    Text(stringResource(R.string.il_discard_room), color = MaterialTheme.colorScheme.error)
                 }
                 LazyColumn(Modifier.fillMaxSize().padding(horizontal = Spacing.s200)) { linkedRows(state, actions.onUndo) }
             }
@@ -237,7 +242,7 @@ private fun LazyListScope.linkedRows(state: InitialLabelingUiState, onUndo: (Str
 private fun Notice(state: InitialLabelingUiState) {
     val n = state.notice ?: return
     val status = InventarThemeExtras.status
-    val good = n is LabelingNotice.Linked
+    val good = n is LabelingNotice.Linked || n is LabelingNotice.DraftRestored
     val text = when (n) {
         is LabelingNotice.Linked -> stringResource(R.string.il_notice_linked, n.item.inventoryNumber)
         is LabelingNotice.ItemAlreadyLinked -> stringResource(R.string.il_notice_item_linked, n.toLabel)
@@ -245,6 +250,7 @@ private fun Notice(state: InitialLabelingUiState) {
         LabelingNotice.NotARoom -> stringResource(R.string.il_notice_not_room)
         LabelingNotice.NotALabel -> stringResource(R.string.il_notice_not_label)
         LabelingNotice.Foreign -> stringResource(R.string.il_notice_foreign)
+        LabelingNotice.DraftRestored -> stringResource(R.string.il_notice_restored)
     }
     Surface(
         shape = RoundedCornerShape(Radius.r12),

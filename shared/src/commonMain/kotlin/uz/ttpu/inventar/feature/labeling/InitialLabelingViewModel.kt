@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import uz.ttpu.inventar.core.AppError
 import uz.ttpu.inventar.domain.item.ItemSummary
 import uz.ttpu.inventar.domain.labeling.ExtraObject
+import uz.ttpu.inventar.domain.labeling.InitialLabelingDraftStore
 import uz.ttpu.inventar.domain.labeling.InitialLabelingSession
 import uz.ttpu.inventar.domain.labeling.LinkResult
 import uz.ttpu.inventar.domain.labeling.RoomInfo
@@ -53,6 +54,9 @@ sealed class LabelingNotice {
     data object NotARoom : LabelingNotice()
     data object NotALabel : LabelingNotice()
     data object Foreign : LabelingNotice()
+
+    /** D37: an unsent room from before an app restart was restored. */
+    data object DraftRestored : LabelingNotice()
 }
 
 data class InitialLabelingUiState(
@@ -85,6 +89,7 @@ class InitialLabelingViewModel(
     private val items: ItemApi,
     private val parser: QrParser,
     private val feedback: ScanFeedback,
+    private val drafts: InitialLabelingDraftStore,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(InitialLabelingUiState())
@@ -93,6 +98,21 @@ class InitialLabelingViewModel(
     private var session: InitialLabelingSession? = null
     private var clientId: String? = null
     private val debouncer = CameraDebouncer()
+
+    init {
+        // D37: resume an unsent room (app was killed, phone restarted, battery died).
+        drafts.load()?.let { draft ->
+            session = InitialLabelingSession.fromDraft(draft)
+            clientId = draft.clientId
+            afterChange(LabelingNotice.DraftRestored, step = LabelingStep.SCAN_LABEL)
+        }
+    }
+
+    /** Throw away an unsent room on purpose (e.g. wrong room). */
+    fun discardRoom() {
+        drafts.clear()
+        startNextRoom()
+    }
 
     fun onCameraCode(text: String) {
         if (!debouncer.isRepeat(text)) onScan(RawScan(text, ScanSource.CAMERA))
@@ -166,7 +186,7 @@ class InitialLabelingViewModel(
 
     fun submit() {
         val s = session ?: return
-        val id = clientId ?: Uuid.random().toString().also { clientId = it }
+        val id = clientId ?: Uuid.random().toString().also { clientId = it; drafts.save(s.toDraft(it)) }
         val body = InitialLabelingResultDto(
             clientId = id,
             links = s.linked.map { (label, item) -> LabelLinkDto(label, item.id) },
@@ -176,7 +196,10 @@ class InitialLabelingViewModel(
         _state.update { it.copy(step = LabelingStep.SUBMITTING, error = null) }
         viewModelScope.launch {
             api.submit(s.room.id, body).fold(
-                onSuccess = { accepted -> _state.update { it.copy(step = LabelingStep.DONE, accepted = accepted) } },
+                onSuccess = { accepted ->
+                    drafts.clear()
+                    _state.update { it.copy(step = LabelingStep.DONE, accepted = accepted) }
+                },
                 onFailure = { e -> _state.update { it.copy(step = LabelingStep.REVIEW, error = e.asAppError()) } },
             )
         }
@@ -224,6 +247,7 @@ class InitialLabelingViewModel(
 
     private fun afterChange(notice: LabelingNotice?, step: LabelingStep = LabelingStep.SCAN_LABEL, keepStep: Boolean = false) {
         val s = session ?: return
+        drafts.save(s.toDraft(clientId)) // every change is on disk before the UI shows it
         _state.update {
             it.copy(
                 step = if (keepStep) it.step else step,

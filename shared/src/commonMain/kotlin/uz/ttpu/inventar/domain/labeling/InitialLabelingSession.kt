@@ -11,7 +11,24 @@ data class RoomInfo(val id: String, val name: String, val building: String? = nu
 data class ExpectedItem(val item: ItemSummary, val alreadyLabeled: Boolean = false)
 
 /** "Joyida bor-u ro'yxatda yo'q": a physical object with a new label but no matching record (FT-1.5). */
+@Serializable
 data class ExtraObject(val labelId: String, val description: String)
+
+@Serializable
+data class LabelLink(val labelId: String, val item: ItemSummary)
+
+/**
+ * D37 fix: everything needed to resume an unsent room after the app is killed or the phone
+ * restarts. [clientId] is kept so a resend after restore is still idempotent.
+ */
+@Serializable
+data class InitialLabelingDraft(
+    val room: RoomInfo,
+    val expected: List<ExpectedItem>,
+    val links: List<LabelLink>,
+    val extras: List<ExtraObject>,
+    val clientId: String? = null,
+)
 
 sealed class LinkResult {
     data class Linked(val labelId: String, val item: ItemSummary) : LinkResult()
@@ -78,6 +95,21 @@ class InitialLabelingSession(val room: RoomInfo, expected: List<ExpectedItem>) {
     fun undo(labelId: String) {
         links.remove(labelId)
         extras.remove(labelId)
+    }
+
+    fun toDraft(clientId: String?) = InitialLabelingDraft(
+        room = room,
+        expected = expected,
+        links = links.map { (label, item) -> LabelLink(label, item) },
+        extras = extras.values.toList(),
+        clientId = clientId,
+    )
+
+    companion object {
+        fun fromDraft(draft: InitialLabelingDraft) = InitialLabelingSession(draft.room, draft.expected).apply {
+            draft.links.forEach { links[it.labelId] = it.item }
+            draft.extras.forEach { extras[it.labelId] = it }
+        }
     }
 
     /** "Ro'yxatda bor-u joyida yo'q": unlabeled records nobody found. Only meaningful when the room is finished. */
