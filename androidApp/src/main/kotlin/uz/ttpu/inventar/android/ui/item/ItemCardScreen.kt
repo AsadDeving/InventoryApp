@@ -88,6 +88,7 @@ fun ItemCardScreen(
     onChoose: (ItemSummary) -> Unit,
     onRetry: () -> Unit,
     onReportFault: ((String) -> Unit)? = null,
+    onWriteOff: ((String) -> Unit)? = null,
 ) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize()) {
@@ -98,7 +99,7 @@ fun ItemCardScreen(
                 ItemCardUiState.Idle, ItemCardUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                is ItemCardUiState.Loaded -> CardContent(state.card, state.history, state.fromCache, onReportFault)
+                is ItemCardUiState.Loaded -> CardContent(state.card, state.history, state.fromCache, onReportFault, onWriteOff)
                 is ItemCardUiState.Choose -> ChooseList(state.matches, onChoose)
                 is ItemCardUiState.NotFound -> Message(stringResource(R.string.card_not_found, state.query))
                 is ItemCardUiState.Error -> Column(Modifier.padding(Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s200)) {
@@ -111,7 +112,7 @@ fun ItemCardScreen(
 }
 
 @Composable
-private fun CardContent(card: ItemCard, history: List<HistoryEntry>, fromCache: Boolean, onReportFault: ((String) -> Unit)?) {
+private fun CardContent(card: ItemCard, history: List<HistoryEntry>, fromCache: Boolean, onReportFault: ((String) -> Unit)?, onWriteOff: ((String) -> Unit)?) {
     LazyColumn(
         Modifier.fillMaxSize().testTag("itemCard"),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.s200),
@@ -131,6 +132,12 @@ private fun CardContent(card: ItemCard, history: List<HistoryEntry>, fromCache: 
                 if (onReportFault != null && card.status != AccountStatus.WRITTEN_OFF) {
                     androidx.compose.material3.OutlinedButton(onClick = { onReportFault(card.id) }, modifier = Modifier.fillMaxWidth().testTag("reportFault")) {
                         Text(stringResource(R.string.fault_open))
+                    }
+                }
+                // K5.3 / FT-11.2: the MJSh's write-off application; the server checks who may file it (NFT-3.1).
+                if (onWriteOff != null && uz.ttpu.inventar.domain.writeoff.WriteOffRules.canApply(card.status)) {
+                    androidx.compose.material3.TextButton(onClick = { onWriteOff(card.id) }, modifier = Modifier.fillMaxWidth().testTag("writeOff")) {
+                        Text(stringResource(R.string.wo_open))
                     }
                 }
             }

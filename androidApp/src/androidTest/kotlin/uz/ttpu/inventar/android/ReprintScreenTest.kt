@@ -36,7 +36,7 @@ class ReprintScreenTest {
     @Test
     fun noPrinterDisablesPrint() {
         compose.setContent { InventarTheme { ReprintContent(ReprintUiState(item = LabelContent("A1", "TTPU-1", "Monitor"), reason = "Yorliq yirtilgan"), {}, {}, {}) } }
-        compose.onNodeWithTag("noPrinter")
+        compose.onNodeWithTag("noPrinter").assertExists()
         compose.onNodeWithTag("reprintPrint").assertIsNotEnabled()
     }
 }

@@ -1,6 +1,8 @@
 package uz.ttpu.inventar.di
 
 import org.koin.dsl.module
+import uz.ttpu.inventar.data.repository.WriteOffRepositoryImpl
+import uz.ttpu.inventar.domain.writeoff.WriteOffRepository
 import uz.ttpu.inventar.data.repository.SigningRepositoryImpl
 import uz.ttpu.inventar.domain.signing.SigningRepository
 import uz.ttpu.inventar.data.repository.ConflictRepositoryImpl
@@ -87,5 +89,6 @@ val networkModule = module {
     single<CountingRepository> { CountingRepositoryImpl(get(), get(), get()) }
     single<SyncRepository> { SyncRepositoryImpl(get(), get()) }
     single<SigningRepository> { SigningRepositoryImpl(get()) }
+    single<WriteOffRepository> { WriteOffRepositoryImpl(get()) }
     single<ConflictRepository> { ConflictRepositoryImpl(get()) }
 }

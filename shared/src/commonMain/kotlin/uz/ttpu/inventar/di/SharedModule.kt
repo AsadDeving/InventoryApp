@@ -10,6 +10,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
+import uz.ttpu.inventar.presentation.writeoff.WriteOffViewModel
 import uz.ttpu.inventar.domain.label.LabelTemplate
 import uz.ttpu.inventar.platform.LabelPrinter
 import uz.ttpu.inventar.platform.NoPrinter
@@ -96,6 +97,7 @@ val sharedModule: Module = module {
     single<LabelPrinter> { NoPrinter }
     single { LabelTemplate(get<ScanConfig>().qrDomains.first()) }
     viewModel { ReprintViewModel(get(), get(), get(), get()) }
+    viewModel { WriteOffViewModel(get(), get()) }
     factory { SigningFlow(get(), get()) }
     viewModel { AcceptanceViewModel(get(), get()) }
     viewModel { FaultReportViewModel(get(), get()) }

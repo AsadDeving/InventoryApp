@@ -120,6 +120,7 @@ class IosScreenScope : ViewModelStoreOwner {
     fun counting(): uz.ttpu.inventar.presentation.counting.CountingViewModel = provider[uz.ttpu.inventar.presentation.counting.CountingViewModel::class]
     fun conflicts(): uz.ttpu.inventar.presentation.counting.ConflictsViewModel = provider[uz.ttpu.inventar.presentation.counting.ConflictsViewModel::class]
     fun reprint(): uz.ttpu.inventar.presentation.label.ReprintViewModel = provider[uz.ttpu.inventar.presentation.label.ReprintViewModel::class]
+    fun writeOff(): uz.ttpu.inventar.presentation.writeoff.WriteOffViewModel = provider[uz.ttpu.inventar.presentation.writeoff.WriteOffViewModel::class]
 
     fun clear() = viewModelStore.clear()
 }

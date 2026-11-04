@@ -583,6 +583,37 @@ paths:
                 required: [status]
                 properties:
                   status: { type: string, enum: [PENDING, SIGNED, REJECTED, EXPIRED] }
+  /api/v1/write-offs:
+    post:
+      operationId: submitWriteOff
+      summary: Responsible person's write-off application with photos (FT-11.1, FT-11.2 first step). Idempotent on clientId.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [clientId, itemId, reason, description]
+              properties:
+                clientId: { type: string, format: uuid }
+                itemId: { type: string }
+                reason: { type: string, enum: [UNUSABLE, OBSOLETE, LOST, STOLEN, EMERGENCY] }
+                description: { type: string, minLength: 10 }
+                photo:
+                  type: array
+                  maxItems: 3
+                  items: { type: string, format: binary }
+      responses:
+        '200':
+          description: Application created; it continues to technical expertise (FT-11.2)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [applicationId]
+                properties:
+                  applicationId: { type: string }
+        '409': { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -815,7 +846,7 @@ components:
         type:
           type: string
           description: Apps show unknown values as a generic request
-          enum: [TRANSFER_DEPARTMENT, RETURN_TO_WAREHOUSE, EXIT_PERMIT, WRITE_OFF, SERVICE_LETTER, OTHER]
+          enum: [TRANSFER_DEPARTMENT, RETURN_TO_WAREHOUSE, EXIT_PERMIT, WRITE_OFF, SERVICE_LETTER, REPAIR_RETURN, OTHER]
         title: { type: string, example: 'Noutbukni olib chiqish' }
         item: { $ref: '#/components/schemas/ItemSummary' }
         requestedBy: { type: string, example: Jasur Karimov }

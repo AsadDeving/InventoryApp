@@ -22,6 +22,9 @@ enum class ApprovalType {
 
     /** FT-5.1: service letter on the approval route. */
     SERVICE_LETTER,
+
+    /** FT-7.7 (K5.3): an item came back from repair; the MJSh confirms it is back in use. */
+    REPAIR_RETURN,
     OTHER,
     ;
 

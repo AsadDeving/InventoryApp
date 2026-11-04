@@ -120,6 +120,11 @@ fun ScanRoute(
         if (target is ScanTarget.Item || target is ScanTarget.InventoryNumber) cardViewModel.open(target)
     }
     var faultItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    var writeOffItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    writeOffItemId?.let { id ->
+        uz.ttpu.inventar.android.ui.writeoff.WriteOffRoute(itemId = id, onBack = { writeOffItemId = null })
+        return
+    }
     faultItemId?.let { id ->
         FaultReportRoute(itemId = id, onBack = { faultItemId = null })
         return
@@ -129,7 +134,7 @@ fun ScanRoute(
         // Keep a focused HID sink under the card: the next trigger pull opens the next card,
         // and the scanner's Enter key can't "click" a bottom tab.
         Box(Modifier.fillMaxSize().hidKeyCapture { scanner.submit(it, ScanSource.HID) }) {
-            ItemCardScreen(card, onBack = cardViewModel::close, onChoose = cardViewModel::choose, onRetry = cardViewModel::retry, onReportFault = { faultItemId = it })
+            ItemCardScreen(card, onBack = cardViewModel::close, onChoose = cardViewModel::choose, onRetry = cardViewModel::retry, onReportFault = { faultItemId = it }, onWriteOff = { writeOffItemId = it })
         }
         return
     }
