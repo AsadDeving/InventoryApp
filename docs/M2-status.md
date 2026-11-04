@@ -9,8 +9,8 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 | K2.1 Scanner abstraction (camera, HID, terminal, manual) | Done; CI green (android + ios) | #5 (stacked on #4) |
 | K2.2 Item card from scan / typed number | Done; CI green (android + ios) | #6 (stacked on #5) |
 | K2.3 Label verification (FT-4.5) | Done; local tests pass | #7 (stacked on #6) |
-| K2.4 Initial labeling mode (FT-1.5, §12.2) | Done; local tests pass | #8 (stacked on #7) |
-| K2.5 Publish M2 view models for iOS | Partly: `IosViewModels.scanner()`, `itemCard()`, `labelVerification()`, `initialLabeling()` exist; compiled by the CI `ios` job | — |
+| K2.4 Initial labeling mode (FT-1.5, §12.2) | Done; CI green (android + ios) | #8 (stacked on #7) |
+| K2.5 Publish M2 view models for iOS | Done: SKIE, `IosScreenScope`, `docs/ios-integration.md`; R8 enabled for release | #9 (stacked on #8) |
 
 ## 2. Decisions made (not yet confirmed)
 
@@ -37,6 +37,10 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 | D37 | A room is sent as **one batch** (links, extras, missing) when the user finishes it, with a client UUID | FT-1.5 asks for both lists together; one request is robust on weak Wi-Fi. Until the outbox (K4.3), an unsent room lives only in memory — closing the app loses it | `InitialLabelingApi.kt` |
 | D38 | Initial labeling is opened from Home for commission members, warehouse managers and admins | TZ §12.2: the commission does it with the warehouse | `ui/home/HomeScreen.kt` |
 | D39 | Scanning another room plate mid-room is refused ("finish the current room first") | Prevents accidentally mixing two rooms' results | `InitialLabelingViewModel.onScan()` |
+| D40 | **SKIE 0.10.15** added now (plan: "SKIE from day one") | First SKIE release supporting Kotlin 2.4.20; turns `StateFlow` into `AsyncSequence` and sealed classes into Swift enums | `shared/build.gradle.kts` |
+| D41 | iOS gets `IosScreenScope` (one ViewModelStore per screen) instead of plain getters | Without it, iOS ViewModels are never cleared and their coroutines leak | `iosMain/.../KoinIos.kt` |
+| D42 | `initKoinIos` no longer takes a `Scanner`; Swift calls `onScan` directly | Matches D32 (only the visible screen gets scans) and avoids Swift implementing a Kotlin `Flow` | `KoinIos.kt` |
+| D43 | Release builds use R8 (minify + shrink resources); no custom keep rules needed so far | Release APK 73 MB → 27 MB. Most of what's left is ML Kit native code for 4 ABIs (arm64 4.8 MB, armv7 3.1 MB, x86/x86_64 ≈ 11.6 MB) | `androidApp/build.gradle.kts` |
 | D28 | Status chip colours: green = in use / warehouse, blue = transit / outside, amber = repair / write-off recommended, red = searching / written off | Figma shows only green and amber; the rest follows the same token families | `ItemCardScreen.kt` |
 
 ## 3. What failed and how it was fixed
@@ -53,9 +57,10 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 - **No device test yet.** Camera, torch, beep, vibration and the HID input field have only been compiled, not run (no emulator or phone on the dev PC).
 - **No real scanners.** Bluetooth scanner, Zebra and Honeywell are untested; extras follow vendor docs (field test K6.2).
 - **NFT-1.1** (scan → card < 2 s on 4G) is not measured.
-- **APK size:** the debug APK is 73 MB (unminified, ML Kit bundled). Release minification is not enabled yet.
+- **APK size:** debug 73 MB (unminified); release 27 MB with R8 (D43).
 
 ## 5. Next
 
 1. **Risk:** an unsent initial-labeling room is lost if the app is killed (D37). Pull the outbox (K4.3) forward, or persist the session, before the pilot.
-2. Enable R8 for release builds and measure the APK size.
+2. **R8 is only build-tested.** Run the release APK on a device before the pilot (serialization or Koin issues would show only at runtime).
+3. Publish as an AAB (Play splits by ABI, ~5 MB native per phone) or drop x86/x86_64 if MDM installs APKs directly.

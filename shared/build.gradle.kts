@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.kotlinSerialization)
+    // Swift interop (plan): StateFlow -> AsyncSequence, sealed classes -> Swift enums. Runs only when linking iOS.
+    alias(libs.plugins.skie)
 }
 
 kotlin {

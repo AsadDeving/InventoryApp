@@ -1,27 +1,36 @@
 package uz.ttpu.inventar.di
 
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.CreationExtras
 import org.koin.dsl.module
+import org.koin.mp.KoinPlatform
 import uz.ttpu.inventar.feature.home.HomeViewModel
-import uz.ttpu.inventar.feature.login.LoginViewModel
-import uz.ttpu.inventar.feature.root.RootViewModel
-import uz.ttpu.inventar.network.ApiConfig
-import uz.ttpu.inventar.platform.KeychainSecureStore
-import uz.ttpu.inventar.platform.ScanFeedback
-import uz.ttpu.inventar.platform.Scanner
-import uz.ttpu.inventar.platform.SecureStore
-import uz.ttpu.inventar.feature.scan.ScannerViewModel
 import uz.ttpu.inventar.feature.item.ItemCardViewModel
 import uz.ttpu.inventar.feature.label.LabelVerificationViewModel
 import uz.ttpu.inventar.feature.labeling.InitialLabelingViewModel
+import uz.ttpu.inventar.feature.login.LoginViewModel
+import uz.ttpu.inventar.feature.root.RootViewModel
+import uz.ttpu.inventar.feature.scan.ScannerViewModel
+import uz.ttpu.inventar.network.ApiConfig
+import uz.ttpu.inventar.platform.KeychainSecureStore
+import uz.ttpu.inventar.platform.ScanFeedback
+import uz.ttpu.inventar.platform.SecureStore
+import kotlin.reflect.KClass
 
-/** Swift has no default arguments or reified generics, so iOS gets plain functions. */
+/**
+ * Call once from the iOS app's `init` (see docs/ios-integration.md).
+ * Swift has no default arguments or reified generics, so iOS gets plain functions.
+ *
+ * Hardware/camera scans are not a stream on iOS: Swift calls `viewModel.onScan(...)` /
+ * `onCameraCode(...)` directly from the screen that is visible.
+ */
 fun initKoinIos(
     baseUrl: String,
     appVersion: String,
     qrDomains: List<String>,
-    scanner: Scanner,
     scanFeedback: ScanFeedback,
 ) {
     initKoin(
@@ -30,19 +39,35 @@ fun initKoinIos(
                 single<SecureStore> { KeychainSecureStore() }
                 single { ApiConfig(baseUrl = baseUrl, appVersion = appVersion) }
                 single { ScanConfig(qrDomains.toSet()) }
-                single { scanner }
                 single { scanFeedback }
             },
         ),
     )
 }
 
-object IosViewModels : KoinComponent {
-    fun home(): HomeViewModel = get()
-    fun root(): RootViewModel = get()
-    fun login(): LoginViewModel = get()
-    fun scanner(): ScannerViewModel = get()
-    fun itemCard(): ItemCardViewModel = get()
-    fun labelVerification(): LabelVerificationViewModel = get()
-    fun initialLabeling(): InitialLabelingViewModel = get()
+/**
+ * Owns the ViewModels of one SwiftUI screen. Keep it in the screen's holder object and call
+ * [clear] when the screen goes away, so `viewModelScope` is cancelled (no leaked requests).
+ * Asking twice for the same type returns the same instance.
+ */
+class IosScreenScope : ViewModelStoreOwner {
+    override val viewModelStore: ViewModelStore = ViewModelStore()
+
+    private val provider = ViewModelProvider.create(
+        owner = this,
+        factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T =
+                KoinPlatform.getKoin().get(modelClass)
+        },
+    )
+
+    fun root(): RootViewModel = provider[RootViewModel::class]
+    fun home(): HomeViewModel = provider[HomeViewModel::class]
+    fun login(): LoginViewModel = provider[LoginViewModel::class]
+    fun scanner(): ScannerViewModel = provider[ScannerViewModel::class]
+    fun itemCard(): ItemCardViewModel = provider[ItemCardViewModel::class]
+    fun labelVerification(): LabelVerificationViewModel = provider[LabelVerificationViewModel::class]
+    fun initialLabeling(): InitialLabelingViewModel = provider[InitialLabelingViewModel::class]
+
+    fun clear() = viewModelStore.clear()
 }

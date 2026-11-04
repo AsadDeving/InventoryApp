@@ -36,8 +36,7 @@ val AppScope = named("appScope")
 /**
  * Dependencies shared by Android and iOS.
  * Needs from the platform module: [uz.ttpu.inventar.platform.SecureStore],
- * [uz.ttpu.inventar.network.ApiConfig], [ScanConfig], [uz.ttpu.inventar.platform.Scanner]
- * and [uz.ttpu.inventar.platform.ScanFeedback].
+ * [uz.ttpu.inventar.network.ApiConfig], [ScanConfig] and [uz.ttpu.inventar.platform.ScanFeedback].
  */
 val sharedModule: Module = module {
     single { currentPlatform() }
