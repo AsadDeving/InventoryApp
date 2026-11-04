@@ -7,8 +7,8 @@ Last updated: 05.11.2026 · Plan tasks K4.1–K4.5 · Same format as `docs/M3-st
 | Task | Status | PR |
 |---|---|---|
 | K4.1 Offline database (NFT-1.5, 2.5) | Done; local tests pass | #19 (stacked on #18) |
-| K4.2 Counting flow (FT-9.5, 9.6) | — | — |
-| K4.3 Sync engine (FT-9.7, FT-14.5) | — | — |
+| K4.2 Counting flow (FT-9.5, 9.6) | Done; local tests pass | #20 (stacked on #19) |
+| K4.3 Sync engine (FT-9.7, FT-14.5) | Done; local tests pass | #21 (stacked on #20) |
 | K4.4 Session notifications (FT-13.8, 13.9) | — | — |
 | K4.5 Publish M4 view models for iOS | — | — |
 
@@ -36,7 +36,31 @@ Every counting write runs **one transaction**: `count_result` row + `outbox` row
 | D86 | Number search (FT-9.6) needs ≥ 3 characters and matches exact inventory/serial number or the end of the inventory number | Labels are often damaged at the start; short input would match half the building | `CountingRepositoryImpl.findByNumber` |
 | D87 | The release APK grew from 27.8 MB to ~50 MB (SQLCipher native libraries for 4 ABIs + Firebase). Play delivers an App Bundle split per ABI, so a phone downloads one ABI | Cheap phones (TZ §14.2): ship AAB, not the universal APK | `androidApp` |
 
+### K4.2
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| D88 | One `CountingViewModel` drives sessions → rooms → room (one StateFlow) | One screen flow, one back stack; iOS gets one object to bind | `presentation/counting` |
+| D89 | A scan records the item at once with condition **"soz"**; tapping the line changes condition, comment, photo | Most items are fine: one scan = one action keeps the count fast (NFT-4.3); FT-9.5 still gets condition per item | `CountingViewModel.countItem` |
+| D90 | Scanning a room plate opens that room (also mid-count); scanning an item before any room asks for the plate | FT-9.5: the room QR opens its list; an item without a room context can't be marked green/yellow | `CountingViewModel.handle` |
+| D91 | Same item again in the same room → warning, not counted twice; found in another room later → the latest room wins | FT-14.4; an item carried between rooms during the count ends where it was last seen | `countItem` |
+| D92 | "Finish room" shows how many expected items are missing; missing items are not uploaded one by one, the server derives them from the expected list | FT-9.10 "Qidiruvda" is decided server-side from the session data | `finishRoom` |
+| D93 | Downloaded sessions stay listed offline even if the server list can't load | The member opens the app in a basement | `refreshSessions` |
+
+### K4.3
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| D94 | `POST /sync/batch` with operations `{clientId, type, payload}` in outbox order, 50 per batch; per-row answer ACCEPTED / DUPLICATE / CONFLICT / REJECTED | FT-9.7 batch + idempotency; DUPLICATE = already applied before (safe retry) | `SyncRepositoryImpl` |
+| D95 | CONFLICT counts as delivered: the server keeps both members' versions and the **chair** resolves them online (`GET /counting/sessions/{id}/conflicts`, `POST /counting/conflicts/{id}/resolve`); the member sees "N records differ: the chair decides" | FT-9.7 says the chair resolves, and the second member's phone usually isn't the chair's | `ConflictsViewModel`, `ConflictsScreen` |
+| D96 | REJECTED rows stay on the phone with the server's message; the user retries (same UUID) or discards | Validation problems must not be dropped silently, nor block the queue | `OutboxRepositoryImpl` |
+| D97 | A row without an answer stops the pass after that batch | Keeps upload order for later rows | `SyncRepositoryImpl` |
+| D98 | Triggers: shared `SyncScheduler` (logged in + online + outbox not empty, 1.5 s debounce, back-off 5 s → 15 s → 1 min → 5 min) and Android **WorkManager** every 15 min with a network constraint (survives reboot). A mutex prevents double upload | FT-14.5 "sent when the connection is back"; works with the app closed | `domain/sync/SyncScheduler.kt`, `android/sync/AndroidSync.kt` |
+| D99 | Connectivity is a platform interface; Android uses `NET_CAPABILITY_VALIDATED` (real internet, not just Wi-Fi association). iOS defaults to "assume online" with back-off until the iOS developer plugs NWPathMonitor | Captive Wi-Fi in dormitories would otherwise trigger useless uploads | `platform/Connectivity.kt` |
+
 ## 4. Validation evidence
 
 - `OfflineDatabaseTest` (JVM, real SQLite file): 5 500 items downloaded in ~0.4 s; driver closed and reopened ("app killed / phone rebooted"): rooms, counted result and unsent outbox row all still there. Number lookup 6 ms, a 110-item room sheet 26 ms (K6.3 budget: 300 ms).
 - `CountingRepositoryTest`: download, green/yellow marks, data + outbox written together, replacement of unsent writes, room finish.
+- `CountingViewModelTest`: full room count **with the network off** after download (room plate, green, yellow other-room, yellow unknown, foreign QR, number search, duplicate warning, condition/comment/photo edit, finish room); downloaded session listed offline.
+- `SyncTest`: order across batches, ACCEPTED/DUPLICATE/CONFLICT/REJECTED handling, retry/discard, nothing lost offline, unanswered row, scheduler uploads 3 queued rows ~1.5 s after the network returns.

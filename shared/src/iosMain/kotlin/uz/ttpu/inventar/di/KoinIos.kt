@@ -95,6 +95,7 @@ class IosScreenScope : ViewModelStoreOwner {
     fun gate(): uz.ttpu.inventar.presentation.gate.GateViewModel = provider[uz.ttpu.inventar.presentation.gate.GateViewModel::class]
     fun shell(): uz.ttpu.inventar.presentation.shell.ShellViewModel = provider[uz.ttpu.inventar.presentation.shell.ShellViewModel::class]
     fun counting(): uz.ttpu.inventar.presentation.counting.CountingViewModel = provider[uz.ttpu.inventar.presentation.counting.CountingViewModel::class]
+    fun conflicts(): uz.ttpu.inventar.presentation.counting.ConflictsViewModel = provider[uz.ttpu.inventar.presentation.counting.ConflictsViewModel::class]
 
     fun clear() = viewModelStore.clear()
 }

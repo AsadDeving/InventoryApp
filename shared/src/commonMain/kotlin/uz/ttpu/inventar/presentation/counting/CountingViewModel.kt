@@ -25,6 +25,8 @@ import uz.ttpu.inventar.domain.scan.QrParser
 import uz.ttpu.inventar.domain.scan.RawScan
 import uz.ttpu.inventar.domain.scan.ScanTarget
 import uz.ttpu.inventar.domain.sync.OutboxRepository
+import uz.ttpu.inventar.domain.sync.RejectedWrite
+import uz.ttpu.inventar.domain.sync.SyncScheduler
 import uz.ttpu.inventar.platform.ScanFeedback
 
 enum class CountingStep { SESSIONS, ROOMS, ROOM }
@@ -73,6 +75,11 @@ data class CountingUiState(
     val editor: EntryEditor? = null,
     /** "N ta yuborilishi kutilmoqda" badge (K4.3). */
     val pendingUploads: Long = 0,
+    val syncing: Boolean = false,
+    /** Writes the server refused; shown with "retry" / "discard" (K4.3). */
+    val rejected: List<RejectedWrite> = emptyList(),
+    /** FT-9.7: last upload delivered this many conflicts to the chair. */
+    val conflictsSent: Int = 0,
     val confirmFinish: Boolean = false,
     val error: AppError? = null,
 ) {
@@ -92,6 +99,7 @@ class CountingViewModel(
     private val outbox: OutboxRepository,
     private val parser: QrParser,
     private val feedback: ScanFeedback,
+    private val sync: SyncScheduler,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CountingUiState())
@@ -102,8 +110,18 @@ class CountingViewModel(
 
     init {
         viewModelScope.launch { outbox.pendingCount().collect { n -> _state.update { it.copy(pendingUploads = n) } } }
+        viewModelScope.launch { outbox.rejected().collect { r -> _state.update { it.copy(rejected = r) } } }
+        viewModelScope.launch {
+            sync.status.collect { st -> _state.update { it.copy(syncing = st.syncing, conflictsSent = st.lastReport?.conflicts ?: it.conflictsSent) } }
+        }
         refreshSessions()
     }
+
+    // ---------- upload (K4.3) ----------
+
+    fun syncNow() = sync.syncNow()
+    fun retryRejected(w: RejectedWrite) { viewModelScope.launch { outbox.retry(w.clientId) } }
+    fun discardRejected(w: RejectedWrite) { viewModelScope.launch { outbox.discard(w.clientId) } }
 
     // ---------- sessions ----------
 

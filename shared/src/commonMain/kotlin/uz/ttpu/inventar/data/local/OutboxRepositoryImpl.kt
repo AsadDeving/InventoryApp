@@ -6,11 +6,10 @@ import app.cash.sqldelight.coroutines.mapToOne
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
+import kotlinx.coroutines.withContext
 import uz.ttpu.inventar.domain.sync.OutboxRepository
 import uz.ttpu.inventar.domain.sync.OutboxType
-import uz.ttpu.inventar.domain.sync.SyncConflict
+import uz.ttpu.inventar.domain.sync.RejectedWrite
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
@@ -22,10 +21,11 @@ class OutboxRepositoryImpl(
 
     override fun pendingCount(): Flow<Long> = q.pendingCount().asFlow().mapToOne(Dispatchers.Default)
 
-    override fun conflicts(): Flow<List<SyncConflict>> = q.conflicts().asFlow().mapToList(Dispatchers.Default)
-        .map { rows -> rows.map { SyncConflict(it.clientId, it.type, it.lastError, it.payload) } }
+    override fun rejected(): Flow<List<RejectedWrite>> = q.rejected().asFlow().mapToList(Dispatchers.Default)
+        .map { rows -> rows.map { RejectedWrite(it.clientId, it.type, it.lastError, it.payload) } }
 
-    override suspend fun enqueue(type: OutboxType, dedupeKey: String, payloadJson: String): String = enqueueSync(type, dedupeKey, payloadJson)
+    override suspend fun enqueue(type: OutboxType, dedupeKey: String, payloadJson: String): String =
+        withContext(Dispatchers.Default) { enqueueSync(type, dedupeKey, payloadJson) }
 
     /** Non-suspending so it can run inside a database transaction together with the data write. */
     fun enqueueSync(type: OutboxType, dedupeKey: String, payloadJson: String): String {
@@ -34,21 +34,12 @@ class OutboxRepositoryImpl(
         return clientId
     }
 
-    /**
-     * FT-9.7: the chair decides. "Keep mine" re-sends the member's value as an explicit override;
-     * "accept server" just drops ours. Either way a resolution record goes to the server so the
-     * audit trail (FT-6.6) shows who decided.
-     */
-    override suspend fun resolve(clientId: String, keepMine: Boolean) {
-        local.db.transaction {
-            val row = q.outboxByClientId(clientId).executeAsOneOrNull() ?: return@transaction
-            val payload = buildJsonObject {
-                put("conflictClientId", clientId)
-                put("decision", if (keepMine) "KEEP_MINE" else "ACCEPT_SERVER")
-                put("original", row.payload)
-            }.toString()
-            q.removeSent(clientId)
-            enqueueSync(OutboxType.CONFLICT_RESOLUTION, "resolve:$clientId", payload)
-        }
+    /** Same client UUID: if the server did apply it after all, the retry is a no-op there. */
+    override suspend fun retry(clientId: String) {
+        withContext(Dispatchers.Default) { q.markState("PENDING", null, clientId) }
+    }
+
+    override suspend fun discard(clientId: String) {
+        withContext(Dispatchers.Default) { q.removeSent(clientId) }
     }
 }

@@ -263,4 +263,16 @@
         <item quantity="one">%1$d record waiting to send</item>
         <item quantity="other">%1$d records waiting to send</item>
     </plurals>
+
+    <!-- Sync (K4.3) -->
+    <string name="sync_now">Send now</string>
+    <string name="sync_rejected">Server refused: %1$s</string>
+    <string name="sync_discard">Discard</string>
+    <string name="conflicts_title">Conflicts</string>
+    <string name="conflicts_hint">Two members recorded the same item differently. Pick the right one.</string>
+    <string name="conflicts_none">No conflicts</string>
+    <plurals name="sync_conflicts_sent">
+        <item quantity="one">%1$d record differs from another member\'s: the chair decides</item>
+        <item quantity="other">%1$d records differ from another member\'s: the chair decides</item>
+    </plurals>
 </resources>

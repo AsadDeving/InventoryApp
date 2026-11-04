@@ -1,6 +1,10 @@
 package uz.ttpu.inventar.di
 
 import org.koin.dsl.module
+import uz.ttpu.inventar.data.repository.ConflictRepositoryImpl
+import uz.ttpu.inventar.data.repository.SyncRepositoryImpl
+import uz.ttpu.inventar.domain.sync.ConflictRepository
+import uz.ttpu.inventar.domain.sync.SyncRepository
 import uz.ttpu.inventar.data.local.LocalDatabase
 import uz.ttpu.inventar.data.local.OutboxRepositoryImpl
 import uz.ttpu.inventar.data.remote.CountingApi
@@ -79,4 +83,6 @@ val networkModule = module {
     single<OutboxRepository> { get<OutboxRepositoryImpl>() }
     single { CountingApi(get()) }
     single<CountingRepository> { CountingRepositoryImpl(get(), get(), get()) }
+    single<SyncRepository> { SyncRepositoryImpl(get(), get()) }
+    single<ConflictRepository> { ConflictRepositoryImpl(get()) }
 }

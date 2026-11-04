@@ -10,6 +10,10 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
+import uz.ttpu.inventar.domain.sync.SyncScheduler
+import uz.ttpu.inventar.platform.AssumeOnline
+import uz.ttpu.inventar.platform.Connectivity
+import uz.ttpu.inventar.presentation.counting.ConflictsViewModel
 import uz.ttpu.inventar.presentation.counting.CountingViewModel
 import uz.ttpu.inventar.domain.push.PushInbox
 import uz.ttpu.inventar.domain.push.PushTokenSync
@@ -88,7 +92,11 @@ val sharedModule: Module = module {
     single { PushInbox() }
     single(createdAtStart = false) { PushTokenSync(get(), get(), get(), get(AppScope)).also { it.start() } }
     viewModel { ShellViewModel(get()) }
-    viewModel { CountingViewModel(get(), get(), get(), get()) }
+    viewModel { CountingViewModel(get(), get(), get(), get(), get()) }
+    viewModel { ConflictsViewModel(get()) }
+    // K4.3: platforms may override with a real network watcher (Android does; iOS can from Swift).
+    single<Connectivity> { AssumeOnline }
+    single { SyncScheduler(get(), get(), get(), get(), get(AppScope)).also { it.start() } }
     viewModel { RootViewModel(get()) }
     viewModel { LoginViewModel(get()) }
 }

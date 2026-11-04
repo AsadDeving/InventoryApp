@@ -444,6 +444,102 @@ paths:
       responses:
         '204': { description: Stored }
         '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/counting/sessions:
+    get:
+      operationId: countingSessions
+      summary: Inventory sessions the current user is a commission member of (FT-9.x)
+      responses:
+        '200':
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CountingSession' }
+  /api/v1/counting/sessions/{sessionId}/package:
+    get:
+      operationId: countingPackage
+      summary: Everything needed to count offline - rooms and expected items (FT-9.5, NFT-1.5)
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Session package
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionPackage' }
+  /api/v1/sync/batch:
+    post:
+      operationId: syncBatch
+      summary: Ordered batch of offline writes; each operation is idempotent on clientId (FT-9.7, FT-14.5)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [operations]
+              properties:
+                operations:
+                  type: array
+                  items:
+                    type: object
+                    required: [clientId, type, payload]
+                    properties:
+                      clientId: { type: string, format: uuid }
+                      type: { type: string, enum: [count.result, count.roomFinished, label.reprint] }
+                      payload: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: One result per operation. CONFLICT means stored for the chair; REJECTED means not stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required: [clientId, status]
+                      properties:
+                        clientId: { type: string, format: uuid }
+                        status: { type: string, enum: [ACCEPTED, DUPLICATE, CONFLICT, REJECTED] }
+                        message: { type: [string, 'null'] }
+  /api/v1/counting/sessions/{sessionId}/conflicts:
+    get:
+      operationId: countingConflicts
+      summary: Items recorded differently by two members; chair only (FT-9.7)
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Conflicts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SessionConflict' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /api/v1/counting/conflicts/{conflictId}/resolve:
+    post:
+      operationId: resolveConflict
+      summary: Chair picks one recorded version (FT-9.7). Idempotent on clientId.
+      parameters:
+        - { name: conflictId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [optionId, clientId]
+              properties:
+                optionId: { type: string }
+                clientId: { type: string, format: uuid }
+      responses:
+        '204': { description: Resolved }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -696,6 +792,54 @@ components:
         purpose: { type: string, example: Konferensiya }
         validUntil: { type: string, format: date, example: '2026-11-10' }
         issuedTo: { type: [string, 'null'] }
+    CountingSession:
+      type: object
+      required: [id, name, startsOn, endsOn]
+      properties:
+        id: { type: string }
+        name: { type: string, example: Yillik inventarizatsiya 2026 }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+        isChair: { type: boolean, default: false }
+    SessionPackage:
+      type: object
+      required: [session, rooms, items]
+      properties:
+        session: { $ref: '#/components/schemas/CountingSession' }
+        rooms:
+          type: array
+          items: { $ref: '#/components/schemas/RoomInfo' }
+        items:
+          type: array
+          items:
+            type: object
+            required: [itemId, roomId, name, inventoryNumber, status]
+            properties:
+              itemId: { type: string }
+              roomId: { type: string }
+              name: { type: string }
+              inventoryNumber: { type: string }
+              serialNumber: { type: [string, 'null'] }
+              status: { $ref: '#/components/schemas/AccountStatus' }
+    SessionConflict:
+      type: object
+      required: [id, itemId, itemName, options]
+      properties:
+        id: { type: string }
+        itemId: { type: string }
+        itemName: { type: string }
+        inventoryNumber: { type: [string, 'null'] }
+        options:
+          type: array
+          items:
+            type: object
+            required: [id, memberName, roomName, condition, scannedAt]
+            properties:
+              id: { type: string }
+              memberName: { type: string }
+              roomName: { type: string }
+              condition: { $ref: '#/components/schemas/TechCondition' }
+              scannedAt: { type: string, format: date-time }
     Problem:
       type: object
       required: [status, title]
