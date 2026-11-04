@@ -1,0 +1,193 @@
+openapi: 3.1.0
+info:
+  title: Raqamli inventar API (mobile draft)
+  version: 0.1.0-draft
+  description: |
+    DRAFT written by the mobile team for K1.2 so the app can run against a Prism mock.
+    The backend developer owns the real contract (due week 3); replace this file with theirs
+    and fix any differences in shared/network.
+    Errors use RFC 9457 application/problem+json with an extra machine-readable `code`.
+servers:
+  - url: http://localhost:4010
+    description: Prism mock (tools/mock-api)
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      summary: Username + password login (NFT-3.4 lockout after 5 failures)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Logged in, or a second factor is required (NFT-3.2)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+              examples:
+                ok:
+                  value:
+                    status: OK
+                    tokens: { accessToken: mock-access, refreshToken: mock-refresh, expiresInSeconds: 900 }
+                twoFactor:
+                  value: { status: TWO_FACTOR_REQUIRED, challengeId: ch-123 }
+        '401': { $ref: '#/components/responses/Problem' }
+        '423': { $ref: '#/components/responses/Problem' }
+  /api/v1/auth/2fa:
+    post:
+      operationId: verifyTwoFactor
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TwoFactorRequest' }
+      responses:
+        '200':
+          description: Second factor accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+              example:
+                status: OK
+                tokens: { accessToken: mock-access, refreshToken: mock-refresh, expiresInSeconds: 900 }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/auth/refresh:
+    post:
+      operationId: refreshTokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '200':
+          description: New token pair (refresh token rotates)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      responses:
+        '204': { description: Session and refresh token revoked }
+  /api/v1/devices:
+    post:
+      operationId: registerDevice
+      summary: Register this phone so an admin can revoke it remotely (NFT-3.8)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceRegistration' }
+      responses:
+        '200':
+          description: Registered (idempotent on deviceId)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceRegistered' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/me:
+    get:
+      operationId: me
+      responses:
+        '200':
+          description: Current user, roles and session settings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CurrentUser' }
+        '401': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, example: jkarimov }
+        password: { type: string, format: password, example: secret }
+    TwoFactorRequest:
+      type: object
+      required: [challengeId, code]
+      properties:
+        challengeId: { type: string }
+        code: { type: string, pattern: '^[0-9]{6}$', example: '123456' }
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string }
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken, expiresInSeconds]
+      properties:
+        accessToken: { type: string, example: mock-access }
+        refreshToken: { type: string, example: mock-refresh }
+        expiresInSeconds: { type: integer, example: 900 }
+    LoginResponse:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [OK, TWO_FACTOR_REQUIRED] }
+        tokens: { $ref: '#/components/schemas/TokenPair' }
+        challengeId: { type: string, description: Present when status is TWO_FACTOR_REQUIRED }
+    DeviceRegistration:
+      type: object
+      required: [deviceId, platform, model, osVersion, appVersion]
+      properties:
+        deviceId: { type: string, format: uuid }
+        platform: { type: string, enum: [ANDROID, IOS] }
+        model: { type: string, example: Pixel 8 }
+        osVersion: { type: string, example: '15' }
+        appVersion: { type: string, example: 0.1.0 }
+        pushToken: { type: [string, 'null'] }
+    DeviceRegistered:
+      type: object
+      required: [deviceId]
+      properties:
+        deviceId: { type: string, format: uuid }
+    Role:
+      type: string
+      description: TZ §4.2. A user can have several roles.
+      enum: [ADMIN, WAREHOUSE_MANAGER, ACCOUNTANT, FINANCE, DEPARTMENT_HEAD, RESPONSIBLE_PERSON,
+             COMMISSION_MEMBER, TECHNICIAN, SECURITY, MANAGEMENT]
+    CurrentUser:
+      type: object
+      required: [id, fullName, roles, sessionTimeoutMinutes]
+      properties:
+        id: { type: string, example: u-42 }
+        fullName: { type: string, example: Jasur Karimov }
+        position: { type: [string, 'null'], example: Katta o'qituvchi }
+        department: { type: [string, 'null'], example: Kompyuter muhandisligi kafedrasi }
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/Role' }
+          example: [RESPONSIBLE_PERSON, COMMISSION_MEMBER]
+        sessionTimeoutMinutes: { type: integer, description: 'NFT-3.6, configurable for mobile', example: 30 }
+    Problem:
+      type: object
+      required: [status, title]
+      properties:
+        type: { type: string, example: 'https://inventar.ttpu.uz/problems/invalid-credentials' }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: [string, 'null'] }
+        code:
+          type: [string, 'null']
+          description: Stable machine-readable error code the apps map to translated messages
+          enum: [INVALID_CREDENTIALS, ACCOUNT_LOCKED, TWO_FACTOR_INVALID, TOKEN_EXPIRED, DEVICE_REVOKED,
+                 FORBIDDEN, NOT_FOUND, VALIDATION_FAILED, CONFLICT, null]
