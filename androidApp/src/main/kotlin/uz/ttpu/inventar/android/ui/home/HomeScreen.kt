@@ -25,6 +25,7 @@ import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.android.ui.label.LabelVerificationRoute
 import uz.ttpu.inventar.android.ui.labeling.InitialLabelingRoute
 import uz.ttpu.inventar.android.ui.movement.IssueRoute
+import uz.ttpu.inventar.domain.movement.MovementKind
 import uz.ttpu.inventar.domain.auth.Role
 import uz.ttpu.inventar.domain.auth.User
 import uz.ttpu.inventar.presentation.home.HomeUiState
@@ -37,6 +38,11 @@ fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
     var labeling by rememberSaveable { mutableStateOf(false) }
     var initialLabeling by rememberSaveable { mutableStateOf(false) }
     var issuing by rememberSaveable { mutableStateOf(false) }
+    var transferring by rememberSaveable { mutableStateOf(false) }
+    if (transferring) {
+        IssueRoute(onBack = { transferring = false }, kind = MovementKind.TRANSFER)
+        return
+    }
     if (issuing) {
         IssueRoute(onBack = { issuing = false })
         return
@@ -58,6 +64,8 @@ fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
         onOpenLabeling = if (canLabel) ({ labeling = true }) else null,
         onOpenInitialLabeling = if (canInitialLabel) ({ initialLabeling = true }) else null,
         onOpenIssue = if (canLabel) ({ issuing = true }) else null,
+        // FT-6.1: the responsible person or the department head starts a transfer.
+        onOpenTransfer = if (user.roles.any { it == Role.RESPONSIBLE_PERSON || it == Role.DEPARTMENT_HEAD }) ({ transferring = true }) else null,
     )
 }
 
@@ -70,6 +78,7 @@ fun HomeScreen(
     onOpenLabeling: (() -> Unit)? = null,
     onOpenInitialLabeling: (() -> Unit)? = null,
     onOpenIssue: (() -> Unit)? = null,
+    onOpenTransfer: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(Spacing.s200),
@@ -92,6 +101,11 @@ fun HomeScreen(
         onOpenIssue?.let {
             Button(onClick = it, modifier = Modifier.fillMaxWidth().testTag("openIssue")) {
                 Text(stringResource(R.string.issue_open))
+            }
+        }
+        onOpenTransfer?.let {
+            Button(onClick = it, modifier = Modifier.fillMaxWidth().testTag("openTransfer")) {
+                Text(stringResource(R.string.transfer_open))
             }
         }
     }

@@ -49,7 +49,9 @@ import uz.ttpu.inventar.android.ui.text
 import uz.ttpu.inventar.android.ui.theme.InventoryNumberStyle
 import uz.ttpu.inventar.android.ui.theme.Radius
 import uz.ttpu.inventar.android.ui.theme.Spacing
+import org.koin.core.parameter.parametersOf
 import uz.ttpu.inventar.domain.movement.EmployeeSummary
+import uz.ttpu.inventar.domain.movement.MovementKind
 import uz.ttpu.inventar.presentation.issue.IssueNotice
 import uz.ttpu.inventar.presentation.issue.IssueStep
 import uz.ttpu.inventar.presentation.issue.IssueUiState
@@ -66,11 +68,18 @@ data class IssueActions(
     val onExceptionNote: (String) -> Unit = {},
     val onSend: () -> Unit = {},
     val onNext: () -> Unit = {},
+    val onReason: (String) -> Unit = {},
 )
 
 /** K3.1 warehouse: issue an item to a department (FT-5.1, FT-5.2). */
 @Composable
-fun IssueRoute(onBack: () -> Unit, viewModel: IssueViewModel = koinViewModel(), scanner: AndroidScanner = koinInject()) {
+fun IssueRoute(
+    onBack: () -> Unit,
+    kind: MovementKind = MovementKind.ISSUE,
+    // One ViewModel per kind (key), created with the kind as a Koin parameter.
+    viewModel: IssueViewModel = koinViewModel(key = kind.name) { parametersOf(kind) },
+    scanner: AndroidScanner = koinInject(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     TerminalScanEffect(scanner)
     HardwareScansEffect(scanner, viewModel::onScan)
@@ -81,7 +90,7 @@ fun IssueRoute(onBack: () -> Unit, viewModel: IssueViewModel = koinViewModel(), 
         showCamera = camera,
         actions = IssueActions(
             onBack, viewModel::back, viewModel::onCameraCode, viewModel::onQueryChanged, viewModel::pickRecipient,
-            viewModel::onServiceLetterChanged, viewModel::onExceptionChanged, viewModel::onExceptionNoteChanged, viewModel::send, viewModel::next,
+            viewModel::onServiceLetterChanged, viewModel::onExceptionChanged, viewModel::onExceptionNoteChanged, viewModel::send, viewModel::next, viewModel::onReasonChanged,
         ),
     )
 }
@@ -91,7 +100,7 @@ fun IssueScreen(state: IssueUiState, actions: IssueActions, showCamera: Boolean 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.s100)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.s75), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = actions.onBack) { Text("← " + stringResource(R.string.action_back)) }
-            Text(stringResource(R.string.issue_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(stringResource(if (state.kind == MovementKind.TRANSFER) R.string.transfer_title else R.string.issue_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         }
         IssueNoticeBanner(state)
 
@@ -139,7 +148,15 @@ fun IssueScreen(state: IssueUiState, actions: IssueActions, showCamera: Boolean 
                 StepBack(actions.onStepBack)
             }
             IssueStep.CONFIRM, IssueStep.SENDING -> Column(Modifier.padding(horizontal = Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s100)) {
-                if (!state.isException) {
+                if (state.kind == MovementKind.TRANSFER) {
+                    OutlinedTextField(
+                        value = state.reason,
+                        onValueChange = actions.onReason,
+                        label = { Text(stringResource(R.string.transfer_reason)) },
+                        modifier = Modifier.fillMaxWidth().testTag("transferReason"),
+                    )
+                }
+                if (state.kind == MovementKind.ISSUE && !state.isException) {
                     OutlinedTextField(
                         value = state.serviceLetterNumber,
                         onValueChange = actions.onLetter,
@@ -149,11 +166,11 @@ fun IssueScreen(state: IssueUiState, actions: IssueActions, showCamera: Boolean 
                         modifier = Modifier.fillMaxWidth().testTag("issueLetter"),
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                if (state.kind == MovementKind.ISSUE) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.issue_exception), modifier = Modifier.weight(1f))
                     Switch(checked = state.isException, onCheckedChange = actions.onException, modifier = Modifier.testTag("issueException"))
                 }
-                if (state.isException) {
+                if (state.kind == MovementKind.ISSUE && state.isException) {
                     OutlinedTextField(
                         value = state.exceptionNote,
                         onValueChange = actions.onExceptionNote,
@@ -163,13 +180,13 @@ fun IssueScreen(state: IssueUiState, actions: IssueActions, showCamera: Boolean 
                 }
                 state.error?.let { Text(it.text(), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("issueError")) }
                 Button(onClick = actions.onSend, enabled = state.canSend, modifier = Modifier.fillMaxWidth().height(48.dp).testTag("issueSend")) {
-                    if (state.step == IssueStep.SENDING) CircularProgressIndicator(Modifier.height(20.dp)) else Text(stringResource(R.string.issue_send))
+                    if (state.step == IssueStep.SENDING) CircularProgressIndicator(Modifier.height(20.dp)) else Text(stringResource(if (state.kind == MovementKind.TRANSFER) R.string.transfer_send else R.string.issue_send))
                 }
-                Text(stringResource(R.string.issue_in_transit_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(if (state.kind == MovementKind.TRANSFER) R.string.transfer_note else R.string.issue_in_transit_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 StepBack(actions.onStepBack)
             }
             IssueStep.DONE -> Column(Modifier.padding(Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s200)) {
-                Text(stringResource(R.string.issue_done), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("issueDone"))
+                Text(stringResource(if (state.kind == MovementKind.TRANSFER) R.string.transfer_done else R.string.issue_done), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("issueDone"))
                 Button(onClick = actions.onNext, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.issue_next)) }
             }
         }
@@ -193,7 +210,10 @@ private fun StepBack(onStepBack: () -> Unit) {
 private fun IssueNoticeBanner(state: IssueUiState) {
     val n = state.notice ?: return
     val text = when (n) {
-        is IssueNotice.NotInWarehouse -> stringResource(R.string.issue_not_in_warehouse, stringResource(n.status.label()))
+        is IssueNotice.NotInWarehouse -> stringResource(
+            if (state.kind == MovementKind.TRANSFER) R.string.transfer_not_in_use else R.string.issue_not_in_warehouse,
+            stringResource(n.status.label()),
+        )
         IssueNotice.ExpectedItem -> stringResource(R.string.issue_expected_item)
         IssueNotice.ExpectedRoom -> stringResource(R.string.issue_expected_room)
         IssueNotice.Foreign -> stringResource(R.string.label_foreign)

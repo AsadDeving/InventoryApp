@@ -21,6 +21,7 @@ import uz.ttpu.inventar.platform.KeychainSecureStore
 import uz.ttpu.inventar.platform.ScanFeedback
 import uz.ttpu.inventar.platform.SecureStore
 import kotlin.reflect.KClass
+import uz.ttpu.inventar.domain.movement.MovementKind
 
 /**
  * Call once from the iOS app's `init` (see docs/ios-integration.md).
@@ -59,7 +60,13 @@ class IosScreenScope : ViewModelStoreOwner {
         owner = this,
         factory = object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T =
-                KoinPlatform.getKoin().get(modelClass)
+                if (modelClass == IssueViewModel::class) {
+                    val kind = if (extras[ViewModelProvider.VIEW_MODEL_KEY]?.endsWith("TRANSFER") == true) MovementKind.TRANSFER else MovementKind.ISSUE
+                    @Suppress("UNCHECKED_CAST")
+                    KoinPlatform.getKoin().get<IssueViewModel> { org.koin.core.parameter.parametersOf(kind) } as T
+                } else {
+                    KoinPlatform.getKoin().get(modelClass)
+                }
         },
     )
 
@@ -70,7 +77,9 @@ class IosScreenScope : ViewModelStoreOwner {
     fun itemCard(): ItemCardViewModel = provider[ItemCardViewModel::class]
     fun labelVerification(): LabelVerificationViewModel = provider[LabelVerificationViewModel::class]
     fun initialLabeling(): InitialLabelingViewModel = provider[InitialLabelingViewModel::class]
-    fun issue(): IssueViewModel = provider[IssueViewModel::class]
+    /** Issue (warehouse) and transfer share one ViewModel; Swift picks the kind once per screen. */
+    fun issue(): IssueViewModel = provider.get(IssueViewModel::class.qualifiedName + ".ISSUE", IssueViewModel::class)
+    fun transfer(): IssueViewModel = provider.get(IssueViewModel::class.qualifiedName + ".TRANSFER", IssueViewModel::class)
     fun acceptance(): AcceptanceViewModel = provider[AcceptanceViewModel::class]
 
     fun clear() = viewModelStore.clear()

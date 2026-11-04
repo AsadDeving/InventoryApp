@@ -21,7 +21,9 @@ import uz.ttpu.inventar.domain.scan.ScanSource
 import uz.ttpu.inventar.domain.scan.ScanTarget
 import uz.ttpu.inventar.domain.item.ItemRepository
 import uz.ttpu.inventar.domain.movement.IssueOrder
+import uz.ttpu.inventar.domain.movement.MovementKind
 import uz.ttpu.inventar.domain.movement.MovementRepository
+import uz.ttpu.inventar.domain.movement.TransferOrder
 import uz.ttpu.inventar.core.asAppError
 import uz.ttpu.inventar.platform.ScanFeedback
 import kotlin.uuid.Uuid
@@ -37,7 +39,9 @@ sealed class IssueNotice {
 }
 
 data class IssueUiState(
+    val kind: MovementKind = MovementKind.ISSUE,
     val step: IssueStep = IssueStep.SCAN_ITEM,
+    val reason: String = "",
     val loading: Boolean = false,
     val item: ItemCard? = null,
     val roomId: String? = null,
@@ -53,7 +57,9 @@ data class IssueUiState(
 ) {
     val basis: IssueBasis
         get() = if (isException) IssueBasis(exceptionNote = exceptionNote) else IssueBasis(serviceLetterNumber = serviceLetterNumber.trim())
-    val canSend: Boolean get() = step == IssueStep.CONFIRM && item != null && roomId != null && recipient != null && basis.isValid
+    val canSend: Boolean
+        get() = step == IssueStep.CONFIRM && item != null && roomId != null && recipient != null &&
+            (!kind.basisRequired() || basis.isValid)
 }
 
 /**
@@ -61,13 +67,14 @@ data class IssueUiState(
  * The item becomes "Yo'lda"; responsibility stays with the warehouse until the recipient confirms (FT-5.3).
  */
 class IssueViewModel(
+    kind: MovementKind,
     private val items: ItemRepository,
     private val movements: MovementRepository,
     private val parser: QrParser,
     private val feedback: ScanFeedback,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(IssueUiState())
+    private val _state = MutableStateFlow(IssueUiState(kind = kind))
     val state: StateFlow<IssueUiState> = _state.asStateFlow()
     private val debouncer = CameraDebouncer()
     private var searchJob: Job? = null
@@ -120,6 +127,7 @@ class IssueViewModel(
 
     fun onServiceLetterChanged(value: String) = _state.update { it.copy(serviceLetterNumber = value) }
     fun onExceptionChanged(isException: Boolean) = _state.update { it.copy(isException = isException) }
+    fun onReasonChanged(value: String) = _state.update { it.copy(reason = value) }
     fun onExceptionNoteChanged(value: String) = _state.update { it.copy(exceptionNote = value) }
 
     /** Go back one step without losing what was entered. */
@@ -138,9 +146,10 @@ class IssueViewModel(
         val id = clientId ?: Uuid.random().toString().also { clientId = it }
         _state.update { it.copy(step = IssueStep.SENDING, error = null) }
         viewModelScope.launch {
-            movements.issue(
-                IssueOrder(id, s.item!!.id, s.roomId!!, s.recipient!!.id, s.basis),
-            ).fold(
+            when (s.kind) {
+                MovementKind.ISSUE -> movements.issue(IssueOrder(id, s.item!!.id, s.roomId!!, s.recipient!!.id, s.basis))
+                MovementKind.TRANSFER -> movements.transfer(TransferOrder(id, s.item!!.id, s.roomId!!, s.recipient!!.id, s.reason))
+            }.fold(
                 onSuccess = {
                     feedback.success()
                     clientId = null
@@ -157,6 +166,7 @@ class IssueViewModel(
     /** After DONE: next item; the room and basis are often the same, so keep them. */
     fun next() = _state.update {
         IssueUiState(
+            kind = it.kind,
             issuedCount = it.issuedCount,
             serviceLetterNumber = it.serviceLetterNumber,
             isException = it.isException,
@@ -169,7 +179,7 @@ class IssueViewModel(
         viewModelScope.launch {
             items.card(id).fold(
                 onSuccess = { card ->
-                    if (card.status != AccountStatus.IN_WAREHOUSE) {
+                    if (!_state.value.kind.allows(card.status)) {
                         feedback.error()
                         _state.update { it.copy(loading = false, notice = IssueNotice.NotInWarehouse(card.status)) }
                     } else {

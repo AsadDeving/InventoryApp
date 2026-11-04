@@ -22,6 +22,18 @@ data class IssueRequestDto(
 )
 
 @Serializable
+data class TransferRequestDto(
+    val clientId: String,
+    val itemId: String,
+    val roomId: String,
+    val newResponsibleId: String,
+    val reason: String? = null,
+)
+
+@Serializable
+data class TransferCreatedDto(val transferId: String)
+
+@Serializable
 data class IssueCreatedDto(val issueId: String, val status: String)
 
 @Serializable
@@ -47,6 +59,11 @@ class MovementApi(private val client: HttpClient) {
     /** FT-5.2: warehouse issues an item to a room and a recipient; it becomes "Yo'lda". */
     suspend fun issue(body: IssueRequestDto): Result<IssueCreatedDto> = apiCall {
         client.post("api/v1/issues") { setBody(body) }.body()
+    }
+
+    /** FT-6.1 transfer between rooms / responsible persons. */
+    suspend fun transfer(body: TransferRequestDto): Result<TransferCreatedDto> = apiCall {
+        client.post("api/v1/transfers") { setBody(body) }.body()
     }
 
     suspend fun pendingAcceptances(): Result<List<PendingAcceptance>> = apiCall {

@@ -299,6 +299,34 @@ paths:
                 clientId: { type: string, format: uuid }
       responses:
         '204': { description: Rejected }
+  /api/v1/transfers:
+    post:
+      operationId: transferItem
+      summary: Move an item in use to another room / responsible person; the new person confirms (FT-6.1, FT-6.2). Idempotent on clientId.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clientId, itemId, roomId, newResponsibleId]
+              properties:
+                clientId: { type: string, format: uuid }
+                itemId: { type: string }
+                roomId: { type: string }
+                newResponsibleId: { type: string }
+                reason: { type: [string, 'null'] }
+      responses:
+        '200':
+          description: Transfer created, waiting for confirmation
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [transferId]
+                properties:
+                  transferId: { type: string }
+        '409': { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -516,6 +544,7 @@ components:
         room: { $ref: '#/components/schemas/RoomInfo' }
         fromName: { type: string }
         issuedAt: { type: string, format: date-time }
+        kind: { type: string, enum: [ISSUE, TRANSFER], default: ISSUE }
     OtpSent:
       type: object
       required: [sentTo, expiresInSeconds]

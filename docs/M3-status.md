@@ -7,7 +7,7 @@ Last updated: 04.11.2026 · Plan tasks K3.1–K3.6 · Same format as `docs/M2-st
 | Task | Status | PR |
 |---|---|---|
 | K3.1 Issue and acceptance (FT-5.1–5.4) | Done; CI green (android + ios) | #11 (stacked on #10) |
-| K3.2 Transfers (FT-6.1) | Not started | — |
+| K3.2 Transfers (FT-6.1) | Done; local tests pass (built on the Clean Architecture refactor #13) | #14 (stacked on #13) |
 | K3.3 Fault report (FT-7.1) | Not started | — |
 | K3.4 "My property" + approval inbox (FT-14.1, 14.2) | Partly: the Vazifalar tab shows pending acceptances | — |
 | K3.5 Security gate mode (FT-6.5) | Not started | — |
@@ -38,6 +38,14 @@ search recipient → service letter no.                  → open → [Tasdiqlas
 | D51 | Pending acceptances live in the **Vazifalar** tab (first part of the FT-14.2 inbox) | One place for everything waiting on the user; other approval types join in K3.4 | `MainShell.kt` |
 | D52 | Issue / confirm / reject are sent online with a client UUID (same exception as D31) | Outbox in K4.3. A wrong or expired code keeps the screen and reuses the UUID | `IssueViewModel`, `AcceptanceViewModel` |
 | D53 | New draft endpoints: `employees`, `issues`, `acceptances/pending`, `…/otp`, `…/confirm`, `…/reject` | Backend contract not delivered yet | `api/openapi.yaml` |
+
+### K3.2 decisions
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| D57 | Transfer reuses the issue flow through `MovementKind` (ISSUE / TRANSFER) instead of a copy | Same steps (scan item → room → person → send). The rules differ in one domain place: `MovementKind.allows(status)` and `basisRequired()` | `domain/movement/MovementRepository.kt` |
+| D58 | Transfer allowed only from "Foydalanishda"; reason optional; the new MJSh confirms in the same Vazifalar inbox (`PendingAcceptance.kind`) | FT-6.1; TZ §6.3 (a room or MJSh change keeps the status). Cross-department approval by both heads (FT-6.2) is server-side | `IssueViewModel`, `api/openapi.yaml` |
+| D59 | Home shows "Ko'chirish" for responsible persons and department heads | FT-6.1 actors (TZ §4.3) | `HomeScreen.kt` |
 
 ## 4. What failed and how it was fixed
 

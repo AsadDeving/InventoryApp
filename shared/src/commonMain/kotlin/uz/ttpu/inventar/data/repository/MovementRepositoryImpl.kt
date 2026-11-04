@@ -4,6 +4,8 @@ import uz.ttpu.inventar.data.remote.ConfirmRequestDto
 import uz.ttpu.inventar.data.remote.IssueRequestDto
 import uz.ttpu.inventar.data.remote.MovementApi
 import uz.ttpu.inventar.data.remote.RejectRequestDto
+import uz.ttpu.inventar.data.remote.TransferRequestDto
+import uz.ttpu.inventar.domain.movement.TransferOrder
 import uz.ttpu.inventar.domain.movement.EmployeeSummary
 import uz.ttpu.inventar.domain.movement.IssueOrder
 import uz.ttpu.inventar.domain.movement.MovementRepository
@@ -23,6 +25,10 @@ class MovementRepositoryImpl(private val api: MovementApi) : MovementRepository 
             exceptionNote = order.basis.exceptionNote?.trim()?.ifEmpty { null },
         ),
     ).map { it.issueId }
+
+    override suspend fun transfer(order: TransferOrder): Result<String> = api.transfer(
+        TransferRequestDto(order.clientId, order.itemId, order.roomId, order.newResponsibleId, order.reason?.trim()?.ifEmpty { null }),
+    ).map { it.transferId }
 
     override suspend fun pendingAcceptances(): Result<List<PendingAcceptance>> = api.pendingAcceptances()
 
