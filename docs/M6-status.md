@@ -7,9 +7,9 @@ Last updated: 05.11.2026 · Plan tasks K6.1–K6.4 · Same format as `docs/M5-st
 | Task | Status | PR |
 |---|---|---|
 | K6.1 Mobile security (NFT-3.x) | Done; local tests pass. Pins not set yet (no production certificate) | #27 (stacked on #26) |
-| K6.2 Field tests | Plan and checklist ready (`docs/field-test-plan.md`); needs people, phones, printer, scanners on site | — |
+| K6.2 Field tests | Plan with 17 cases ready (`docs/field-test-plan.md`); **not run** — needs people, a cheap Android 10 phone, 3 scanner types and the printer on site | #29 (stacked on #28) |
 | K6.3 Performance | Done on JVM (numbers below); on-phone timing runs with `connectedDebugAndroidTest` | #28 (stacked on #27) |
-| K6.4 Guides (§13) | — | — |
+| K6.4 Guides (§13) | Uzbek (Latin) Markdown sources done: role-based user guide + one-page MJSh cheat sheet. PDF/DOCX export and screenshots pending | #29 |
 
 ## 2. Security checklist (K6.1)
 
@@ -47,3 +47,15 @@ Last updated: 05.11.2026 · Plan tasks K6.1–K6.4 · Same format as `docs/M5-st
 | D123 | All long lists are `LazyColumn` with stable keys; filtering for "Mening mulkim" is done once per change in the ViewModel, not in composition | Smooth scrolling with 5 000 rows (plan K6.3) |
 | D124 | Scan handling does one indexed lookup by primary key + one transaction; nothing waits on the network | Keeps the 300 ms feedback budget on cheap phones; the JVM p95 leaves ~5× headroom |
 | D125 | No Baseline Profile yet | Needs a real device run to generate; add before the Play release (K7.2) if cold start on an Android 10 phone is > 1.5 s |
+
+## 5. Guides (K6.4)
+
+| File | For | TZ |
+|---|---|---|
+| `docs/guides/mobil-qollanma-android.md` | All mobile roles, one section each (MJSh, commission, chair, warehouse, security) | §13 "har bir rol uchun alohida", §12.3 |
+| `docs/guides/mjsh-eslatma.md` | One-page cheat sheet for responsible persons | §12.3 "bir sahifalik eslatma" |
+
+| # | Decision | Why |
+|---|---|---|
+| D126 | Guides are written in **Uzbek (Latin)** as Markdown in the repo; PDF and DOCX are generated at hand-over (`pandoc file.md -o file.docx`, then export PDF) | TZ §13 requires uz-Latin, PDF + editable DOCX; Markdown keeps them reviewable in PRs and in sync with the app |
+| D127 | Screenshots are added after the field test on real data (K6.2), not from the Prism mock | Mock data shows placeholder values ("string", 2019 dates) that would confuse users |
