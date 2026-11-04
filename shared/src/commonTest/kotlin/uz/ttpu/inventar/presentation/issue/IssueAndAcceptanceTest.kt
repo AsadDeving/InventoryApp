@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.io.IOException
 import uz.ttpu.inventar.core.AppError
 import uz.ttpu.inventar.domain.item.AccountStatus
+import uz.ttpu.inventar.domain.movement.MovementKind
 import uz.ttpu.inventar.domain.scan.QrParser
 import uz.ttpu.inventar.domain.scan.RawScan
 import uz.ttpu.inventar.domain.scan.ScanSource
@@ -69,6 +70,7 @@ class IssueAndAcceptanceTest {
             path.endsWith("/employees") -> respond(
                 """[{"id":"E-7","fullName":"Jasur Karimov","department":"Kompyuter muhandisligi"}]""", HttpStatusCode.OK, json,
             )
+            path.endsWith("/transfers") -> respond("""{"transferId":"T-1"}""", HttpStatusCode.OK, json)
             path.endsWith("/issues") -> respond("""{"issueId":"I-9","status":"IN_TRANSIT"}""", HttpStatusCode.OK, json)
             path.endsWith("/acceptances/pending") -> respond(pending, HttpStatusCode.OK, json)
             path.endsWith("/otp") -> respond("""{"sentTo":"+998 ** *** 12 34","expiresInSeconds":300}""", HttpStatusCode.OK, json)
@@ -94,7 +96,7 @@ class IssueAndAcceptanceTest {
 
     @Test
     fun issueFlowSendsItemRoomRecipientAndBasis() = runTest {
-        val vm = IssueViewModel(ItemRepositoryImpl(ItemApi(client)), MovementRepositoryImpl(MovementApi(client)), parser, feedback)
+        val vm = IssueViewModel(MovementKind.ISSUE, ItemRepositoryImpl(ItemApi(client)), MovementRepositoryImpl(MovementApi(client)), parser, feedback)
         vm.onScan(scan("r/B-105"))
         assertEquals(IssueNotice.ExpectedItem, vm.state.value.notice, "item first")
 
@@ -122,11 +124,32 @@ class IssueAndAcceptanceTest {
     @Test
     fun itemNotInWarehouseCannotBeIssued() = runTest {
         itemStatus = "IN_USE"
-        val vm = IssueViewModel(ItemRepositoryImpl(ItemApi(client)), MovementRepositoryImpl(MovementApi(client)), parser, feedback)
+        val vm = IssueViewModel(MovementKind.ISSUE, ItemRepositoryImpl(ItemApi(client)), MovementRepositoryImpl(MovementApi(client)), parser, feedback)
         vm.onScan(scan("a/A1"))
         val s = vm.state.first { !it.loading && it.notice != null }
         assertEquals(IssueNotice.NotInWarehouse(AccountStatus.IN_USE), s.notice)
         assertEquals(IssueStep.SCAN_ITEM, s.step)
+    }
+
+    @Test
+    fun transferNeedsItemInUseAndNoBasis() = runTest {
+        val vm = IssueViewModel(MovementKind.TRANSFER, ItemRepositoryImpl(ItemApi(client)), MovementRepositoryImpl(MovementApi(client)), parser, feedback)
+        vm.onScan(scan("a/A1"))
+        assertEquals(IssueNotice.NotInWarehouse(AccountStatus.IN_WAREHOUSE), vm.state.first { !it.loading && it.notice != null }.notice, "warehouse item can't be transferred")
+
+        itemStatus = "IN_USE"
+        vm.onScan(scan("a/A1"))
+        vm.state.first { it.step == IssueStep.SCAN_ROOM }
+        vm.onScan(scan("r/C-210"))
+        vm.onQueryChanged("Jas")
+        advanceUntilIdle()
+        vm.pickRecipient(vm.state.first { it.employees.isNotEmpty() }.employees.single())
+        assertTrue(vm.state.value.canSend, "FT-6.1: no service letter needed")
+        vm.onReasonChanged("Kafedra ko'chdi")
+        vm.send()
+        vm.state.first { it.step == IssueStep.DONE }
+        val body = posts["transfers"]!!.single()
+        listOf("\"roomId\":\"C-210\"", "\"newResponsibleId\":\"E-7\"", "\"reason\":\"Kafedra ko'chdi\"").forEach { assertTrue(body.contains(it), body) }
     }
 
     @Test

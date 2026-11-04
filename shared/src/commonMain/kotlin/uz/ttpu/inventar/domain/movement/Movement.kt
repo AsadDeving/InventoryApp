@@ -38,4 +38,6 @@ data class PendingAcceptance(
     val fromName: String,
     /** ISO date-time */
     val issuedAt: String,
+    /** Issue from the warehouse or a transfer from a colleague; both are confirmed the same way. */
+    val kind: MovementKind = MovementKind.ISSUE,
 )

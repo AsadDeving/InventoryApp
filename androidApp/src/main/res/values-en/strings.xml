@@ -167,4 +167,13 @@
     <string name="acc_reason">Reason for rejecting</string>
     <string name="acc_done_accepted">Accepted: %1$s</string>
     <string name="acc_done_rejected">Rejected, going back to the warehouse: %1$s</string>
+
+    <!-- Transfers (K3.2) -->
+    <string name="transfer_open">Transfer</string>
+    <string name="transfer_title">Transfer an item</string>
+    <string name="transfer_reason">Reason (optional)</string>
+    <string name="transfer_send">Send transfer</string>
+    <string name="transfer_note">You stay responsible until the new responsible person confirms.</string>
+    <string name="transfer_done">Sent. Waiting for the new responsible person to confirm.</string>
+    <string name="transfer_not_in_use">Only items in use can be transferred. Current status: %1$s</string>
 </resources>

@@ -169,4 +169,13 @@
     <string name="acc_reason">Причина отказа</string>
     <string name="acc_done_accepted">Принято: %1$s</string>
     <string name="acc_done_rejected">Отклонено, возвращается на склад: %1$s</string>
+
+    <!-- Transfers (K3.2) -->
+    <string name="transfer_open">Перемещение</string>
+    <string name="transfer_title">Перемещение предмета</string>
+    <string name="transfer_reason">Причина (необязательно)</string>
+    <string name="transfer_send">Отправить перемещение</string>
+    <string name="transfer_note">Пока новое МОЛ не подтвердит, ответственность остаётся за вами.</string>
+    <string name="transfer_done">Отправлено. Ожидается подтверждение нового МОЛ.</string>
+    <string name="transfer_not_in_use">Переместить можно только предмет в эксплуатации. Текущий статус: %1$s</string>
 </resources>

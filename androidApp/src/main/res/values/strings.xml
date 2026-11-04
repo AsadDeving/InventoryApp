@@ -173,4 +173,13 @@
     <string name="acc_reason">Rad etish sababi</string>
     <string name="acc_done_accepted">Qabul qilindi: %1$s</string>
     <string name="acc_done_rejected">Rad etildi, omborga qaytadi: %1$s</string>
+
+    <!-- Transfers (K3.2) -->
+    <string name="transfer_open">Ko\'chirish</string>
+    <string name="transfer_title">Buyumni ko\'chirish</string>
+    <string name="transfer_reason">Sabab (ixtiyoriy)</string>
+    <string name="transfer_send">Ko\'chirishni yuborish</string>
+    <string name="transfer_note">Yangi moddiy javobgar shaxs tasdiqlaguncha javobgarlik sizda qoladi.</string>
+    <string name="transfer_done">Yuborildi. Yangi javobgar shaxs tasdig\'i kutilmoqda.</string>
+    <string name="transfer_not_in_use">Faqat foydalanishdagi buyumni ko\'chirish mumkin. Hozirgi holati: %1$s</string>
 </resources>
