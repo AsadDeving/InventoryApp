@@ -34,7 +34,7 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 | D34 | **Labels for initial labeling are pre-printed with an ID** (`/a/{labelId}`); the scan gives the label ID and the user links it to an imported record | FT-1.5: "skanerlangan QR bazadagi yozuvga bog'lanadi" — the QR exists before the record is bound | `InitialLabelingSession.kt` |
 | D35 | One record ↔ one label inside a room session; label IDs compare case-insensitively | Prevents double linking; scanners differ in letter case | `InitialLabelingSession.kt` |
 | D36 | Objects moved from another room can be linked via "search all rooms"; they never count as missing here | Typical in real rooms; avoids false "missing" | `InitialLabelingViewModel.searchEverywhere()` |
-| D37 | A room is sent as **one batch** (links, extras, missing) when the user finishes it, with a client UUID | FT-1.5 asks for both lists together; one request is robust on weak Wi-Fi. Until the outbox (K4.3), an unsent room lives only in memory — closing the app loses it | `InitialLabelingApi.kt` |
+| D37 | A room is sent as **one batch** (links, extras, missing) when the user finishes it, with a client UUID | FT-1.5 asks for both lists together; one request is robust on weak Wi-Fi. **Fixed:** the open room is saved (encrypted) after every change and restored after an app kill or reboot, with the same client UUID; it is wiped on success, on "Xonani bekor qilish", and on logout | `InitialLabelingApi.kt`, `InitialLabelingDraftStore.kt` |
 | D38 | Initial labeling is opened from Home for commission members, warehouse managers and admins | TZ §12.2: the commission does it with the warehouse | `ui/home/HomeScreen.kt` |
 | D39 | Scanning another room plate mid-room is refused ("finish the current room first") | Prevents accidentally mixing two rooms' results | `InitialLabelingViewModel.onScan()` |
 | D40 | **SKIE 0.10.15** added now (plan: "SKIE from day one") | First SKIE release supporting Kotlin 2.4.20; turns `StateFlow` into `AsyncSequence` and sealed classes into Swift enums | `shared/build.gradle.kts` |
@@ -61,6 +61,6 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 
 ## 5. Next
 
-1. **Risk:** an unsent initial-labeling room is lost if the app is killed (D37). Pull the outbox (K4.3) forward, or persist the session, before the pilot.
+1. ~~Unsent initial-labeling room lost on app kill (D37)~~ — fixed: draft saved after every change.
 2. **R8 is only build-tested.** Run the release APK on a device before the pilot (serialization or Koin issues would show only at runtime).
 3. Publish as an AAB (Play splits by ABI, ~5 MB native per phone) or drop x86/x86_64 if MDM installs APKs directly.

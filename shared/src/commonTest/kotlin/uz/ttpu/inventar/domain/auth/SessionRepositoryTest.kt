@@ -99,9 +99,11 @@ class SessionRepositoryTest {
         b.session.login("u", "p")
         val deviceId = b.secureStore.get("device.id")
 
+        b.secureStore.put("draft.initialLabeling.v1", "{}")
         b.session.logout()
 
         assertEquals(SessionState.LoggedOut(), b.session.state.value)
+        assertNull(b.secureStore.get("draft.initialLabeling.v1"), "next user must not see this user's unsent room")
         assertNull(b.tokenStore.read())
         assertNull(b.secureStore.get("session.user"))
         assertEquals(deviceId, b.secureStore.get("device.id"))

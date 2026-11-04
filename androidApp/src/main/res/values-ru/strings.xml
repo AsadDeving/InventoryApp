@@ -135,4 +135,6 @@
     <string name="il_notice_not_label">Это QR-код помещения. Сначала завершите текущее</string>
     <string name="il_notice_foreign">Это не код TTPU</string>
     <string name="il_no_candidates">Подходящих записей нет</string>
+    <string name="il_notice_restored">Восстановлено неотправленное помещение</string>
+    <string name="il_discard_room">Отменить помещение</string>
 </resources>

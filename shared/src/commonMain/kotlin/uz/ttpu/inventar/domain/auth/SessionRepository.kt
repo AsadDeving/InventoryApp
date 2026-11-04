@@ -144,6 +144,7 @@ class SessionRepository(
         api.forgetCachedTokens()
         tokens.clear()
         secureStore.remove(KEY_USER)
+        secureStore.remove("draft.initialLabeling.v1") // drafts belong to the user who made them
         if (reason == AppError.DeviceRevoked) {
             // NFT-3.8: revoked phone keeps nothing, not even its device ID.
             secureStore.clear()
