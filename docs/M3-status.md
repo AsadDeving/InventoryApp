@@ -6,7 +6,7 @@ Last updated: 04.11.2026 · Plan tasks K3.1–K3.6 · Same format as `docs/M2-st
 
 | Task | Status | PR |
 |---|---|---|
-| K3.1 Issue and acceptance (FT-5.1–5.4) | Done; local tests pass | #11 (stacked on #10) |
+| K3.1 Issue and acceptance (FT-5.1–5.4) | Done; CI green (android + ios) | #11 (stacked on #10) |
 | K3.2 Transfers (FT-6.1) | Not started | — |
 | K3.3 Fault report (FT-7.1) | Not started | — |
 | K3.4 "My property" + approval inbox (FT-14.1, 14.2) | Partly: the Vazifalar tab shows pending acceptances | — |
