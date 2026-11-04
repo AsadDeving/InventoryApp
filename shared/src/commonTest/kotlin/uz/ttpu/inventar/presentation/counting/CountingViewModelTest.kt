@@ -2,7 +2,8 @@ package uz.ttpu.inventar.presentation.counting
 
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -60,7 +61,8 @@ class CountingViewModelTest {
     @AfterTest
     fun tearDown() {
         // Stop the database collectors before Main goes away, so nothing leaks into the next test.
-        if (vmLazy.isInitialized()) vm.viewModelScope.cancel()
+        // cancelAndJoin: children finishing on Dispatchers.Default must not resume on Main after resetMain.
+        if (vmLazy.isInitialized()) runTest { vm.viewModelScope.coroutineContext[Job]!!.cancelAndJoin() }
         Dispatchers.resetMain()
     }
 
