@@ -26,8 +26,10 @@ android {
     }
     buildTypes {
         debug {
-            // Prism mock (tools/mock-api) on the laptop; 10.0.2.2 is the host as seen from the emulator.
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:4010/\"")
+            // Prism mock (tools/mock-api) on the laptop. Default 10.0.2.2 = the host as seen from the emulator.
+            // Real phone over USB: `adb reverse tcp:4010 tcp:4010` and build with -PapiBaseUrl=http://localhost:4010/
+            val debugApiUrl = providers.gradleProperty("apiBaseUrl").getOrElse("http://10.0.2.2:4010/")
+            buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
         }
         release {
             // TODO(deploy): confirm the production domain with the backend developer.

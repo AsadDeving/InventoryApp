@@ -21,6 +21,8 @@ data class ScannerUiState(
     /** Latest meaningful result for the bottom sheet; null before the first scan. */
     val last: ScanOutcome? = null,
     val acceptedCount: Int = 0,
+    /** Increases on every handled scan, so the UI reacts even to two identical results in a row. */
+    val seq: Int = 0,
 )
 
 /**
@@ -74,6 +76,6 @@ class ScannerViewModel(
             is ScanOutcome.Duplicate -> feedback.warning()
             is ScanOutcome.Rejected -> feedback.error()
         }
-        _state.update { it.copy(last = outcome, acceptedCount = session.acceptedCount) }
+        _state.update { it.copy(last = outcome, acceptedCount = session.acceptedCount, seq = it.seq + 1) }
     }
 }

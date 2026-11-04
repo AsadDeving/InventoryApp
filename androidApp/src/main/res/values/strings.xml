@@ -58,7 +58,7 @@
     <string name="scan_result_item">Buyum: %1$s</string>
     <string name="scan_result_room">Xona: %1$s</string>
     <string name="scan_result_number">Qidiruv: %1$s</string>
-    <string name="scan_result_next">Buyum kartochkasi keyingi bosqichda (K2.2) ochiladi</string>
+    <string name="scan_result_next">Xona kartochkasi keyingi bosqichda qo\'shiladi</string>
     <string name="scan_duplicate">Bu kod allaqachon skanerlangan</string>
     <string name="scan_rejected">Bu QR-kod TTPU tizimiga tegishli emas</string>
     <string name="scan_camera_permission">Skanerlash uchun kameraga ruxsat kerak</string>

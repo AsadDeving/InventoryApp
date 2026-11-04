@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,8 +50,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -67,6 +69,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import uz.ttpu.inventar.android.R
 import uz.ttpu.inventar.android.scan.AndroidScanner
 import uz.ttpu.inventar.android.scan.CameraScanner
+import uz.ttpu.inventar.android.scan.hidKeyCapture
 import uz.ttpu.inventar.android.scan.HardwareScansEffect
 import uz.ttpu.inventar.android.scan.TerminalScanEffect
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
@@ -106,7 +109,7 @@ fun ScanRoute(
     HardwareScansEffect(scanner, viewModel::onScan)
 
     // K2.2 / FT-8.1: an item scan (or a re-scan) opens its card straight away — NFT-4.3, one tap from the tab.
-    LaunchedEffect(state.last) {
+    LaunchedEffect(state.seq) {
         val target = when (val last = state.last) {
             is ScanOutcome.Accepted -> last.target
             is ScanOutcome.Duplicate -> last.target
@@ -116,7 +119,11 @@ fun ScanRoute(
     }
     if (card != ItemCardUiState.Idle) {
         BackHandler(onBack = cardViewModel::close)
-        ItemCardScreen(card, onBack = cardViewModel::close, onChoose = cardViewModel::choose, onRetry = cardViewModel::retry)
+        // Keep a focused HID sink under the card: the next trigger pull opens the next card,
+        // and the scanner's Enter key can't "click" a bottom tab.
+        Box(Modifier.fillMaxSize().hidKeyCapture { scanner.submit(it, ScanSource.HID) }) {
+            ItemCardScreen(card, onBack = cardViewModel::close, onChoose = cardViewModel::choose, onRetry = cardViewModel::retry)
+        }
         return
     }
 
@@ -216,45 +223,18 @@ private fun ViewfinderFrame(modifier: Modifier) {
 }
 
 /**
- * Bluetooth HID scanners type like a keyboard and end with Enter (plan K2.1). A focused field
- * collects the characters; the soft keyboard stays hidden so it doesn't cover the screen.
+ * Bluetooth HID scanners type like a keyboard and end with Enter (plan K2.1). A focused,
+ * non-text element reads the raw key events, so the soft keyboard never opens (see [HidKeyBuffer]).
  */
 @Composable
 private fun HardwarePane(onText: (String) -> Unit) {
-    var buffer by remember { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(Unit) {
-        focus.requestFocus()
-        keyboard?.hide()
-    }
-    fun flush() {
-        onText(buffer)
-        buffer = ""
-    }
     Column(
-        Modifier.fillMaxSize().padding(Spacing.s300),
+        Modifier.fillMaxSize().hidKeyCapture(onText).padding(Spacing.s300).testTag("hidSink"),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(painterResource(R.drawable.ic_tab_scan), contentDescription = null, tint = Color.White, modifier = Modifier.size(64.dp))
         Text(stringResource(R.string.scan_hardware_hint), color = Color.White, modifier = Modifier.padding(top = Spacing.s200))
-        OutlinedTextField(
-            value = buffer,
-            onValueChange = { buffer = it },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { flush() }),
-            modifier = Modifier
-                .size(1.dp) // invisible input sink; must stay composed and focused
-                .focusRequester(focus)
-                .onPreviewKeyEvent { event ->
-                    val enter = event.key == Key.Enter || event.key == Key.NumPadEnter || event.key == Key.Tab
-                    if (enter && event.type == KeyEventType.KeyUp) flush()
-                    enter
-                }
-                .testTag("hidSink"),
-        )
     }
 }
 
@@ -305,7 +285,11 @@ private fun ResultCard(state: ScannerUiState) {
             when (last) {
                 is ScanOutcome.Duplicate -> Text(last.target.label(), style = InventoryNumberStyle)
                 is ScanOutcome.Rejected -> Text(last.raw.take(80), style = InventoryNumberStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else -> Text(stringResource(R.string.scan_result_next), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Item scans open the card on top (K2.2); only room plates have no card yet.
+                is ScanOutcome.Accepted -> if (last.target is ScanTarget.Room) {
+                    Text(stringResource(R.string.scan_result_next), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                ScanOutcome.Ignored -> Unit
             }
         }
     }

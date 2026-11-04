@@ -52,7 +52,7 @@
     <string name="scan_result_item">Item: %1$s</string>
     <string name="scan_result_room">Room: %1$s</string>
     <string name="scan_result_number">Search: %1$s</string>
-    <string name="scan_result_next">The item card opens in the next step (K2.2)</string>
+    <string name="scan_result_next">Room cards arrive in a later milestone</string>
     <string name="scan_duplicate">This code was already scanned</string>
     <string name="scan_rejected">This QR code does not belong to the TTPU system</string>
     <string name="scan_camera_permission">Camera access is needed for scanning</string>

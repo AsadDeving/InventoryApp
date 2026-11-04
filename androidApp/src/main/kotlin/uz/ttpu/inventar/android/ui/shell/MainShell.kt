@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -73,7 +74,9 @@ fun MainShell(user: User, onLogout: () -> Unit, modifier: Modifier = Modifier) {
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
-                        modifier = Modifier.testTag("tab_${tab.name}"),
+                        // Tabs never take keyboard focus: a Bluetooth scanner's Enter must not switch tabs
+                        // (bug seen on a Galaxy S22). Touch and TalkBack still work.
+                        modifier = Modifier.focusProperties { canFocus = false }.testTag("tab_${tab.name}"),
                     )
                 }
             }
