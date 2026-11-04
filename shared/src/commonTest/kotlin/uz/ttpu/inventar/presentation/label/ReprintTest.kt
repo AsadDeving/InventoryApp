@@ -3,7 +3,8 @@ package uz.ttpu.inventar.presentation.label
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -68,7 +69,8 @@ class ReprintTest {
 
     @AfterTest
     fun tearDown() {
-        if (vmLazy.isInitialized()) vm.viewModelScope.cancel()
+        // cancelAndJoin: children finishing on Dispatchers.Default must not resume on Main after resetMain.
+        if (vmLazy.isInitialized()) runTest { vm.viewModelScope.coroutineContext[Job]!!.cancelAndJoin() }
         Dispatchers.resetMain()
     }
 
