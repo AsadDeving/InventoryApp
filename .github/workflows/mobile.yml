@@ -1,0 +1,51 @@
+# K1.1 CI: every PR builds the Android APK, runs shared tests, and builds the iOS XCFramework.
+name: mobile
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Shared tests + debug APK + test APK
+        run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: androidApp-debug
+          path: androidApp/build/outputs/apk/debug/*.apk
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-android
+          path: shared/build/reports/tests/
+
+  ios:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Shared tests on iOS simulator + XCFramework for the iOS developer
+        run: ./gradlew :shared:iosSimulatorArm64Test :shared:assembleSharedXCFramework
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shared.xcframework
+          path: shared/build/XCFrameworks/release/Shared.xcframework
