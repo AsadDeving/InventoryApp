@@ -132,7 +132,9 @@ class CountingRepositoryImpl(
         }.toString()
         // Data + outbox in one transaction: a scan is never saved without being queued, or the reverse.
         local.db.transaction {
-            q.upsertResult(Count_result(sessionId, itemKey, roomId, mark.name, condition.name, cleanComment, photo, now.toEpochMilliseconds()))
+            // No new photo = keep the one taken earlier (editing the comment must not drop it).
+            val keptPhoto = photo ?: q.resultByKey(sessionId, itemKey).executeAsOneOrNull()?.photo
+            q.upsertResult(Count_result(sessionId, itemKey, roomId, mark.name, condition.name, cleanComment, keptPhoto, now.toEpochMilliseconds()))
             outbox.enqueueSync(OutboxType.COUNT_RESULT, "count:$sessionId:$itemKey", payload)
         }
     }
