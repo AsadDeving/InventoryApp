@@ -17,8 +17,9 @@ android {
         applicationId = "uz.ttpu.inventar"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        // K7.2: CI passes -PversionCode=<run number> so every Play upload is higher than the last.
+        versionCode = providers.gradleProperty("versionCode").getOrElse("1").toInt()
+        versionName = providers.gradleProperty("versionName").getOrElse("0.1.0")
         // FT-4.2: QR labels link to this domain; codes for any other domain are rejected.
         // TODO(deploy): confirm with the backend developer (same placeholder as the release API URL).
         buildConfigField("String", "QR_DOMAINS", "\"inventar.ttpu.uz\"")
@@ -30,6 +31,20 @@ android {
         buildConfigField("String", "FIREBASE_API_KEY", "\"${prop("firebaseApiKey")}\"")
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${prop("firebaseProjectId")}\"")
         buildConfigField("String", "FIREBASE_SENDER_ID", "\"${prop("firebaseSenderId")}\"")
+    }
+    // K7.2: release signing from Gradle properties / CI secrets (never in git). Without them the release
+    // build stays unsigned (CI still checks that it builds and shrinks). Play App Signing holds the app key;
+    // this is the *upload* key (docs/release.md).
+    val releaseStore = providers.gradleProperty("releaseStoreFile").orNull
+    signingConfigs {
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = providers.gradleProperty("releaseStorePassword").get()
+                keyAlias = providers.gradleProperty("releaseKeyAlias").get()
+                keyPassword = providers.gradleProperty("releaseKeyPassword").get()
+            }
+        }
     }
     buildTypes {
         debug {
@@ -46,6 +61,7 @@ android {
             // from gradle.properties / CI secret `certPins`. Empty = no pinning (until the server cert exists).
             buildConfigField("String", "CERT_PINS", "\"${providers.gradleProperty("certPins").getOrElse("")}\"")
             // R8: smaller APK for cheap phones (TZ §14.2) and harder to reverse-engineer.
+            if (releaseStore != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
