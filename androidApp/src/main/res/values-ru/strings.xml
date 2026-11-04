@@ -35,4 +35,28 @@
     <string name="role_technician">Техническая служба</string>
     <string name="role_security">Служба безопасности</string>
     <string name="role_management">Руководство</string>
+
+    <string name="scan_hint">Наведите рамку на QR-код</string>
+    <string name="scan_mode_camera">Камера</string>
+    <string name="scan_mode_hardware">Сканер</string>
+    <string name="scan_mode_manual">По номеру</string>
+    <string name="scan_torch_on">Включить фонарик</string>
+    <string name="scan_torch_off">Выключить фонарик</string>
+    <plurals name="scan_count">
+        <item quantity="one">Отсканирован %1$d</item>
+        <item quantity="few">Отсканировано %1$d</item>
+        <item quantity="many">Отсканировано %1$d</item>
+        <item quantity="other">Отсканировано %1$d</item>
+    </plurals>
+    <string name="scan_hardware_hint">Нажмите кнопку Bluetooth-сканера или терминала</string>
+    <string name="scan_manual_label">Инвентарный или серийный номер</string>
+    <string name="scan_manual_submit">Найти</string>
+    <string name="scan_result_item">Предмет: %1$s</string>
+    <string name="scan_result_room">Помещение: %1$s</string>
+    <string name="scan_result_number">Поиск: %1$s</string>
+    <string name="scan_result_next">Карточка предмета откроется на следующем этапе (K2.2)</string>
+    <string name="scan_duplicate">Этот код уже отсканирован</string>
+    <string name="scan_rejected">Этот QR-код не принадлежит системе TTPU</string>
+    <string name="scan_camera_permission">Для сканирования нужен доступ к камере</string>
+    <string name="scan_camera_grant">Разрешить</string>
 </resources>

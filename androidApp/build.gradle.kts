@@ -19,6 +19,9 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"
+        // FT-4.2: QR labels link to this domain; codes for any other domain are rejected.
+        // TODO(deploy): confirm with the backend developer (same placeholder as the release API URL).
+        buildConfigField("String", "QR_DOMAINS", "\"inventar.ttpu.uz\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -51,6 +54,12 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
+    // K2.1 camera scanning: CameraX + bundled ML Kit model (works without Google Play services).
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.camera.mlkit.vision)
+    implementation(libs.mlkit.barcode.scanning)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)

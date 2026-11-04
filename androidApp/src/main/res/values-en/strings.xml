@@ -35,4 +35,26 @@
     <string name="role_technician">Technical service</string>
     <string name="role_security">Security service</string>
     <string name="role_management">Management</string>
+
+    <string name="scan_hint">Fit the QR code inside the frame</string>
+    <string name="scan_mode_camera">Camera</string>
+    <string name="scan_mode_hardware">Scanner</string>
+    <string name="scan_mode_manual">By number</string>
+    <string name="scan_torch_on">Turn torch on</string>
+    <string name="scan_torch_off">Turn torch off</string>
+    <plurals name="scan_count">
+        <item quantity="one">%1$d scanned</item>
+        <item quantity="other">%1$d scanned</item>
+    </plurals>
+    <string name="scan_hardware_hint">Press the trigger on your Bluetooth scanner or terminal</string>
+    <string name="scan_manual_label">Inventory or serial number</string>
+    <string name="scan_manual_submit">Search</string>
+    <string name="scan_result_item">Item: %1$s</string>
+    <string name="scan_result_room">Room: %1$s</string>
+    <string name="scan_result_number">Search: %1$s</string>
+    <string name="scan_result_next">The item card opens in the next step (K2.2)</string>
+    <string name="scan_duplicate">This code was already scanned</string>
+    <string name="scan_rejected">This QR code does not belong to the TTPU system</string>
+    <string name="scan_camera_permission">Camera access is needed for scanning</string>
+    <string name="scan_camera_grant">Allow</string>
 </resources>

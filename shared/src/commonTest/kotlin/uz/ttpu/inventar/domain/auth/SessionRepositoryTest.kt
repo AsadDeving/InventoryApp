@@ -18,6 +18,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SessionRepositoryTest {
 
     private fun TestScope.backend() = FakeBackend(backgroundScope)
