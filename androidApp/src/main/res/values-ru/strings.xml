@@ -292,4 +292,12 @@
     <string name="acc_sign_eimzo">Подписать через E-IMZO</string>
     <string name="acc_signing">Подпишите в приложении E-IMZO и вернитесь сюда…</string>
     <string name="acc_sign_not_done">Подпись не поставлена. Повторите или подтвердите SMS-кодом.</string>
+
+    <!-- Label reprint (K5.2) -->
+    <string name="reprint_title">Перепечатать этикетку</string>
+    <string name="reprint_no_printer">Нет сопряжённых принтеров. Подключите принтер в настройках Bluetooth и разрешите доступ.</string>
+    <string name="reprint_reason">Причина (например: этикетка порвана)</string>
+    <string name="reprint_print">Печать</string>
+    <string name="reprint_done">Напечатано. Номер не изменился.</string>
+    <string name="reprint_failed">Не удалось напечатать: %1$s</string>
 </resources>

@@ -10,6 +10,10 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
+import uz.ttpu.inventar.domain.label.LabelTemplate
+import uz.ttpu.inventar.platform.LabelPrinter
+import uz.ttpu.inventar.platform.NoPrinter
+import uz.ttpu.inventar.presentation.label.ReprintViewModel
 import uz.ttpu.inventar.domain.signing.SigningFlow
 import uz.ttpu.inventar.platform.NoSigner
 import uz.ttpu.inventar.platform.Signer
@@ -88,6 +92,10 @@ val sharedModule: Module = module {
     viewModel { (kind: MovementKind) -> IssueViewModel(kind, get(), get(), get(), get()) }
     // K5.1: platforms override Signer (Android opens E-IMZO Mobile).
     single<Signer> { NoSigner }
+    // K5.2: Android overrides with the Bluetooth printer; QR links use the first configured domain.
+    single<LabelPrinter> { NoPrinter }
+    single { LabelTemplate(get<ScanConfig>().qrDomains.first()) }
+    viewModel { ReprintViewModel(get(), get(), get(), get()) }
     factory { SigningFlow(get(), get()) }
     viewModel { AcceptanceViewModel(get(), get()) }
     viewModel { FaultReportViewModel(get(), get()) }

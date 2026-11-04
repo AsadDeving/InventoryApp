@@ -79,6 +79,8 @@ import uz.ttpu.inventar.presentation.counting.CountingStep
 import uz.ttpu.inventar.presentation.counting.CountingUiState
 import uz.ttpu.inventar.presentation.counting.CountingViewModel
 import uz.ttpu.inventar.domain.sync.RejectedWrite
+import uz.ttpu.inventar.domain.label.LabelContent
+import uz.ttpu.inventar.android.ui.label.ReprintSheet
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -106,6 +108,7 @@ data class CountingActions(
     val onRetryRejected: (RejectedWrite) -> Unit = {},
     val onDiscardRejected: (RejectedWrite) -> Unit = {},
     val onOpenConflicts: () -> Unit = {},
+    val onReprint: (LabelContent) -> Unit = {},
 )
 
 /** K4.2 counting tab (Figma 15:1114 "Xona sanog'i"). Works offline after the package download. */
@@ -133,6 +136,8 @@ fun CountingRoute(
         viewModel.onPhoto(bmp?.let { ByteArrayOutputStream().apply { it.compress(Bitmap.CompressFormat.JPEG, 85, this) }.toByteArray() })
     }
     var conflictsFor by rememberSaveable { mutableStateOf<String?>(null) }
+    var reprint by androidx.compose.runtime.remember { mutableStateOf<LabelContent?>(null) }
+    reprint?.let { ReprintSheet(it, onClose = { reprint = null }) }
     conflictsFor?.let { id ->
         BackHandler { conflictsFor = null }
         ConflictsRoute(sessionId = id, onBack = { conflictsFor = null })
@@ -149,6 +154,7 @@ fun CountingRoute(
                 viewModel::cancelFinishRoom, viewModel::finishRoom, viewModel::downloadAgain,
                 viewModel::syncNow, viewModel::retryRejected, viewModel::discardRejected,
                 { conflictsFor = state.session?.id },
+                { reprint = it },
             ),
         )
     }
@@ -409,6 +415,14 @@ private fun Editor(state: CountingUiState, actions: CountingActions) {
             }
             OutlinedTextField(value = e.comment, onValueChange = actions.onComment, label = { Text(stringResource(R.string.count_comment)) }, modifier = Modifier.fillMaxWidth().testTag("countComment"))
             OutlinedButton(onClick = actions.onTakePhoto) { Text(stringResource(if (e.photo != null) R.string.fault_photo_added else R.string.fault_add_photo)) }
+            // K5.2 / FT-9.6: damaged label → reprint with the same ID (only for items on the list).
+            if (e.mark != CountMark.UNKNOWN) {
+                val line = state.sheet?.lines?.firstOrNull { it.item.itemId == e.itemKey }?.item
+                val inv = line?.inventoryNumber ?: state.sheet?.extras?.firstOrNull { it.itemKey == e.itemKey }?.inventoryNumber.orEmpty()
+                OutlinedButton(onClick = { actions.onReprint(LabelContent(e.itemKey, inv, e.title)) }, modifier = Modifier.testTag("countReprint")) {
+                    Text(stringResource(R.string.reprint_title))
+                }
+            }
             Button(onClick = actions.onSaveEditor, modifier = Modifier.fillMaxWidth().height(48.dp).testTag("countSave")) { Text(stringResource(R.string.count_save)) }
         }
     }

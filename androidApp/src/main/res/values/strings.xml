@@ -281,4 +281,12 @@
     <string name="acc_sign_eimzo">E-IMZO bilan imzolash</string>
     <string name="acc_signing">E-IMZO ilovasida imzolang, so\'ng shu yerga qayting…</string>
     <string name="acc_sign_not_done">Imzo qo\'yilmadi. Qayta urining yoki SMS-kod bilan tasdiqlang.</string>
+
+    <!-- Label reprint (K5.2) -->
+    <string name="reprint_title">Yorliqni qayta chop etish</string>
+    <string name="reprint_no_printer">Juftlangan printer yo\'q. Printerni Bluetooth sozlamalarida ulang va Bluetooth\'ga ruxsat bering.</string>
+    <string name="reprint_reason">Sabab (masalan: yorliq yirtilgan)</string>
+    <string name="reprint_print">Chop etish</string>
+    <string name="reprint_done">Chop etildi. Raqam o\'zgarmadi.</string>
+    <string name="reprint_failed">Chop etib bo\'lmadi: %1$s</string>
 </resources>
