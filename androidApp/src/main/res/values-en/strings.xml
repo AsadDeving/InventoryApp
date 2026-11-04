@@ -191,4 +191,27 @@
     <string name="fault_done">Ticket opened: %1$s</string>
     <string name="fault_warranty">The item is under warranty. Supplier: %1$s</string>
     <string name="fault_written_off">Written-off items can\'t get a repair ticket</string>
+
+    <!-- My property + approvals (K3.4) -->
+    <string name="prop_title">My property</string>
+    <string name="prop_search">Name, number or room</string>
+    <string name="prop_empty">No items found</string>
+    <string name="appr_title">Approval requests</string>
+    <string name="appr_done_approved">Approved: %1$s</string>
+    <string name="appr_done_rejected">Rejected: %1$s</string>
+    <string name="appr_type_transfer">Transfer between departments</string>
+    <string name="appr_type_return">Return to warehouse</string>
+    <string name="appr_type_exit">Exit permit</string>
+    <string name="appr_type_write_off">Write-off</string>
+    <string name="appr_type_letter">Service letter</string>
+    <string name="appr_type_other">Other request</string>
+    <string name="home_my_property">My property</string>
+    <plurals name="prop_total">
+        <item quantity="one">%1$d item assigned to you</item>
+        <item quantity="other">%1$d items assigned to you</item>
+    </plurals>
+    <plurals name="prop_pending">
+        <item quantity="one">%1$d item waiting for your confirmation →</item>
+        <item quantity="other">%1$d items waiting for your confirmation →</item>
+    </plurals>
 </resources>

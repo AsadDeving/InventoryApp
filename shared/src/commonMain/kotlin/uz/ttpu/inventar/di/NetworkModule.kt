@@ -1,6 +1,11 @@
 package uz.ttpu.inventar.di
 
 import org.koin.dsl.module
+import uz.ttpu.inventar.data.remote.PropertyApi
+import uz.ttpu.inventar.data.repository.ApprovalRepositoryImpl
+import uz.ttpu.inventar.data.repository.PropertyRepositoryImpl
+import uz.ttpu.inventar.domain.approval.ApprovalRepository
+import uz.ttpu.inventar.domain.property.PropertyRepository
 import uz.ttpu.inventar.data.remote.FaultApi
 import uz.ttpu.inventar.data.repository.FaultRepositoryImpl
 import uz.ttpu.inventar.domain.fault.FaultRepository
@@ -50,4 +55,7 @@ val networkModule = module {
     single<MovementRepository> { MovementRepositoryImpl(get()) }
     single { FaultApi(get()) }
     single<FaultRepository> { FaultRepositoryImpl(get()) }
+    single { PropertyApi(get()) }
+    single<PropertyRepository> { PropertyRepositoryImpl(get()) }
+    single<ApprovalRepository> { ApprovalRepositoryImpl(get()) }
 }

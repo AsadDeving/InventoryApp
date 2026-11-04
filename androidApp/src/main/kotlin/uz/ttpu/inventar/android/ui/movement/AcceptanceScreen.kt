@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -69,7 +70,7 @@ fun AcceptanceRoute(viewModel: AcceptanceViewModel = koinViewModel()) {
 }
 
 @Composable
-fun AcceptanceScreen(state: AcceptanceUiState, actions: AcceptanceActions) {
+fun AcceptanceScreen(state: AcceptanceUiState, actions: AcceptanceActions, header: LazyListScope.() -> Unit = {}) {
     val selected = state.selected
     if (selected != null) return Detail(state, selected, actions)
 
@@ -91,6 +92,8 @@ fun AcceptanceScreen(state: AcceptanceUiState, actions: AcceptanceActions) {
             }
             state.error?.let { Text(it.text(), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("accError")) }
         }
+        // K3.4: other approval types (FT-14.2) sit above the acceptances in the same list.
+        header()
         if (state.loading) item { Box(Modifier.fillMaxWidth().padding(Spacing.s300), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
         else if (state.pending.isEmpty()) item { Text(stringResource(R.string.acc_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("accEmpty")) }
         items(state.pending, key = { it.issueId }) { p ->

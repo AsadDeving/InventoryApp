@@ -83,5 +83,8 @@ class IosScreenScope : ViewModelStoreOwner {
     fun acceptance(): AcceptanceViewModel = provider[AcceptanceViewModel::class]
     fun faultReport(): uz.ttpu.inventar.presentation.fault.FaultReportViewModel = provider[uz.ttpu.inventar.presentation.fault.FaultReportViewModel::class]
 
+    fun myProperty(): uz.ttpu.inventar.presentation.property.MyPropertyViewModel = provider[uz.ttpu.inventar.presentation.property.MyPropertyViewModel::class]
+    fun approvals(): uz.ttpu.inventar.presentation.approval.ApprovalsViewModel = provider[uz.ttpu.inventar.presentation.approval.ApprovalsViewModel::class]
+
     fun clear() = viewModelStore.clear()
 }

@@ -28,7 +28,8 @@ import uz.ttpu.inventar.android.R
 import uz.ttpu.inventar.android.ui.home.HomeRoute
 import uz.ttpu.inventar.android.ui.profile.ProfileScreen
 import uz.ttpu.inventar.android.ui.scan.ScanRoute
-import uz.ttpu.inventar.android.ui.movement.AcceptanceRoute
+import uz.ttpu.inventar.android.ui.approval.TasksRoute
+import uz.ttpu.inventar.android.ui.property.MyPropertyRoute
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.domain.auth.Role
@@ -86,7 +87,8 @@ fun MainShell(user: User, onLogout: () -> Unit, modifier: Modifier = Modifier) {
             when (selected) {
                 MainTab.HOME -> HomeRoute(user)
                 MainTab.SCAN -> ScanRoute()
-                MainTab.TASKS -> AcceptanceRoute()
+                MainTab.MY_PROPERTY -> MyPropertyRoute(onOpenTasks = { selectedName = MainTab.TASKS.name })
+                MainTab.TASKS -> TasksRoute()
                 MainTab.PROFILE -> ProfileScreen(user = user, onLogout = onLogout)
                 else -> ComingSoon(selected)
             }

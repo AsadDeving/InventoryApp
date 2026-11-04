@@ -356,6 +356,58 @@ paths:
                   ticketId: { type: string }
                   underWarranty: { type: boolean, default: false }
                   supplierContact: { type: [string, 'null'] }
+  /api/v1/me/items:
+    get:
+      operationId: myItems
+      summary: Items the current user is responsible for (FT-14.1 "Mening mulkim")
+      responses:
+        '200':
+          description: My items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ItemSummary' }
+  /api/v1/approvals:
+    get:
+      operationId: pendingApprovals
+      summary: All approval requests waiting on the current user, in one list (FT-14.2)
+      responses:
+        '200':
+          description: Pending approvals
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Approval' }
+  /api/v1/approvals/{id}/approve:
+    post:
+      operationId: approve
+      summary: Approve with one tap (FT-14.2). Idempotent on clientId.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApprovalDecision' }
+      responses:
+        '204': { description: Approved }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/approvals/{id}/reject:
+    post:
+      operationId: rejectApproval
+      summary: Reject with a reason (FT-14.2). Idempotent on clientId.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApprovalDecision' }
+      responses:
+        '204': { description: Rejected }
+        '422': { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -580,6 +632,26 @@ components:
       properties:
         sentTo: { type: string, example: '+998 ** *** 12 34' }
         expiresInSeconds: { type: integer }
+    Approval:
+      type: object
+      required: [id, type, title, requestedBy, requestedAt]
+      properties:
+        id: { type: string }
+        type:
+          type: string
+          description: Apps show unknown values as a generic request
+          enum: [TRANSFER_DEPARTMENT, RETURN_TO_WAREHOUSE, EXIT_PERMIT, WRITE_OFF, SERVICE_LETTER, OTHER]
+        title: { type: string, example: 'Noutbukni olib chiqish' }
+        item: { $ref: '#/components/schemas/ItemSummary' }
+        requestedBy: { type: string, example: Jasur Karimov }
+        requestedAt: { type: string, format: date-time }
+        note: { type: [string, 'null'] }
+    ApprovalDecision:
+      type: object
+      required: [clientId]
+      properties:
+        clientId: { type: string, format: uuid }
+        reason: { type: [string, 'null'], minLength: 5, description: Required when rejecting }
     Problem:
       type: object
       required: [status, title]
