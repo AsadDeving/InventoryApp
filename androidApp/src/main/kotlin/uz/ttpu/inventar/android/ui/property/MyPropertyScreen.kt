@@ -80,7 +80,7 @@ fun MyPropertyRoute(
 
 @Composable
 fun MyPropertyScreen(state: MyPropertyUiState, actions: MyPropertyActions) {
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s75)) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = Spacing.s200).testTag("propList"), verticalArrangement = Arrangement.spacedBy(Spacing.s75)) {
         item {
             Row(Modifier.fillMaxWidth().padding(top = Spacing.s200), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.prop_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
