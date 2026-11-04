@@ -110,4 +110,33 @@
     <string name="label_not_in_queue">Bu buyum tekshirish ro\'yxatida yo\'q: %1$s</string>
     <string name="label_verified_count">Bugun tekshirildi: %1$d</string>
     <string name="label_change_item">Boshqa buyumni tanlash</string>
+
+    <!-- Initial labeling (K2.4) -->
+    <string name="il_open">Boshlang\'ich markirovka</string>
+    <string name="il_title">Boshlang\'ich markirovka</string>
+    <string name="il_scan_room">Xona eshigi yonidagi QR-kodni skanerlang</string>
+    <string name="il_scan_label">Buyumga yangi yorliq yopishtiring va uni skanerlang</string>
+    <string name="il_progress">Bog\'landi: %1$d / %2$d</string>
+    <string name="il_finish_room">Xonani yakunlash</string>
+    <string name="il_label">Yorliq: %1$s</string>
+    <string name="il_search">Inventar yoki seriya raqami</string>
+    <string name="il_search_everywhere">Barcha xonalardan qidirish</string>
+    <string name="il_extra_label">Ro\'yxatda yo\'q buyum: qisqa tavsif</string>
+    <string name="il_mark_extra">Ortiqcha deb belgilash</string>
+    <string name="il_cancel">Bekor qilish</string>
+    <string name="il_undo">Bekor qilish</string>
+    <string name="il_review_linked">Bog\'langan: %1$d</string>
+    <string name="il_review_extras">Joyida bor, ro\'yxatda yo\'q: %1$d</string>
+    <string name="il_review_missing">Ro\'yxatda bor, joyida yo\'q: %1$d</string>
+    <string name="il_back_to_scan">Skanerlashga qaytish</string>
+    <string name="il_submit">Natijani yuborish</string>
+    <string name="il_done">Xona yakunlandi. Bog\'landi: %1$d · ortiqcha: %2$d · topilmadi: %3$d</string>
+    <string name="il_next_room">Keyingi xona</string>
+    <string name="il_notice_linked">Bog\'landi: %1$s</string>
+    <string name="il_notice_item_linked">Bu yozuv allaqachon %1$s yorlig\'iga bog\'langan</string>
+    <string name="il_notice_label_used">Bu yorliq allaqachon ishlatilgan: %1$s</string>
+    <string name="il_notice_not_room">Avval xona QR-kodini skanerlang</string>
+    <string name="il_notice_not_label">Bu xona QR-kodi. Avval joriy xonani yakunlang</string>
+    <string name="il_notice_foreign">Bu TTPU kodi emas</string>
+    <string name="il_no_candidates">Mos yozuv topilmadi</string>
 </resources>

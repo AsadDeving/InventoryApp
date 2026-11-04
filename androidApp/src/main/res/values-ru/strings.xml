@@ -106,4 +106,33 @@
     <string name="label_not_in_queue">Этого предмета нет в списке проверки: %1$s</string>
     <string name="label_verified_count">Проверено сегодня: %1$d</string>
     <string name="label_change_item">Выбрать другой предмет</string>
+
+    <!-- Initial labeling (K2.4) -->
+    <string name="il_open">Первичная маркировка</string>
+    <string name="il_title">Первичная маркировка</string>
+    <string name="il_scan_room">Отсканируйте QR-код у двери помещения</string>
+    <string name="il_scan_label">Наклейте новую этикетку на предмет и отсканируйте её</string>
+    <string name="il_progress">Привязано: %1$d / %2$d</string>
+    <string name="il_finish_room">Завершить помещение</string>
+    <string name="il_label">Этикетка: %1$s</string>
+    <string name="il_search">Инвентарный или серийный номер</string>
+    <string name="il_search_everywhere">Искать во всех помещениях</string>
+    <string name="il_extra_label">Предмета нет в списке: краткое описание</string>
+    <string name="il_mark_extra">Отметить как излишек</string>
+    <string name="il_cancel">Отмена</string>
+    <string name="il_undo">Отменить</string>
+    <string name="il_review_linked">Привязано: %1$d</string>
+    <string name="il_review_extras">Есть на месте, нет в списке: %1$d</string>
+    <string name="il_review_missing">Есть в списке, нет на месте: %1$d</string>
+    <string name="il_back_to_scan">Вернуться к сканированию</string>
+    <string name="il_submit">Отправить результат</string>
+    <string name="il_done">Помещение завершено: привязано %1$d, излишков %2$d, не найдено %3$d</string>
+    <string name="il_next_room">Следующее помещение</string>
+    <string name="il_notice_linked">Привязано: %1$s</string>
+    <string name="il_notice_item_linked">Эта запись уже привязана к этикетке %1$s</string>
+    <string name="il_notice_label_used">Эта этикетка уже использована: %1$s</string>
+    <string name="il_notice_not_room">Сначала отсканируйте QR-код помещения</string>
+    <string name="il_notice_not_label">Это QR-код помещения. Сначала завершите текущее</string>
+    <string name="il_notice_foreign">Это не код TTPU</string>
+    <string name="il_no_candidates">Подходящих записей нет</string>
 </resources>
