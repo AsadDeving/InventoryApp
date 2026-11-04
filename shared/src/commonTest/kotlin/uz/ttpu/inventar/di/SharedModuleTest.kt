@@ -2,11 +2,18 @@ package uz.ttpu.inventar.di
 
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import uz.ttpu.inventar.domain.auth.SessionRepository
 import uz.ttpu.inventar.feature.home.HomeViewModel
+import uz.ttpu.inventar.feature.login.LoginViewModel
+import uz.ttpu.inventar.network.ApiConfig
 import uz.ttpu.inventar.platform.Platform
+import uz.ttpu.inventar.platform.SecureStore
+import uz.ttpu.inventar.testing.FakePlatform
+import uz.ttpu.inventar.testing.FakeSecureStore
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 /** Guards the DI graph: if a dependency is missing, this fails in CI instead of crashing the app at startup. */
 class SharedModuleTest {
@@ -15,17 +22,17 @@ class SharedModuleTest {
     fun tearDown() = stopKoin()
 
     @Test
-    fun homeViewModelResolves() {
-        val fakePlatform = module {
-            single<Platform> {
-                object : Platform {
-                    override val name = "TestOS"
-                    override val osVersion = "1.0"
-                }
-            }
+    fun graphResolvesWithWhatThePlatformProvides() {
+        // Exactly what each app's platform module must supply.
+        val platformModule = module {
+            single<Platform> { FakePlatform }
+            single<SecureStore> { FakeSecureStore() }
+            single { ApiConfig(baseUrl = "https://test.local/", appVersion = "test") }
         }
-        // Later modules override the real platform so the test runs on any host.
-        val koin = initKoin(extraModules = listOf(fakePlatform)) { allowOverride(true) }.koin
+        val koin = initKoin(extraModules = listOf(platformModule)) { allowOverride(true) }.koin
+
         assertEquals("Raqamli inventar", koin.get<HomeViewModel>().state.value.appName)
+        assertNotNull(koin.get<SessionRepository>())
+        assertNotNull(koin.get<LoginViewModel>())
     }
 }

@@ -22,7 +22,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
+        debug {
+            // Prism mock (tools/mock-api) on the laptop; 10.0.2.2 is the host as seen from the emulator.
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:4010/\"")
+        }
         release {
+            // TODO(deploy): confirm the production domain with the backend developer.
+            buildConfigField("String", "API_BASE_URL", "\"https://inventar.ttpu.uz/\"")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -31,7 +37,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     }

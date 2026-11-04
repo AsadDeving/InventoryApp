@@ -1,0 +1,172 @@
+package uz.ttpu.inventar.domain.auth
+
+import io.github.aakira.napier.Napier
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import uz.ttpu.inventar.core.AppError
+import uz.ttpu.inventar.core.AppException
+import uz.ttpu.inventar.network.ApiConfig
+import uz.ttpu.inventar.network.AppJson
+import uz.ttpu.inventar.network.AuthApi
+import uz.ttpu.inventar.network.AuthTokens
+import uz.ttpu.inventar.network.SessionEvents
+import uz.ttpu.inventar.network.TokenStore
+import uz.ttpu.inventar.network.asAppError
+import uz.ttpu.inventar.network.dto.CurrentUserDto
+import uz.ttpu.inventar.network.dto.DeviceRegistrationDto
+import uz.ttpu.inventar.network.dto.LoginResponseDto
+import uz.ttpu.inventar.network.dto.LoginStatusDto
+import uz.ttpu.inventar.platform.Platform
+import uz.ttpu.inventar.platform.SecureStore
+import kotlin.uuid.Uuid
+
+sealed class SessionState {
+    /** App just started; we don't know yet whether a saved session exists. */
+    data object Checking : SessionState()
+
+    /** [reason] explains an involuntary logout (session expired, device revoked); null after a normal logout. */
+    data class LoggedOut(val reason: AppError? = null) : SessionState()
+    data class LoggedIn(val user: User) : SessionState()
+}
+
+/** What the login screen should do next after a successful credentials step. */
+sealed class LoginStep {
+    data object Done : LoginStep()
+
+    /** NFT-3.2: admin, accountant and management roles must enter a 2FA code. */
+    data class NeedsTwoFactor(val challengeId: String) : LoginStep()
+}
+
+/**
+ * Owns the logged-in state for the whole app (K1.3).
+ *
+ * - restores a saved session on start; works offline from the cached profile, because counting
+ *   happens in rooms without Wi-Fi (FT-9.7)
+ * - registers the phone once per install, so an admin can revoke it (NFT-3.8)
+ * - logs out on refresh failure, on inactivity timeout (NFT-3.6) and on device revocation
+ */
+class SessionRepository(
+    private val api: AuthApi,
+    private val tokens: TokenStore,
+    private val secureStore: SecureStore,
+    private val platform: Platform,
+    private val config: ApiConfig,
+    events: SessionEvents,
+    private val inactivity: InactivityTimer,
+    scope: CoroutineScope,
+) {
+    private val _state = MutableStateFlow<SessionState>(SessionState.Checking)
+    val state: StateFlow<SessionState> = _state.asStateFlow()
+    private val mutex = Mutex()
+
+    init {
+        scope.launch { events.expired.collect { endSession(AppError.SessionExpired) } }
+    }
+
+    /** Call once at app start. */
+    suspend fun restore() {
+        if (tokens.read() == null) {
+            _state.value = SessionState.LoggedOut()
+            return
+        }
+        val cached = cachedUser()
+        api.me().fold(
+            onSuccess = { signedIn(it.toDomain()) },
+            onFailure = { failure ->
+                when (val error = failure.asAppError()) {
+                    AppError.NoConnection, AppError.Timeout ->
+                        // Offline start: trust the cached profile; requests will refresh tokens later.
+                        _state.value = cached?.let { SessionState.LoggedIn(it) } ?: SessionState.LoggedOut()
+                    AppError.DeviceRevoked -> endSession(error)
+                    else -> endSession(if (error == AppError.SessionExpired) error else null)
+                }
+            },
+        )
+    }
+
+    suspend fun login(username: String, password: String): Result<LoginStep> =
+        api.login(username.trim(), password).mapCatching { complete(it) }
+
+    suspend fun verifyTwoFactor(challengeId: String, code: String): Result<LoginStep> =
+        api.verifyTwoFactor(challengeId, code).mapCatching { complete(it) }
+
+    suspend fun logout() {
+        api.logout() // best effort: offline logout still wipes local data
+        endSession(reason = null)
+    }
+
+    /** NFT-3.6: called when the app returns to the foreground. */
+    suspend fun checkInactivity() {
+        if (_state.value is SessionState.LoggedIn && inactivity.isExpired()) endSession(AppError.SessionExpired)
+    }
+
+    fun onUserActivity() = inactivity.touch()
+
+    private suspend fun complete(response: LoginResponseDto): LoginStep = when (response.status) {
+        LoginStatusDto.TWO_FACTOR_REQUIRED ->
+            LoginStep.NeedsTwoFactor(response.challengeId ?: throw AppException(AppError.Unknown("missing challengeId")))
+        LoginStatusDto.OK -> {
+            val pair = response.tokens ?: throw AppException(AppError.Unknown("missing tokens"))
+            tokens.save(AuthTokens(pair.accessToken, pair.refreshToken))
+            registerDeviceOnce().getOrThrow()
+            signedIn(api.me().getOrThrow().toDomain())
+            LoginStep.Done
+        }
+    }
+
+    private suspend fun registerDeviceOnce(): Result<Unit> {
+        if (secureStore.get(KEY_DEVICE_REGISTERED) == "true") return Result.success(Unit)
+        val deviceId = secureStore.get(KEY_DEVICE_ID) ?: Uuid.random().toString().also { secureStore.put(KEY_DEVICE_ID, it) }
+        return api.registerDevice(
+            DeviceRegistrationDto(
+                deviceId = deviceId,
+                platform = platform.kind.name,
+                model = platform.model,
+                osVersion = platform.osVersion,
+                appVersion = config.appVersion,
+            ),
+        ).map { secureStore.put(KEY_DEVICE_REGISTERED, "true") }
+    }
+
+    private fun signedIn(user: User) {
+        secureStore.put(KEY_USER, AppJson.encodeToString(User.serializer(), user))
+        inactivity.configure(user.sessionTimeoutMinutes)
+        inactivity.touch()
+        _state.value = SessionState.LoggedIn(user)
+    }
+
+    private suspend fun endSession(reason: AppError?) = mutex.withLock {
+        api.forgetCachedTokens()
+        tokens.clear()
+        secureStore.remove(KEY_USER)
+        if (reason == AppError.DeviceRevoked) {
+            // NFT-3.8: revoked phone keeps nothing, not even its device ID.
+            secureStore.clear()
+        }
+        Napier.i("Session ended: ${reason ?: "logout"}", tag = "Session")
+        _state.value = SessionState.LoggedOut(reason)
+    }
+
+    private fun cachedUser(): User? =
+        secureStore.get(KEY_USER)?.let { runCatching { AppJson.decodeFromString(User.serializer(), it) }.getOrNull() }
+
+    private companion object {
+        const val KEY_USER = "session.user"
+        const val KEY_DEVICE_ID = "device.id"
+        const val KEY_DEVICE_REGISTERED = "device.registered"
+    }
+}
+
+internal fun CurrentUserDto.toDomain() = User(
+    id = id,
+    fullName = fullName,
+    position = position,
+    department = department,
+    roles = roles.mapNotNull(Role::parse).toSet(),
+    sessionTimeoutMinutes = sessionTimeoutMinutes,
+)
