@@ -9,7 +9,7 @@ Last updated: 05.11.2026 · Plan tasks K4.1–K4.5 · Same format as `docs/M3-st
 | K4.1 Offline database (NFT-1.5, 2.5) | Done; local tests pass | #19 (stacked on #18) |
 | K4.2 Counting flow (FT-9.5, 9.6) | Done; local tests pass | #20 (stacked on #19) |
 | K4.3 Sync engine (FT-9.7, FT-14.5) | Done; local tests pass | #21 (stacked on #20) |
-| K4.4 Session notifications (FT-13.8, 13.9) | — | — |
+| K4.4 Session notifications (FT-13.8, 13.9) | Done; local tests pass | #22 (stacked on #21) |
 | K4.5 Publish M4 view models for iOS | — | — |
 
 ## 2. Data model (SQLDelight, `shared/src/commonMain/sqldelight/.../Inventar.sq`)
@@ -58,9 +58,17 @@ Every counting write runs **one transaction**: `count_result` row + `outbox` row
 | D98 | Triggers: shared `SyncScheduler` (logged in + online + outbox not empty, 1.5 s debounce, back-off 5 s → 15 s → 1 min → 5 min) and Android **WorkManager** every 15 min with a network constraint (survives reboot). A mutex prevents double upload | FT-14.5 "sent when the connection is back"; works with the app closed | `domain/sync/SyncScheduler.kt`, `android/sync/AndroidSync.kt` |
 | D99 | Connectivity is a platform interface; Android uses `NET_CAPABILITY_VALIDATED` (real internet, not just Wi-Fi association). iOS defaults to "assume online" with back-off until the iOS developer plugs NWPathMonitor | Captive Wi-Fi in dormitories would otherwise trigger useless uploads | `platform/Connectivity.kt` |
 
+### K4.4
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| D100 | FT-13.9 "session opened, rooms assigned" (`SESSION_OPENED` + `sessionId`) switches to the Counting tab and opens the session, downloading the package first if needed; unknown session → "not found" | One tap from the notification to counting (NFT-4.3) | `CountingViewModel.openSessionById`, `MainShell` |
+| D101 | FT-13.8 "item went to Qidiruvda" (`ITEM_SEARCHING` + `itemId`) opens the item card over the current tab, on the critical channel | The MJSh, head and security see which item is being searched for; TZ §5.13 says it can't be muted (D78) | `PushRouter`, `MainShell.PushItemCard` |
+
 ## 4. Validation evidence
 
 - `OfflineDatabaseTest` (JVM, real SQLite file): 5 500 items downloaded in ~0.4 s; driver closed and reopened ("app killed / phone rebooted"): rooms, counted result and unsent outbox row all still there. Number lookup 6 ms, a 110-item room sheet 26 ms (K6.3 budget: 300 ms).
 - `CountingRepositoryTest`: download, green/yellow marks, data + outbox written together, replacement of unsent writes, room finish.
 - `CountingViewModelTest`: full room count **with the network off** after download (room plate, green, yellow other-room, yellow unknown, foreign QR, number search, duplicate warning, condition/comment/photo edit, finish room); downloaded session listed offline.
+- `CountingViewModelTest.sessionOpenedNotificationDownloadsAndOpensIt`, `PushRouterTest` (K4.4 routing).
 - `SyncTest`: order across batches, ACCEPTED/DUPLICATE/CONFLICT/REJECTED handling, retry/discard, nothing lost offline, unanswered row, scheduler uploads 3 queued rows ~1.5 s after the network returns.

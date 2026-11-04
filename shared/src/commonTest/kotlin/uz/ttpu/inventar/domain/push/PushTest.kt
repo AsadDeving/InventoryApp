@@ -27,6 +27,8 @@ class PushRouterTest {
         assertEquals(PushDestination.Item("A1"), PushRouter.parse(mapOf("type" to "ITEM_SEARCHING", "itemId" to "A1"))?.destination, "FT-13.8")
         assertEquals(PushDestination.CountingSession("S9"), PushRouter.parse(mapOf("type" to "SESSION_OPENED", "sessionId" to "S9"))?.destination, "FT-13.9")
         assertEquals(PushDestination.MyProperty, PushRouter.parse(mapOf("type" to "EMPLOYEE_LEAVING"))?.destination, "FT-13.11")
+        // K4.4: a session push without an ID still lands somewhere useful.
+        assertEquals(PushDestination.Tasks, PushRouter.parse(mapOf("type" to "SESSION_OPENED"))?.destination)
     }
 
     @Test
@@ -50,6 +52,9 @@ class PushRouterTest {
         assertEquals(PushDestination.MyProperty, vm.state.value.destination)
         // Commission member has Counting instead of My property (D11).
         assertEquals(MainTab.HOME, vm.tabFor(PushDestination.MyProperty, listOf(MainTab.HOME, MainTab.SCAN, MainTab.COUNTING)))
+        // K4.4: FT-13.9 opens the Counting tab for members; others go to Tasks.
+        assertEquals(MainTab.COUNTING, vm.tabFor(PushDestination.CountingSession("S1"), listOf(MainTab.HOME, MainTab.SCAN, MainTab.COUNTING)))
+        assertEquals(MainTab.TASKS, vm.tabFor(PushDestination.CountingSession("S1"), listOf(MainTab.HOME, MainTab.SCAN, MainTab.MY_PROPERTY, MainTab.TASKS)))
         vm.consumed()
         assertNull(vm.state.value.destination)
     }

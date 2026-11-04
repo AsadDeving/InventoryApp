@@ -140,6 +140,23 @@ class CountingViewModelTest {
         assertEquals(null, s.error)
     }
 
+    /** K4.4 / FT-13.9: "session opened, rooms assigned" push opens the session, downloading it first. */
+    @Test
+    fun sessionOpenedNotificationDownloadsAndOpensIt() = runTest {
+        await { !it.loading }
+        vm.openSessionById("S1")
+        val s = await { it.step == CountingStep.ROOMS && it.rooms.size == 2 }
+        assertEquals("S1", s.session?.id)
+        assertTrue(s.session!!.downloaded)
+    }
+
+    @Test
+    fun unknownSessionFromNotificationShowsNotFound() = runTest {
+        await { !it.loading }
+        vm.openSessionById("NOPE")
+        assertEquals(uz.ttpu.inventar.core.AppError.NotFound, await { it.error != null }.error)
+    }
+
     private object FakeLoggedOut : uz.ttpu.inventar.domain.auth.SessionRepository {
         override val state = kotlinx.coroutines.flow.MutableStateFlow<uz.ttpu.inventar.domain.auth.SessionState>(uz.ttpu.inventar.domain.auth.SessionState.LoggedOut())
         override suspend fun restore() {}
