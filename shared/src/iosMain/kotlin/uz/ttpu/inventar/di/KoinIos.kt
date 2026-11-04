@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.CreationExtras
+import kotlinx.coroutines.launch
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import uz.ttpu.inventar.presentation.home.HomeViewModel
@@ -35,6 +36,18 @@ fun initKoinIos(
     appVersion: String,
     qrDomains: List<String>,
     scanFeedback: ScanFeedback,
+) = initKoinIos(baseUrl, appVersion, qrDomains, scanFeedback, uz.ttpu.inventar.platform.AssumeOnline)
+
+/**
+ * K4.5: same as above plus a real network watcher (Swift class implementing `Connectivity`
+ * with NWPathMonitor), so the outbox uploads the moment the phone is back online (FT-14.5).
+ */
+fun initKoinIos(
+    baseUrl: String,
+    appVersion: String,
+    qrDomains: List<String>,
+    scanFeedback: ScanFeedback,
+    connectivity: uz.ttpu.inventar.platform.Connectivity,
 ) {
     initKoin(
         extraModules = listOf(
@@ -44,9 +57,19 @@ fun initKoinIos(
                 single { ScanConfig(qrDomains.toSet()) }
                 single { scanFeedback }
                 single<app.cash.sqldelight.db.SqlDriver> { uz.ttpu.inventar.data.local.openIosDatabase() }
+                single<uz.ttpu.inventar.platform.Connectivity> { connectivity }
             },
         ),
     )
+    // K4.3: start uploading the outbox and syncing the push token for the whole app lifetime.
+    KoinPlatform.getKoin().get<uz.ttpu.inventar.domain.sync.SyncScheduler>()
+    KoinPlatform.getKoin().get<uz.ttpu.inventar.domain.push.PushTokenSync>()
+}
+
+/** K4.3: iOS background task (BGProcessingTask) calls this to upload the outbox; completion gets true on success. */
+fun syncOutboxNow(completion: (Boolean) -> Unit) {
+    val scope = KoinPlatform.getKoin().get<kotlinx.coroutines.CoroutineScope>(AppScope)
+    scope.launch { completion(KoinPlatform.getKoin().get<uz.ttpu.inventar.domain.sync.SyncRepository>().syncNow().isSuccess) }
 }
 
 /** K3.6: call from `didRegisterForRemoteNotifications` / FCM token callback. */

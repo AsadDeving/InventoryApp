@@ -1,4 +1,4 @@
-# iOS integration guide (K2.5)
+# iOS integration guide (K2.5, updated for M3–M4 in K4.5)
 
 This is for the iOS developer: how to use the shared Kotlin module from SwiftUI. All business
 logic lives in Kotlin. The iOS app draws screens, talks to hardware, and forwards events.
@@ -118,7 +118,53 @@ let text = error.message(language: .uz)      // AppError → uz / ru / en string
 - Secure storage is already the Keychain (`KeychainSecureStore`). Don't store tokens anywhere else.
 - When a shared API change breaks Swift, the KMP developer needs your OK before merging (plan rule). Report problems on the PR.
 
-## 7. Not verified yet
+## 7. M3–M4 screens (K4.5)
+
+All of these are ready in the framework; the Android screen of the same name shows the layout.
+
+| Screen | `IosScreenScope` | State | Main actions | TZ |
+|---|---|---|---|---|
+| Issue / transfer | `issue()` / `transfer()` | `IssueUiState` | `onScan`, `onQueryChanged`, `send` | FT-5.1–5.2, 6.1 |
+| Vazifalar: acceptances | `acceptance()` | `AcceptanceUiState` | `select`, `startConfirm`, `confirm`, `reject` | FT-5.3–5.4 |
+| Vazifalar: approvals | `approvals()` | `ApprovalsUiState` | `approve` (one tap), `startReject`, `reject` | FT-14.2 |
+| Mening mulkim | `myProperty()` | `MyPropertyUiState` | `onFilter`, `onQuery`, `refresh` | FT-14.1 |
+| Fault report | `faultReport()` | `FaultUiState` | `start(itemId)`, `onPhoto(jpeg)`, `send` | FT-7.1, 7.3 |
+| Security gate | `gate()` | `GateUiState` (`GateVerdict.Allowed/Denied`) | `onScan(text)`, `onCameraCode`, `dismiss` | FT-6.5 |
+| Counting | `counting()` | `CountingUiState` (`step` = SESSIONS / ROOMS / ROOM) | `openSession`, `openRoom`, `onCameraCode`, `onNumberQuery`, `edit`, `saveEditor`, `finishRoom`, `syncNow`, `openSessionById` | FT-9.5–9.7, 14.5 |
+| Chair conflicts | `conflicts()` | `ConflictsUiState` | `load(sessionId)`, `choose(conflict, optionId)` | FT-9.7 |
+| Shell (push routing) | `shell()` | `ShellUiState.destination` | `tabFor(dest, tabs)`, `consumed()` | FT-13.x |
+
+### Offline database and upload
+
+- The DB file is created by the framework (`inventar.db`, native SQLite). Turn on Data Protection (`NSFileProtectionComplete`) for the app.
+- Pass a real network watcher so uploads start when the phone is back online:
+
+```swift
+import Network
+
+final class IosConnectivity: Connectivity {
+    private let subject = SkieSwiftMutableStateFlow<KotlinBoolean>(true)  // or any Flow bridge you prefer
+    private let monitor = NWPathMonitor()
+    var online: any Kotlinx_coroutines_coreFlow { subject }
+    init() {
+        monitor.pathUpdateHandler = { [weak self] p in self?.subject.value = KotlinBoolean(value: p.status == .satisfied) }
+        monitor.start(queue: .global())
+    }
+}
+// InitKoinIosKt.doInitKoinIos(baseUrl:…, appVersion:…, qrDomains:…, scanFeedback:…, connectivity: IosConnectivity())
+```
+
+- Background upload: register a `BGProcessingTask` (requires network) and call `InitKoinIosKt.syncOutboxNow { ok in task.setTaskCompleted(success: ok.boolValue) }`.
+
+### Push (K3.6)
+
+- After APNs/FCM gives a token: `InitKoinIosKt.onPushToken(token:)`.
+- On a notification tap: `InitKoinIosKt.onPushOpened(data:)` with `userInfo` converted to `[String: String]`. The shell ViewModel's `destination` then says where to go (`Tasks`, `MyProperty`, `Item(itemId)`, `CountingSession(sessionId)`); call `consumed()` after navigating.
+- Payload fields: `type` (FT-13.x event name), optional `itemId`, `sessionId`, `title`, `body`.
+
+## 8. Not verified yet
+
+- The Swift snippets in §7 (Connectivity bridge, background task) are written from Windows and not compiled; the Kotlin side is verified by the macOS CI job.
 
 - No `iosApp/` exists yet. The snippets above follow SKIE's documented API but haven't been compiled in Xcode.
 - The CI `ios` job proves the Kotlin side compiles and links (with SKIE) and that the shared tests pass on the iOS simulator.

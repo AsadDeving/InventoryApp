@@ -10,7 +10,7 @@ Last updated: 05.11.2026 · Plan tasks K4.1–K4.5 · Same format as `docs/M3-st
 | K4.2 Counting flow (FT-9.5, 9.6) | Done; local tests pass | #20 (stacked on #19) |
 | K4.3 Sync engine (FT-9.7, FT-14.5) | Done; local tests pass | #21 (stacked on #20) |
 | K4.4 Session notifications (FT-13.8, 13.9) | Done; local tests pass | #22 (stacked on #21) |
-| K4.5 Publish M4 view models for iOS | — | — |
+| K4.5 Publish M4 view models for iOS | Done; iOS compile verified on macOS CI | #23 (stacked on #22) |
 
 ## 2. Data model (SQLDelight, `shared/src/commonMain/sqldelight/.../Inventar.sq`)
 
@@ -64,6 +64,13 @@ Every counting write runs **one transaction**: `count_result` row + `outbox` row
 |---|---|---|---|
 | D100 | FT-13.9 "session opened, rooms assigned" (`SESSION_OPENED` + `sessionId`) switches to the Counting tab and opens the session, downloading the package first if needed; unknown session → "not found" | One tap from the notification to counting (NFT-4.3) | `CountingViewModel.openSessionById`, `MainShell` |
 | D101 | FT-13.8 "item went to Qidiruvda" (`ITEM_SEARCHING` + `itemId`) opens the item card over the current tab, on the critical channel | The MJSh, head and security see which item is being searched for; TZ §5.13 says it can't be muted (D78) | `PushRouter`, `MainShell.PushItemCard` |
+
+### K4.5
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| D102 | `initKoinIos` gets an overload with a `Connectivity` (Swift NWPathMonitor); the old 4-argument call still works and assumes online | Existing iOS code keeps compiling; uploads start on reconnect once the iOS dev plugs it in | `KoinIos.kt` |
+| D103 | `syncOutboxNow(completion)` for an iOS `BGProcessingTask` | iOS has no WorkManager; the same `SyncRepository` runs | `KoinIos.kt`, `docs/ios-integration.md` |
 
 ## 4. Validation evidence
 
