@@ -276,4 +276,9 @@
     <plurals name="sync_conflicts_sent">
         <item quantity="other">%1$d ta yozuv boshqa a\'zonikidan farq qiladi: rais hal qiladi</item>
     </plurals>
+
+    <!-- E-IMZO signing (K5.1) -->
+    <string name="acc_sign_eimzo">E-IMZO bilan imzolash</string>
+    <string name="acc_signing">E-IMZO ilovasida imzolang, so\'ng shu yerga qayting…</string>
+    <string name="acc_sign_not_done">Imzo qo\'yilmadi. Qayta urining yoki SMS-kod bilan tasdiqlang.</string>
 </resources>

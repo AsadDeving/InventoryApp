@@ -275,4 +275,9 @@
         <item quantity="one">%1$d record differs from another member\'s: the chair decides</item>
         <item quantity="other">%1$d records differ from another member\'s: the chair decides</item>
     </plurals>
+
+    <!-- E-IMZO signing (K5.1) -->
+    <string name="acc_sign_eimzo">Sign with E-IMZO</string>
+    <string name="acc_signing">Sign in the E-IMZO app, then come back here…</string>
+    <string name="acc_sign_not_done">Not signed. Try again or confirm with the SMS code.</string>
 </resources>

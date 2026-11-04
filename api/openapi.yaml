@@ -540,6 +540,49 @@ paths:
                 clientId: { type: string, format: uuid }
       responses:
         '204': { description: Resolved }
+  /api/v1/signing/challenges:
+    post:
+      operationId: startSigning
+      summary: Prepare a document for E-IMZO Mobile signing and return its deep link (K5.1, FT-5.3, FT-2.4). Idempotent on clientId.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, documentId, clientId]
+              properties:
+                purpose: { type: string, enum: [ACCEPTANCE, WRITE_OFF, APPROVAL] }
+                documentId: { type: string }
+                clientId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Challenge
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [challengeId, deepLink]
+                properties:
+                  challengeId: { type: string }
+                  deepLink: { type: string, example: 'eimzo://sign?qc=...' }
+                  expiresInSeconds: { type: integer, default: 120 }
+  /api/v1/signing/challenges/{challengeId}:
+    get:
+      operationId: signingStatus
+      summary: Signing status; the backend applies the signed action itself once E-IMZO verifies the signature
+      parameters:
+        - { name: challengeId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [PENDING, SIGNED, REJECTED, EXPIRED] }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }

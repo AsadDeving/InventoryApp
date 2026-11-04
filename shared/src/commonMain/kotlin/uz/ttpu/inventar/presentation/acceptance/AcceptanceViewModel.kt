@@ -12,9 +12,12 @@ import uz.ttpu.inventar.domain.movement.PendingAcceptance
 import uz.ttpu.inventar.domain.movement.MovementRepository
 import uz.ttpu.inventar.domain.movement.OneTimeCode
 import uz.ttpu.inventar.core.asAppError
+import uz.ttpu.inventar.domain.signing.SignOutcome
+import uz.ttpu.inventar.domain.signing.SignPurpose
+import uz.ttpu.inventar.domain.signing.SigningFlow
 import kotlin.uuid.Uuid
 
-enum class AcceptanceMode { VIEW, CONFIRM, REJECT }
+enum class AcceptanceMode { VIEW, CONFIRM, REJECT, SIGNING }
 
 data class AcceptanceUiState(
     val loading: Boolean = true,
@@ -28,6 +31,10 @@ data class AcceptanceUiState(
     val error: AppError? = null,
     /** Last finished action, for a short confirmation message. */
     val lastDone: Pair<PendingAcceptance, Boolean>? = null,
+    /** K5.1: E-IMZO Mobile is installed, so "Sign with E-IMZO" is offered next to the code. */
+    val eimzoAvailable: Boolean = false,
+    /** K5.1: last E-IMZO attempt ended without a signature (cancelled / expired / app missing). */
+    val signOutcome: SignOutcome? = null,
 ) {
     val canConfirm: Boolean get() = !busy && otp != null && code.length == CODE_LENGTH
     val canReject: Boolean get() = !busy && reason.trim().length >= MIN_REASON
@@ -43,9 +50,12 @@ data class AcceptanceUiState(
  * Confirm with a one-time code (E-IMZO in M5), or reject with a reason → item returns to the warehouse.
  * Until confirmed, the item stays "Yo'lda" and the warehouse remains responsible.
  */
-class AcceptanceViewModel(private val api: MovementRepository) : ViewModel() {
+class AcceptanceViewModel(
+    private val api: MovementRepository,
+    private val signing: SigningFlow? = null,
+) : ViewModel() {
 
-    private val _state = MutableStateFlow(AcceptanceUiState())
+    private val _state = MutableStateFlow(AcceptanceUiState(eimzoAvailable = signing?.available() == true))
     val state: StateFlow<AcceptanceUiState> = _state.asStateFlow()
     private var clientId: String? = null
 
@@ -90,6 +100,32 @@ class AcceptanceViewModel(private val api: MovementRepository) : ViewModel() {
         val sel = s.selected ?: return
         if (!s.canConfirm) return
         send(sel, accepted = true) { id -> api.confirm(sel.issueId, s.code, id) }
+    }
+
+    /**
+     * K5.1 / FT-5.3 "code **or ERI**": sign the acceptance in E-IMZO Mobile. The backend applies the
+     * acceptance when it verifies the signature, so on SIGNED the item simply leaves the list.
+     */
+    fun confirmWithEimzo() {
+        val flow = signing ?: return
+        val sel = _state.value.selected ?: return
+        val id = clientId ?: Uuid.random().toString().also { clientId = it }
+        _state.update { it.copy(mode = AcceptanceMode.SIGNING, busy = true, error = null, signOutcome = null) }
+        viewModelScope.launch {
+            when (val outcome = flow.sign(SignPurpose.ACCEPTANCE, sel.issueId, id)) {
+                SignOutcome.Signed -> {
+                    clientId = null
+                    _state.update { st ->
+                        st.copy(
+                            busy = false, pending = st.pending.filterNot { it.issueId == sel.issueId }, selected = null,
+                            mode = AcceptanceMode.VIEW, lastDone = sel to true,
+                        )
+                    }
+                }
+                is SignOutcome.Failed -> _state.update { it.copy(busy = false, mode = AcceptanceMode.VIEW, error = outcome.error) }
+                else -> _state.update { it.copy(busy = false, mode = AcceptanceMode.VIEW, signOutcome = outcome) }
+            }
+        }
     }
 
     fun startReject() = _state.update { it.copy(mode = AcceptanceMode.REJECT, error = null) }

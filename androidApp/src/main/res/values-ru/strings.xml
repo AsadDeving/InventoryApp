@@ -287,4 +287,9 @@
         <item quantity="many">%1$d записей расходятся с другим членом комиссии: решит председатель</item>
         <item quantity="other">%1$d записи расходятся с другим членом комиссии: решит председатель</item>
     </plurals>
+
+    <!-- E-IMZO signing (K5.1) -->
+    <string name="acc_sign_eimzo">Подписать через E-IMZO</string>
+    <string name="acc_signing">Подпишите в приложении E-IMZO и вернитесь сюда…</string>
+    <string name="acc_sign_not_done">Подпись не поставлена. Повторите или подтвердите SMS-кодом.</string>
 </resources>
