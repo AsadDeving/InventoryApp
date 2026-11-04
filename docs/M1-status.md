@@ -6,10 +6,10 @@ Last updated: 04.11.2026 · Scope: mobile repo (`shared/` + `androidApp/`) · Pl
 
 | Task | Status | Pushed to GitHub? |
 |---|---|---|
-| K1.1 Project setup (KMP skeleton, CI) | Done; PR #1 CI green (android + ios) | Yes, but with the wrong author email (see §5) |
-| K1.2 Network layer | Done locally, tests pass | No |
-| K1.3 Login and session | Done locally, tests pass | No |
-| K1.4 Android app shell | Done locally, tests pass | No |
+| K1.1 Project setup (KMP skeleton, CI) | Done; PR #1 CI green (android + ios) | Yes (old commits keep the gmail author, see §5) |
+| K1.2 Network layer | Done, tests pass | Yes, PR stacked on K1.1 |
+| K1.3 Login and session | Done, tests pass | Yes, PR stacked on K1.2 |
+| K1.4 Android app shell | Done, tests pass | Yes, PR stacked on K1.3 |
 
 Local branches are stacked, each one built on the previous:
 
@@ -29,6 +29,7 @@ main ── feature/K1.1-project-setup ── feature/K1.2-network ── featur
 | 04.11.2026 | Working style | Every task: ask → do → validate with evidence → record lessons |
 | 04.11.2026 | Commit and push | Allowed to this repo |
 | 04.11.2026 | Remove AkengKuchaydi from repos | Requested; see §5 |
+| 04.11.2026 | Force-push to fix old commits? | **No.** Keep published history; commit, push and pull as AsadDeving from now on |
 
 Fixed by the TZ and plans (not decisions): minSdk 29 (TZ §9.2: Android 10+), Kotlin Multiplatform + Compose, uz/ru/en (NFT-4.1).
 
@@ -69,11 +70,11 @@ Each one can be changed. The "Where" column shows the file to edit.
 | F7 | Resource merge: "Invalid unicode escape" | Unescaped `'` in Uzbek strings (o'zbek, bo'lim) | Escaped as `\'` | Fixed |
 | F8 | Compile error "Unclosed comment" | The text `spacing/*` inside a KDoc opened a nested comment | Reworded the comment | Fixed |
 | F9 | `ThemeContrastTest` failed for dark error text | Figma token fails WCAG AA (see D13) | Lighter red; the test now guards it | Fixed in code, **designer to confirm** |
-| F10 | Force-push to GitHub denied | Safety rule: rewriting published history needs explicit approval | Waiting for approval (§5) | **Blocked** |
+| F10 | Force-push to GitHub denied | Safety rule: rewriting published history needs explicit approval | Owner chose no force-push; new work rebased on top of the published K1.1 commits instead | Resolved |
 | F11 | No UI tests run, app not launched | No emulator or phone on the dev PC | Create an emulator in Android Studio Device Manager | **Open** |
-| F12 | New iOS code not compiled | iOS builds need macOS; runs on the CI `ios` job after push | Push (depends on F10) | **Open** |
+| F12 | New iOS code not compiled locally | iOS builds need macOS | Checked by the CI `ios` job on the K1.2–K1.4 PRs | See PR checks |
 
-## 5. GitHub author problem and why a force-push is needed
+## 5. GitHub author problem (AkengKuchaydi) and the force-push question
 
 **What is going on.** GitHub decides who authored a commit by its **email**, not by who pushed it. The email `ismoilovasadullo33@gmail.com` is registered on a second account, **AkengKuchaydi**, so commits made with it appear as AkengKuchaydi's even though AsadDeving pushed them.
 
@@ -83,26 +84,15 @@ Checked on 04.11.2026:
 - It is not saved in this PC's credentials; the only stored login is AsadDeving.
 - Commits attributed to it: InventoryApp 1, portfolio-ai-agent 6, vinetka 3.
 
-**What was done.** This repo now commits as `Asadullo Ismoilov <203961948+AsadDeving@users.noreply.github.com>`. The local history was rewritten so every commit has that email.
+**Decision (04.11.2026): no force-push.** Published history stays as it is.
 
-**Why a force-push.** A commit's email is part of its ID (hash). Changing the email creates new commits with new IDs:
+- The 6 K1.1 commits already on GitHub keep the gmail author, so they still show as AkengKuchaydi.
+- Every commit from K1.2 on is authored as `Asadullo Ismoilov <203961948+AsadDeving@users.noreply.github.com>` (repo-local git config), and pushed and pulled with the AsadDeving login. These show as AsadDeving.
+- The earlier local rewrite was dropped. New work was rebased onto the published `feature/K1.1-project-setup`, whose files were identical (same git tree), so only normal pushes were needed.
 
-```
-GitHub now:   aa1d4b1 (gmail) ── d471bae ── … ── 1306df1      ← shows AkengKuchaydi
-Local now:    e0f1f9a (noreply) ── d4bf41e ── … ── 85f1dc6    ← shows AsadDeving
-```
+**Why a force-push was considered at all.** The email is part of a commit's ID, so fixing the author of existing commits creates new commits that replace the old ones, and GitHub accepts that only with `--force`. Since we're not doing that, nothing on GitHub was rewritten.
 
-GitHub only accepts a normal push that **adds** commits on top of what it has. Replacing commits needs `git push --force-with-lease`. `--with-lease` refuses to overwrite if someone else pushed in the meantime. It is safe here because:
-
-- the repo is private, created on 04.11.2026, and only we have pushed to it;
-- the only things that reference the old commits are PR #1 and its CI run (CI reruns on the new commits).
-
-**What it does not fix.** Old commits in portfolio-ai-agent and vinetka. A force-push there would rewrite older, possibly shared history, so it was not done. The clean fix for **all** repos without rewriting anything is done in GitHub settings, by the owner:
-
-1. AkengKuchaydi → Settings → Emails → remove the gmail (or delete the account).
-2. AsadDeving → Settings → Emails → add and verify the gmail.
-
-Afterwards every past commit with that email shows as AsadDeving. The force-push of InventoryApp then only matters if the gmail stays on AkengKuchaydi.
+**Optional fix later, with no rewrite:** move the gmail in GitHub settings (remove it from AkengKuchaydi, add and verify it on AsadDeving). All old commits here, in portfolio-ai-agent (6) and in vinetka (3) will then show as AsadDeving.
 
 ## 6. Test evidence (local, Windows, 04.11.2026)
 
@@ -118,8 +108,8 @@ Afterwards every past commit with that email shows as AsadDeving. The force-push
 
 ## 7. Next steps
 
-1. Owner approves the force-push, then: push `main` and K1.1, push the K1.2–K1.4 branches, open their PRs, and check CI (including iOS).
-2. Owner moves the gmail from AkengKuchaydi to AsadDeving.
+1. Merge PRs in order: #1 (K1.1) → K1.2 → K1.3 → K1.4.
+2. Optional: owner moves the gmail from AkengKuchaydi to AsadDeving.
 3. Confirm D11 (tabs by role), D13 (dark error colour) and D16 (production URL).
 4. Create an Android emulator; run `connectedDebugAndroidTest` and the app against the Prism mock.
 5. Add a coverage tool (Kover) to measure the 70 % target.
