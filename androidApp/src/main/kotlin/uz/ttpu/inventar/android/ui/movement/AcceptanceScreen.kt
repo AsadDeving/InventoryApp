@@ -39,9 +39,9 @@ import uz.ttpu.inventar.android.ui.theme.Radius
 import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.core.Formatters
 import uz.ttpu.inventar.domain.movement.PendingAcceptance
-import uz.ttpu.inventar.feature.acceptance.AcceptanceMode
-import uz.ttpu.inventar.feature.acceptance.AcceptanceUiState
-import uz.ttpu.inventar.feature.acceptance.AcceptanceViewModel
+import uz.ttpu.inventar.presentation.acceptance.AcceptanceMode
+import uz.ttpu.inventar.presentation.acceptance.AcceptanceUiState
+import uz.ttpu.inventar.presentation.acceptance.AcceptanceViewModel
 
 data class AcceptanceActions(
     val onRefresh: () -> Unit = {},

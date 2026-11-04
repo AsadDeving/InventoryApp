@@ -8,7 +8,7 @@ import org.junit.Test
 import uz.ttpu.inventar.android.ui.home.HomeScreen
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.domain.auth.User
-import uz.ttpu.inventar.feature.home.HomeUiState
+import uz.ttpu.inventar.presentation.home.HomeUiState
 
 class HomeScreenTest {
     @get:Rule

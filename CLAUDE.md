@@ -25,8 +25,8 @@ minSdk 29 (Android 10+, TZ §9.2), compile/target SDK 37. JDK 21 toolchain, byte
 ## Module rules
 - `shared/commonMain` has **no Android or iOS imports**. Hardware sits behind interfaces in
   `platform/` (Scanner, LabelPrinter, SecureStore, Haptics, Signer) with `actual`s per platform.
-- Packages in `commonMain`: `core/ network/ db/ sync/ domain/ feature/ platform/ di/`.
-- One ViewModel per screen in `feature/<screen>/`, exposing **one `StateFlow<UiState>`** plus plain
+- **Clean Architecture + MVVM** (see `docs/architecture.md`, enforced by `ArchitectureTest`): `domain/` (models, rules, repository interfaces) ← `data/` (`remote/` Ktor+DTOs, `local/`, `repository/` impls) ; `presentation/` (ViewModels) depends on domain only. Also `core/ platform/ di/`.
+- One ViewModel per screen in `presentation/<screen>/`, exposing **one `StateFlow<UiState>`** plus plain
   action functions. No generics on public types (Swift interop).
 - Every write goes to the **outbox** first, with a client UUID (idempotency key). UI never waits on network for a scan.
 - Item account status changes only through documented transitions (TZ §6.3):

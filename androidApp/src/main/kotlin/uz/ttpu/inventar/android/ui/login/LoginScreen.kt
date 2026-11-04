@@ -43,9 +43,9 @@ import uz.ttpu.inventar.android.R
 import uz.ttpu.inventar.android.ui.text
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.core.AppError
-import uz.ttpu.inventar.feature.login.LoginStage
-import uz.ttpu.inventar.feature.login.LoginUiState
-import uz.ttpu.inventar.feature.login.LoginViewModel
+import uz.ttpu.inventar.presentation.login.LoginStage
+import uz.ttpu.inventar.presentation.login.LoginUiState
+import uz.ttpu.inventar.presentation.login.LoginViewModel
 
 /** Plain callbacks so the screen can be previewed and UI-tested without a ViewModel. */
 data class LoginActions(

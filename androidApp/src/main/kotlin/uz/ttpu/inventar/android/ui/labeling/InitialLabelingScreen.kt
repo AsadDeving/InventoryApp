@@ -54,10 +54,10 @@ import uz.ttpu.inventar.android.ui.theme.InventoryNumberStyle
 import uz.ttpu.inventar.android.ui.theme.Radius
 import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.domain.item.ItemSummary
-import uz.ttpu.inventar.feature.labeling.InitialLabelingUiState
-import uz.ttpu.inventar.feature.labeling.InitialLabelingViewModel
-import uz.ttpu.inventar.feature.labeling.LabelingNotice
-import uz.ttpu.inventar.feature.labeling.LabelingStep
+import uz.ttpu.inventar.presentation.labeling.InitialLabelingUiState
+import uz.ttpu.inventar.presentation.labeling.InitialLabelingViewModel
+import uz.ttpu.inventar.presentation.labeling.LabelingNotice
+import uz.ttpu.inventar.presentation.labeling.LabelingStep
 
 data class InitialLabelingActions(
     val onBack: () -> Unit = {},

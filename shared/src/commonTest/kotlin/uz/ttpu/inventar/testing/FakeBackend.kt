@@ -9,12 +9,12 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.io.IOException
 import uz.ttpu.inventar.domain.auth.InactivityTimer
-import uz.ttpu.inventar.domain.auth.SecureTokenStore
-import uz.ttpu.inventar.domain.auth.SessionRepository
-import uz.ttpu.inventar.network.ApiConfig
-import uz.ttpu.inventar.network.AuthApi
-import uz.ttpu.inventar.network.SessionEvents
-import uz.ttpu.inventar.network.createHttpClient
+import uz.ttpu.inventar.data.local.SecureTokenStore
+import uz.ttpu.inventar.data.repository.SessionRepositoryImpl
+import uz.ttpu.inventar.data.remote.ApiConfig
+import uz.ttpu.inventar.data.remote.AuthApi
+import uz.ttpu.inventar.data.remote.SessionEvents
+import uz.ttpu.inventar.data.remote.createHttpClient
 import kotlin.time.TestTimeSource
 
 /**
@@ -69,7 +69,7 @@ class FakeBackend(scope: CoroutineScope) {
     private val config = ApiConfig(baseUrl = "https://test.local/", appVersion = "0.1.0")
     private val client = createHttpClient(engine, config, tokenStore) { events.notifyExpired() }
 
-    val session = SessionRepository(
+    val session = SessionRepositoryImpl(
         api = AuthApi(client),
         tokens = tokenStore,
         secureStore = secureStore,

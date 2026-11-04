@@ -11,24 +11,24 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 import uz.ttpu.inventar.domain.auth.InactivityTimer
-import uz.ttpu.inventar.domain.auth.SecureTokenStore
+import uz.ttpu.inventar.data.local.SecureTokenStore
 import uz.ttpu.inventar.domain.auth.SessionRepository
+import uz.ttpu.inventar.data.repository.SessionRepositoryImpl
 import uz.ttpu.inventar.domain.scan.QrParser
 import uz.ttpu.inventar.domain.scan.ScanSession
-import uz.ttpu.inventar.feature.scan.ScannerViewModel
-import uz.ttpu.inventar.domain.item.ItemRepository
-import uz.ttpu.inventar.feature.item.ItemCardViewModel
+import uz.ttpu.inventar.presentation.scan.ScannerViewModel
+import uz.ttpu.inventar.presentation.item.ItemCardViewModel
 import uz.ttpu.inventar.domain.label.LabelVerifier
-import uz.ttpu.inventar.feature.label.LabelVerificationViewModel
-import uz.ttpu.inventar.feature.labeling.InitialLabelingViewModel
-import uz.ttpu.inventar.feature.issue.IssueViewModel
-import uz.ttpu.inventar.feature.acceptance.AcceptanceViewModel
+import uz.ttpu.inventar.presentation.label.LabelVerificationViewModel
+import uz.ttpu.inventar.presentation.labeling.InitialLabelingViewModel
+import uz.ttpu.inventar.presentation.issue.IssueViewModel
+import uz.ttpu.inventar.presentation.acceptance.AcceptanceViewModel
 import uz.ttpu.inventar.domain.labeling.InitialLabelingDraftStore
-import uz.ttpu.inventar.domain.labeling.SecureInitialLabelingDraftStore
-import uz.ttpu.inventar.feature.home.HomeViewModel
-import uz.ttpu.inventar.feature.login.LoginViewModel
-import uz.ttpu.inventar.feature.root.RootViewModel
-import uz.ttpu.inventar.network.TokenStore
+import uz.ttpu.inventar.data.local.SecureInitialLabelingDraftStore
+import uz.ttpu.inventar.presentation.home.HomeViewModel
+import uz.ttpu.inventar.presentation.login.LoginViewModel
+import uz.ttpu.inventar.presentation.root.RootViewModel
+import uz.ttpu.inventar.data.remote.TokenStore
 import uz.ttpu.inventar.platform.currentPlatform
 
 /** FT-4.2: domains our QR labels link to. */
@@ -40,15 +40,15 @@ val AppScope = named("appScope")
 /**
  * Dependencies shared by Android and iOS.
  * Needs from the platform module: [uz.ttpu.inventar.platform.SecureStore],
- * [uz.ttpu.inventar.network.ApiConfig], [ScanConfig] and [uz.ttpu.inventar.platform.ScanFeedback].
+ * [uz.ttpu.inventar.data.remote.ApiConfig], [ScanConfig] and [uz.ttpu.inventar.platform.ScanFeedback].
  */
 val sharedModule: Module = module {
     single { currentPlatform() }
     single<CoroutineScope>(AppScope) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
     single<TokenStore> { SecureTokenStore(get()) }
     single { InactivityTimer() }
-    single {
-        SessionRepository(
+    single<SessionRepository> {
+        SessionRepositoryImpl(
             api = get(),
             tokens = get(),
             secureStore = get(),
@@ -63,7 +63,6 @@ val sharedModule: Module = module {
     factory { ScanSession(get()) }
     viewModel { HomeViewModel(get()) }
     viewModel { ScannerViewModel(get(), get()) }
-    single { ItemRepository(get()) }
     viewModel { ItemCardViewModel(get()) }
     single { LabelVerifier(get()) }
     viewModel { LabelVerificationViewModel(get(), get(), get()) }

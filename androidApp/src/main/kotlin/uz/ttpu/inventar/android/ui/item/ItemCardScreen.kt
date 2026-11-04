@@ -39,7 +39,7 @@ import uz.ttpu.inventar.domain.item.HistoryType
 import uz.ttpu.inventar.domain.item.ItemCard
 import uz.ttpu.inventar.domain.item.ItemSummary
 import uz.ttpu.inventar.domain.item.TechCondition
-import uz.ttpu.inventar.feature.item.ItemCardUiState
+import uz.ttpu.inventar.presentation.item.ItemCardUiState
 
 @StringRes
 fun AccountStatus.label(): Int = when (this) {

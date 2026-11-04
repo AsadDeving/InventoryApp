@@ -12,7 +12,7 @@ import uz.ttpu.inventar.domain.item.AccountStatus
 import uz.ttpu.inventar.domain.item.ItemCard
 import uz.ttpu.inventar.domain.item.ItemSummary
 import uz.ttpu.inventar.domain.item.TechCondition
-import uz.ttpu.inventar.feature.item.ItemCardUiState
+import uz.ttpu.inventar.presentation.item.ItemCardUiState
 
 class ItemCardScreenTest {
     @get:Rule

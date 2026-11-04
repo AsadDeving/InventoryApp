@@ -6,7 +6,7 @@ import uz.ttpu.inventar.android.BuildConfig
 import uz.ttpu.inventar.android.scan.AndroidScanFeedback
 import uz.ttpu.inventar.android.scan.AndroidScanner
 import uz.ttpu.inventar.di.ScanConfig
-import uz.ttpu.inventar.network.ApiConfig
+import uz.ttpu.inventar.data.remote.ApiConfig
 import uz.ttpu.inventar.platform.KeystoreSecureStore
 import uz.ttpu.inventar.platform.ScanFeedback
 import uz.ttpu.inventar.platform.Scanner

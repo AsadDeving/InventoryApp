@@ -8,9 +8,9 @@ import uz.ttpu.inventar.platform.ScanFeedback
 import uz.ttpu.inventar.platform.Scanner
 import org.koin.dsl.module
 import uz.ttpu.inventar.domain.auth.SessionRepository
-import uz.ttpu.inventar.feature.home.HomeViewModel
-import uz.ttpu.inventar.feature.login.LoginViewModel
-import uz.ttpu.inventar.network.ApiConfig
+import uz.ttpu.inventar.presentation.home.HomeViewModel
+import uz.ttpu.inventar.presentation.login.LoginViewModel
+import uz.ttpu.inventar.data.remote.ApiConfig
 import uz.ttpu.inventar.platform.Platform
 import uz.ttpu.inventar.platform.SecureStore
 import uz.ttpu.inventar.testing.FakePlatform
@@ -43,9 +43,9 @@ class SharedModuleTest {
         assertNotNull(koin.get<SessionRepository>())
         assertNotNull(koin.get<LoginViewModel>())
         assertNotNull(koin.get<ScanSession>())
-        assertNotNull(koin.get<uz.ttpu.inventar.feature.item.ItemCardViewModel>())
+        assertNotNull(koin.get<uz.ttpu.inventar.presentation.item.ItemCardViewModel>())
         assertNotNull(koin.get<uz.ttpu.inventar.domain.label.LabelVerifier>())
-        assertNotNull(koin.get<uz.ttpu.inventar.feature.labeling.InitialLabelingViewModel>())
-        assertNotNull(koin.get<uz.ttpu.inventar.feature.issue.IssueViewModel>())
+        assertNotNull(koin.get<uz.ttpu.inventar.presentation.labeling.InitialLabelingViewModel>())
+        assertNotNull(koin.get<uz.ttpu.inventar.presentation.issue.IssueViewModel>())
     }
 }

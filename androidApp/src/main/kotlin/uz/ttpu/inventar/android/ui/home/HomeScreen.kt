@@ -27,8 +27,8 @@ import uz.ttpu.inventar.android.ui.labeling.InitialLabelingRoute
 import uz.ttpu.inventar.android.ui.movement.IssueRoute
 import uz.ttpu.inventar.domain.auth.Role
 import uz.ttpu.inventar.domain.auth.User
-import uz.ttpu.inventar.feature.home.HomeUiState
-import uz.ttpu.inventar.feature.home.HomeViewModel
+import uz.ttpu.inventar.presentation.home.HomeUiState
+import uz.ttpu.inventar.presentation.home.HomeViewModel
 
 /** Route = wiring (ViewModel from Koin). Screen = pure UI, previewable and testable without DI. */
 @Composable

@@ -1,17 +1,25 @@
 package uz.ttpu.inventar.di
 
 import org.koin.dsl.module
-import uz.ttpu.inventar.network.AuthApi
-import uz.ttpu.inventar.network.ItemApi
-import uz.ttpu.inventar.network.LabelApi
-import uz.ttpu.inventar.network.InitialLabelingApi
-import uz.ttpu.inventar.network.MovementApi
-import uz.ttpu.inventar.network.SessionEvents
-import uz.ttpu.inventar.network.createHttpClient
-import uz.ttpu.inventar.network.platformHttpEngine
+import uz.ttpu.inventar.data.repository.InitialLabelingRepositoryImpl
+import uz.ttpu.inventar.data.repository.ItemRepositoryImpl
+import uz.ttpu.inventar.data.repository.LabelRepositoryImpl
+import uz.ttpu.inventar.data.repository.MovementRepositoryImpl
+import uz.ttpu.inventar.domain.item.ItemRepository
+import uz.ttpu.inventar.domain.label.LabelRepository
+import uz.ttpu.inventar.domain.labeling.InitialLabelingRepository
+import uz.ttpu.inventar.domain.movement.MovementRepository
+import uz.ttpu.inventar.data.remote.AuthApi
+import uz.ttpu.inventar.data.remote.ItemApi
+import uz.ttpu.inventar.data.remote.LabelApi
+import uz.ttpu.inventar.data.remote.InitialLabelingApi
+import uz.ttpu.inventar.data.remote.MovementApi
+import uz.ttpu.inventar.data.remote.SessionEvents
+import uz.ttpu.inventar.data.remote.createHttpClient
+import uz.ttpu.inventar.data.remote.platformHttpEngine
 
 /**
- * Needs from the app: an [uz.ttpu.inventar.network.ApiConfig] and a [uz.ttpu.inventar.network.TokenStore].
+ * Needs from the app: an [uz.ttpu.inventar.data.remote.ApiConfig] and a [uz.ttpu.inventar.data.remote.TokenStore].
  * The engine is a separate definition so tests can swap in Ktor's MockEngine.
  */
 val networkModule = module {
@@ -31,4 +39,10 @@ val networkModule = module {
     single { LabelApi(get()) }
     single { InitialLabelingApi(get()) }
     single { MovementApi(get()) }
+
+    // Data layer: repository implementations bound to the domain interfaces.
+    single<ItemRepository> { ItemRepositoryImpl(get()) }
+    single<LabelRepository> { LabelRepositoryImpl(get()) }
+    single<InitialLabelingRepository> { InitialLabelingRepositoryImpl(get()) }
+    single<MovementRepository> { MovementRepositoryImpl(get()) }
 }
