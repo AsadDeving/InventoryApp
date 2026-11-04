@@ -34,6 +34,7 @@ import uz.ttpu.inventar.presentation.home.HomeViewModel
 import uz.ttpu.inventar.presentation.shell.MainTab
 import uz.ttpu.inventar.presentation.shell.tabsFor
 import uz.ttpu.inventar.android.ui.property.MyPropertyRoute
+import uz.ttpu.inventar.android.ui.gate.GateRoute
 
 /** Route = wiring (ViewModel from Koin). Screen = pure UI, previewable and testable without DI. */
 @Composable
@@ -44,6 +45,12 @@ fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
     var issuing by rememberSaveable { mutableStateOf(false) }
     var transferring by rememberSaveable { mutableStateOf(false) }
     var myProperty by rememberSaveable { mutableStateOf(false) }
+    var gate by rememberSaveable { mutableStateOf(false) }
+    if (gate) {
+        BackHandler { gate = false }
+        GateRoute()
+        return
+    }
     if (myProperty) {
         BackHandler { myProperty = false }
         MyPropertyRoute(onOpenTasks = { myProperty = false })
@@ -78,6 +85,8 @@ fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
         onOpenTransfer = if (user.roles.any { it == Role.RESPONSIBLE_PERSON || it == Role.DEPARTMENT_HEAD }) ({ transferring = true }) else null,
         // FT-14.1 is for everyone; commission members lose the tab to Counting (D11), so it lives here for them.
         onOpenMyProperty = if (MainTab.MY_PROPERTY !in tabsFor(user.roles)) ({ myProperty = true }) else null,
+        // FT-6.5: a guard with other roles keeps the Scan tab, so the gate check is one tap from Home.
+        onOpenGate = if (Role.SECURITY in user.roles && MainTab.GATE !in tabsFor(user.roles)) ({ gate = true }) else null,
     )
 }
 
@@ -92,6 +101,7 @@ fun HomeScreen(
     onOpenIssue: (() -> Unit)? = null,
     onOpenTransfer: (() -> Unit)? = null,
     onOpenMyProperty: (() -> Unit)? = null,
+    onOpenGate: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(Spacing.s200),
@@ -119,6 +129,11 @@ fun HomeScreen(
         onOpenTransfer?.let {
             Button(onClick = it, modifier = Modifier.fillMaxWidth().testTag("openTransfer")) {
                 Text(stringResource(R.string.transfer_open))
+            }
+        }
+        onOpenGate?.let {
+            Button(onClick = it, modifier = Modifier.fillMaxWidth().testTag("openGate")) {
+                Text(stringResource(R.string.home_gate))
             }
         }
         onOpenMyProperty?.let {

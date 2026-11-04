@@ -214,4 +214,19 @@
         <item quantity="one">%1$d item waiting for your confirmation →</item>
         <item quantity="other">%1$d items waiting for your confirmation →</item>
     </plurals>
+
+    <!-- Security gate (K3.5) -->
+    <string name="gate_title">Exit check</string>
+    <string name="gate_hint">Scan the item\'s QR label</string>
+    <string name="gate_allowed">PERMITTED</string>
+    <string name="gate_denied">NO PERMIT</string>
+    <string name="gate_valid_until">Permit valid until %1$s</string>
+    <string name="gate_no_permit">No exit permit</string>
+    <string name="gate_expired">The permit has expired</string>
+    <string name="gate_written_off">The item is written off</string>
+    <string name="gate_unknown">No such item in the system</string>
+    <string name="gate_offline_hint">Could not check. Check the paper permit.</string>
+    <string name="gate_next">Next</string>
+    <string name="gate_tap_next">Tap the screen or scan the next item</string>
+    <string name="home_gate">Exit check</string>
 </resources>

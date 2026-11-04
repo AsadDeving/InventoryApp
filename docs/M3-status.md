@@ -10,7 +10,7 @@ Last updated: 04.11.2026 · Plan tasks K3.1–K3.6 · Same format as `docs/M2-st
 | K3.2 Transfers (FT-6.1) | Done; local tests pass (built on the Clean Architecture refactor #13) | #14 (stacked on #13) |
 | K3.3 Fault report (FT-7.1, 7.3) | Done; local tests pass | #15 (stacked on #14) |
 | K3.4 "My property" + approval inbox (FT-14.1, 14.2) | Done; local tests pass | #16 (stacked on #15) |
-| K3.5 Security gate mode (FT-6.5) | Not started | — |
+| K3.5 Security gate mode (FT-6.5) | Done; local tests pass | #17 (stacked on #16) |
 | K3.6 Push (FT-13.x) | Not started | — |
 
 ## 2. Flow
@@ -66,6 +66,17 @@ search recipient → service letter no.                  → open → [Tasdiqlas
 | D67 | Approve = one tap; reject needs a reason ≥ 5 chars; each request keeps its client UUID until the server answers | FT-14.2 one tap; FT-5.4 analogue for reasons; idempotent retry (D52) | `ApprovalsViewModel` |
 | D68 | Acceptances keep their one-time code (two steps) even inside the one-tap inbox | Accepting moves material responsibility (FT-5.3) — a code is the legal confirmation until E-IMZO (M5) | `TasksRoute` |
 | D69 | Commission members (Counting tab instead of My property, D11) open My property from Home | FT-14.1 says *every* user has it | `HomeRoute` |
+
+### K3.5 decisions
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| D70 | Gate answer is binary: full-screen green "valid until DD.MM.YYYY" or red with a reason (no permit / expired / written off / unknown item / foreign QR) | Plan K3.5; a guard reads it at arm's length; sound + vibration match (FT-14.4) | `GateScreen.kt` |
+| D71 | The app re-checks the permit date against today with a pure rule (`GateRules`); an unparseable date is red | Never show green for a stale or broken permit; same logic on iOS. The server stays the authority (NFT-3.1) | `domain/gate/Gate.kt` |
+| D72 | Gate needs the network; offline shows "check the paper permit" instead of a colour | Permits change during the day; a cached "yes" is unsafe. Offline permit lists can come with K4.1 if security asks | `GateViewModel` |
+| D73 | Only item QR labels are accepted at the gate (typed numbers are not) | The check is about the physical label leaving; typing would bypass it | `GateViewModel.onScan` |
+| D74 | The answer stays 10 s, or until a tap or the next scan | Hands-free for a queue of people; no extra tap needed (NFT-4.3) | `GateRoute` |
+| D75 | `kotlinx-datetime` 0.7.1 added; `core/Today` gives the date, faked in tests | First date rule in the domain; the plan already lists it | `core/Dates.kt` |
 
 ## 4. What failed and how it was fixed
 

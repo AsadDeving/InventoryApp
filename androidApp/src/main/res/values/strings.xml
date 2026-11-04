@@ -218,4 +218,19 @@
     <plurals name="prop_pending">
         <item quantity="other">%1$d ta buyum tasdig\'ingizni kutmoqda →</item>
     </plurals>
+
+    <!-- Security gate (K3.5) -->
+    <string name="gate_title">Chiqishda tekshirish</string>
+    <string name="gate_hint">Buyumning QR yorlig\'ini skanerlang</string>
+    <string name="gate_allowed">RUXSAT BOR</string>
+    <string name="gate_denied">RUXSAT YO\'Q</string>
+    <string name="gate_valid_until">Ruxsatnoma %1$s gacha amal qiladi</string>
+    <string name="gate_no_permit">Olib chiqish ruxsatnomasi yo\'q</string>
+    <string name="gate_expired">Ruxsatnoma muddati o\'tgan</string>
+    <string name="gate_written_off">Buyum hisobdan chiqarilgan</string>
+    <string name="gate_unknown">Bunday buyum tizimda yo\'q</string>
+    <string name="gate_offline_hint">Tekshirib bo\'lmadi. Qog\'ozdagi ruxsatnomani tekshiring.</string>
+    <string name="gate_next">Keyingisi</string>
+    <string name="gate_tap_next">Keyingi buyum uchun ekranga bosing yoki skanerlang</string>
+    <string name="home_gate">Chiqishda tekshirish</string>
 </resources>

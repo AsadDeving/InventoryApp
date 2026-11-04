@@ -49,6 +49,7 @@ class SharedModuleTest {
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.fault.FaultReportViewModel>())
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.property.MyPropertyViewModel>())
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.approval.ApprovalsViewModel>())
+        assertNotNull(koin.get<uz.ttpu.inventar.presentation.gate.GateViewModel>())
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.issue.IssueViewModel> { org.koin.core.parameter.parametersOf(uz.ttpu.inventar.domain.movement.MovementKind.TRANSFER) })
     }
 }
