@@ -7,10 +7,10 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 | Task | Status | PR |
 |---|---|---|
 | K2.1 Scanner abstraction (camera, HID, terminal, manual) | Done; CI green (android + ios) | #5 (stacked on #4) |
-| K2.2 Item card from scan / typed number | Done; local tests pass | #6 (stacked on #5) |
-| K2.3 Label verification (FT-4.5) | Not started | — |
+| K2.2 Item card from scan / typed number | Done; CI green (android + ios) | #6 (stacked on #5) |
+| K2.3 Label verification (FT-4.5) | Done; local tests pass | #7 (stacked on #6) |
 | K2.4 Initial labeling mode (FT-1.5, §12.2) | Not started | — |
-| K2.5 Publish M2 view models for iOS | Partly: `IosViewModels.scanner()` and `itemCard()` exist and compile in CI | — |
+| K2.5 Publish M2 view models for iOS | Partly: `IosViewModels.scanner()`, `itemCard()`, `labelVerification()` exist; scanner/item compile in CI | — |
 
 ## 2. Decisions made (not yet confirmed)
 
@@ -26,6 +26,11 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 | D25 | Last 20 viewed cards cached in memory only | Fast re-open and short signal drops (NFT-1.1). The real offline store for counting is SQLDelight in K4.1 | `ItemRepository.kt` |
 | D26 | A failed history request still shows the card | The card is the main information; history is secondary | `ItemRepository.kt` |
 | D27 | A re-scan of an already-scanned item also opens its card | Users rescan to look at an item again | `ScanScreen.kt` |
+| D29 | Label verification is reached from **Home** (button for warehouse manager and admin), not a new tab | It's one role's task; the 5-tab limit is kept (D11) | `ui/home/HomeScreen.kt` |
+| D30 | Scanning a label **before** picking an item auto-selects the queued item and verifies it | One scan instead of tap + scan (NFT-4.3) | `LabelVerificationViewModel.kt` |
+| D31 | Label verification is sent online with a client UUID, **not through the outbox yet** | The outbox arrives in K4.3; the warehouse has Wi-Fi (TZ §9.3). A retry reuses the same UUID, so the server never double-counts. This is a temporary exception to the CLAUDE.md "outbox first" rule | `LabelVerificationViewModel.kt` |
+| D32 | Only the visible screen receives hardware (HID/terminal) scans | Before this change, the Scan tab's ViewModel would also have reacted while the label screen was open (double beep) | `HardwareScansEffect.kt` |
+| D33 | New draft endpoints `GET labeling/queue`, `POST items/{id}/label-verification` | Backend contract not delivered yet | `api/openapi.yaml` |
 | D28 | Status chip colours: green = in use / warehouse, blue = transit / outside, amber = repair / write-off recommended, red = searching / written off | Figma shows only green and amber; the rest follows the same token families | `ItemCardScreen.kt` |
 
 ## 3. What failed and how it was fixed
@@ -46,6 +51,5 @@ Last updated: 04.11.2026 · Plan tasks K2.1–K2.5 · Same format as `docs/M1-st
 
 ## 5. Next
 
-1. K2.3 label verification: scan right after sticking a label → mark as "Markirovka qilingan" (FT-4.5).
-2. K2.4 initial labeling: scan the room QR, then link new labels to imported records (FT-1.5).
-3. Enable R8 for release builds and measure the APK size.
+1. K2.4 initial labeling: scan the room QR, then link new labels to imported records (FT-1.5).
+2. Enable R8 for release builds and measure the APK size.

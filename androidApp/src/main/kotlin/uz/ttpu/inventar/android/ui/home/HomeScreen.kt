@@ -4,10 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -17,6 +22,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import uz.ttpu.inventar.android.R
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.android.ui.theme.Spacing
+import uz.ttpu.inventar.android.ui.label.LabelVerificationRoute
+import uz.ttpu.inventar.domain.auth.Role
 import uz.ttpu.inventar.domain.auth.User
 import uz.ttpu.inventar.feature.home.HomeUiState
 import uz.ttpu.inventar.feature.home.HomeViewModel
@@ -25,12 +32,19 @@ import uz.ttpu.inventar.feature.home.HomeViewModel
 @Composable
 fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeScreen(state, user)
+    var labeling by rememberSaveable { mutableStateOf(false) }
+    if (labeling) {
+        LabelVerificationRoute(onBack = { labeling = false })
+        return
+    }
+    // FT-4.5 is the warehouse manager's job (TZ §4.3); admins can do it too.
+    val canLabel = Role.WAREHOUSE_MANAGER in user.roles || Role.ADMIN in user.roles
+    HomeScreen(state, user, onOpenLabeling = if (canLabel) ({ labeling = true }) else null)
 }
 
 /** M1 placeholder home: real dashboard ("Sizga 2 ta buyum berildi", KPI cards) arrives with M2/M3. */
 @Composable
-fun HomeScreen(state: HomeUiState, user: User, modifier: Modifier = Modifier) {
+fun HomeScreen(state: HomeUiState, user: User, modifier: Modifier = Modifier, onOpenLabeling: (() -> Unit)? = null) {
     Column(
         modifier = modifier.fillMaxSize().padding(Spacing.s200),
         verticalArrangement = Arrangement.spacedBy(Spacing.s75),
@@ -39,6 +53,11 @@ fun HomeScreen(state: HomeUiState, user: User, modifier: Modifier = Modifier) {
         Text(stringResource(R.string.home_greeting, user.fullName), style = MaterialTheme.typography.headlineSmall)
         user.department?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         Text(state.platformLine, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("platform"))
+        onOpenLabeling?.let {
+            Button(onClick = it, modifier = Modifier.fillMaxWidth().padding(top = Spacing.s200).testTag("openLabeling")) {
+                Text(stringResource(R.string.label_open))
+            }
+        }
     }
 }
 

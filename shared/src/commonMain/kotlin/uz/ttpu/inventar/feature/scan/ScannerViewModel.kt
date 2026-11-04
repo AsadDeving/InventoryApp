@@ -1,18 +1,15 @@
 package uz.ttpu.inventar.feature.scan
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import uz.ttpu.inventar.domain.scan.RawScan
 import uz.ttpu.inventar.domain.scan.ScanOutcome
 import uz.ttpu.inventar.domain.scan.ScanSession
 import uz.ttpu.inventar.domain.scan.ScanSource
 import uz.ttpu.inventar.platform.ScanFeedback
-import uz.ttpu.inventar.platform.Scanner
 
 /** Bottom segmented control on Figma 15:1050: Kamera · Qo'l skaneri · Raqam bo'yicha. */
 enum class ScanMode { CAMERA, HARDWARE, MANUAL }
@@ -28,21 +25,18 @@ data class ScannerUiState(
 
 /**
  * K2.1 scan screen logic. Hardware scanners (HID, terminals) keep working in any mode — a
- * warehouse worker may pull the trigger while the camera is open. Opening the item card from an
- * accepted scan is K2.2.
+ * warehouse worker may pull the trigger while the camera is open.
+ *
+ * The screen forwards [Scanner.scans] to [onScan] only while it is visible, so when another
+ * scanning screen (e.g. label verification) is open, a trigger pull isn't handled twice.
  */
 class ScannerViewModel(
-    scanner: Scanner,
     private val session: ScanSession,
     private val feedback: ScanFeedback,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ScannerUiState())
     val state: StateFlow<ScannerUiState> = _state.asStateFlow()
-
-    init {
-        viewModelScope.launch { scanner.scans.collect(::handle) }
-    }
 
     fun setMode(mode: ScanMode) = _state.update {
         // Torch only makes sense with the camera; switch it off when leaving.
@@ -63,6 +57,9 @@ class ScannerViewModel(
 
     /** Camera frames are delivered here by the platform camera preview. */
     fun onCameraCode(text: String) = handle(RawScan(text, ScanSource.CAMERA))
+
+    /** Hardware scanners (HID, terminal), forwarded by the visible screen. */
+    fun onScan(scan: RawScan) = handle(scan)
 
     fun resetSession() {
         session.reset()

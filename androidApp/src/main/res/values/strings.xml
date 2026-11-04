@@ -96,4 +96,18 @@
     <string name="card_not_found">Buyum topilmadi: %1$s</string>
     <string name="card_choose">Bir nechta buyum topildi, birini tanlang</string>
     <string name="card_retry">Qayta urinish</string>
+
+    <!-- Label verification (K2.3) -->
+    <string name="label_title">Yorliqlarni tekshirish</string>
+    <string name="label_open">Yorliqlarni tekshirish</string>
+    <string name="label_queue_hint">Yorliqni skanerlang yoki ro\'yxatdan buyumni tanlang</string>
+    <string name="label_queue_empty">Tekshirilmagan yorliq yo\'q</string>
+    <string name="label_scan_now">Yopishtirilgan yorliqni skanerlang</string>
+    <string name="label_match">Markirovka qilingan</string>
+    <string name="label_wrong_item">Boshqa buyumning yorlig\'i: %1$s</string>
+    <string name="label_room_code">Bu xona QR-kodi, buyum yorlig\'ini skanerlang</string>
+    <string name="label_foreign">Bu TTPU yorlig\'i emas</string>
+    <string name="label_not_in_queue">Bu buyum tekshirish ro\'yxatida yo\'q: %1$s</string>
+    <string name="label_verified_count">Bugun tekshirildi: %1$d</string>
+    <string name="label_change_item">Boshqa buyumni tanlash</string>
 </resources>
