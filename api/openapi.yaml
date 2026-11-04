@@ -408,6 +408,24 @@ paths:
       responses:
         '204': { description: Rejected }
         '422': { $ref: '#/components/responses/Problem' }
+  /api/v1/gate/items/{itemId}:
+    get:
+      operationId: gateCheck
+      summary: Security gate check of a scanned item (FT-6.5). The server records the check in the item history (FT-6.6).
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The item and its active exit permit, if any
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item]
+                properties:
+                  item: { $ref: '#/components/schemas/ItemSummary' }
+                  permit: { $ref: '#/components/schemas/ExitPermit' }
+        '404': { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -652,6 +670,14 @@ components:
       properties:
         clientId: { type: string, format: uuid }
         reason: { type: [string, 'null'], minLength: 5, description: Required when rejecting }
+    ExitPermit:
+      type: object
+      required: [id, purpose, validUntil]
+      properties:
+        id: { type: string }
+        purpose: { type: string, example: Konferensiya }
+        validUntil: { type: string, format: date, example: '2026-11-10' }
+        issuedTo: { type: [string, 'null'] }
     Problem:
       type: object
       required: [status, title]

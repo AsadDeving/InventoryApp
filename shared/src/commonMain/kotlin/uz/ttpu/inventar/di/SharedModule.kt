@@ -10,6 +10,8 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
+import uz.ttpu.inventar.core.Today
+import uz.ttpu.inventar.presentation.gate.GateViewModel
 import uz.ttpu.inventar.presentation.approval.ApprovalsViewModel
 import uz.ttpu.inventar.presentation.property.MyPropertyViewModel
 import uz.ttpu.inventar.domain.auth.InactivityTimer
@@ -77,6 +79,8 @@ val sharedModule: Module = module {
     viewModel { FaultReportViewModel(get(), get()) }
     viewModel { MyPropertyViewModel(get(), get()) }
     viewModel { ApprovalsViewModel(get()) }
+    single { Today.System }
+    viewModel { GateViewModel(get(), get(), get(), get()) }
     viewModel { RootViewModel(get()) }
     viewModel { LoginViewModel(get()) }
 }

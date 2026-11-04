@@ -220,4 +220,19 @@
         <item quantity="many">%1$d предметов ждут вашего подтверждения →</item>
         <item quantity="other">%1$d предмета ждут вашего подтверждения →</item>
     </plurals>
+
+    <!-- Security gate (K3.5) -->
+    <string name="gate_title">Проверка на выходе</string>
+    <string name="gate_hint">Отсканируйте QR-этикетку предмета</string>
+    <string name="gate_allowed">РАЗРЕШЕНО</string>
+    <string name="gate_denied">НЕ РАЗРЕШЕНО</string>
+    <string name="gate_valid_until">Разрешение действует до %1$s</string>
+    <string name="gate_no_permit">Нет разрешения на вынос</string>
+    <string name="gate_expired">Срок разрешения истёк</string>
+    <string name="gate_written_off">Предмет списан</string>
+    <string name="gate_unknown">Такого предмета нет в системе</string>
+    <string name="gate_offline_hint">Проверить не удалось. Проверьте бумажное разрешение.</string>
+    <string name="gate_next">Следующий</string>
+    <string name="gate_tap_next">Нажмите на экран или сканируйте следующий предмет</string>
+    <string name="home_gate">Проверка на выходе</string>
 </resources>

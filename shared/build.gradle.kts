@@ -46,6 +46,7 @@ kotlin {
             implementation(libs.ktor.client.logging)
             implementation(libs.ktor.serialization.json)
             implementation(libs.kotlinx.serialization.json)
+            api(libs.kotlinx.datetime) // dates in domain rules (permit expiry, session dates)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)

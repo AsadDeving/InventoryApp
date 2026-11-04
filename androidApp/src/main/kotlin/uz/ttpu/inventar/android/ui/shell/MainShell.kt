@@ -29,6 +29,7 @@ import uz.ttpu.inventar.android.ui.home.HomeRoute
 import uz.ttpu.inventar.android.ui.profile.ProfileScreen
 import uz.ttpu.inventar.android.ui.scan.ScanRoute
 import uz.ttpu.inventar.android.ui.approval.TasksRoute
+import uz.ttpu.inventar.android.ui.gate.GateRoute
 import uz.ttpu.inventar.android.ui.property.MyPropertyRoute
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.android.ui.theme.Spacing
@@ -88,6 +89,7 @@ fun MainShell(user: User, onLogout: () -> Unit, modifier: Modifier = Modifier) {
                 MainTab.HOME -> HomeRoute(user)
                 MainTab.SCAN -> ScanRoute()
                 MainTab.MY_PROPERTY -> MyPropertyRoute(onOpenTasks = { selectedName = MainTab.TASKS.name })
+                MainTab.GATE -> GateRoute()
                 MainTab.TASKS -> TasksRoute()
                 MainTab.PROFILE -> ProfileScreen(user = user, onLogout = onLogout)
                 else -> ComingSoon(selected)
