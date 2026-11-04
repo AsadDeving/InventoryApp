@@ -8,7 +8,7 @@ Last updated: 05.11.2026 · Plan tasks K6.1–K6.4 · Same format as `docs/M5-st
 |---|---|---|
 | K6.1 Mobile security (NFT-3.x) | Done; local tests pass. Pins not set yet (no production certificate) | #27 (stacked on #26) |
 | K6.2 Field tests | Plan and checklist ready (`docs/field-test-plan.md`); needs people, phones, printer, scanners on site | — |
-| K6.3 Performance | — | — |
+| K6.3 Performance | Done on JVM (numbers below); on-phone timing runs with `connectedDebugAndroidTest` | #28 (stacked on #27) |
 | K6.4 Guides (§13) | — | — |
 
 ## 2. Security checklist (K6.1)
@@ -31,3 +31,19 @@ Last updated: 05.11.2026 · Plan tasks K6.1–K6.4 · Same format as `docs/M5-st
 | D120 | HTTP logging is a config flag (`ApiConfig.logHttp`), true only for debug builds | K6.1 "no tokens or personal data in logs"; URLs contain item IDs, harmless in debug but not needed in release | `HttpClientFactory.kt` |
 | D121 | `SessionRepositoryImpl` gets a `wipeLocalData` hook (DI passes `LocalDatabase.wipe`): on revoke, and when a **different user** logs in | NFT-3.8; phones may be shared within a department; the same user keeps unsent counts across logout | `SessionRepositoryImpl` |
 | D122 | Password managers (e.g. Samsung Pass) stay allowed on the password field | A saved strong password is safer than a short typed one; the 2FA code is never saved (one-time) | Device-test note "Samsung Pass" |
+
+## 4. Performance (K6.3)
+
+| Budget | Measured (JVM, laptop) | Test |
+|---|---|---|
+| Scan → beep/vibration < 300 ms with 5 500 items on disk | p50 12.6 ms · p95 58 ms · max 68.5 ms (lookup + green/yellow + DB write + outbox write) | `ScanLatencyTest` |
+| Number lookup (FT-9.6) | 6 ms | `OfflineDatabaseTest` |
+| 110-item room sheet | 26 ms | `OfflineDatabaseTest` |
+| 5 000-item download into the DB | ~0.4 s | `OfflineDatabaseTest` |
+| 5 000-item list renders lazily and scrolls to the end | asserted < 5 s on device; logged with tag `K6.3` | `LargeListTest` (androidTest) |
+
+| # | Decision | Why |
+|---|---|---|
+| D123 | All long lists are `LazyColumn` with stable keys; filtering for "Mening mulkim" is done once per change in the ViewModel, not in composition | Smooth scrolling with 5 000 rows (plan K6.3) |
+| D124 | Scan handling does one indexed lookup by primary key + one transaction; nothing waits on the network | Keeps the 300 ms feedback budget on cheap phones; the JVM p95 leaves ~5× headroom |
+| D125 | No Baseline Profile yet | Needs a real device run to generate; add before the Play release (K7.2) if cold start on an Android 10 phone is > 1.5 s |
