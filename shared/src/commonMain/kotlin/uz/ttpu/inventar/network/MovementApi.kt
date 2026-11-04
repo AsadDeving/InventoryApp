@@ -59,13 +59,11 @@ class MovementApi(private val client: HttpClient) {
     }
 
     suspend fun confirm(issueId: String, body: ConfirmRequestDto): Result<Unit> = apiCall {
-        client.post("api/v1/acceptances/${issueId.encodeURLPathPart()}/confirm") { setBody(body) }
-        Unit
+        client.post("api/v1/acceptances/${issueId.encodeURLPathPart()}/confirm") { setBody(body) }.let { }
     }
 
     /** FT-5.4: rejecting with a reason returns the item to the warehouse. */
     suspend fun reject(issueId: String, body: RejectRequestDto): Result<Unit> = apiCall {
-        client.post("api/v1/acceptances/${issueId.encodeURLPathPart()}/reject") { setBody(body) }
-        Unit
+        client.post("api/v1/acceptances/${issueId.encodeURLPathPart()}/reject") { setBody(body) }.let { }
     }
 }

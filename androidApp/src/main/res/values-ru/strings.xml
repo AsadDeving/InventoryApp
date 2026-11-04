@@ -54,7 +54,7 @@
     <string name="scan_result_item">Предмет: %1$s</string>
     <string name="scan_result_room">Помещение: %1$s</string>
     <string name="scan_result_number">Поиск: %1$s</string>
-    <string name="scan_result_next">Карточка предмета откроется на следующем этапе (K2.2)</string>
+    <string name="scan_result_next">Карточка помещения появится на следующем этапе</string>
     <string name="scan_duplicate">Этот код уже отсканирован</string>
     <string name="scan_rejected">Этот QR-код не принадлежит системе TTPU</string>
     <string name="scan_camera_permission">Для сканирования нужен доступ к камере</string>

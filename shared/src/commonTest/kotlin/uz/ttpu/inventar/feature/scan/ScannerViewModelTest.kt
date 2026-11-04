@@ -74,6 +74,16 @@ class ScannerViewModelTest {
     }
 
     @Test
+    fun everyHandledScanBumpsSeqEvenWhenResultRepeats() {
+        vm.onScan(RawScan("https://inventar.ttpu.uz/a/A1", ScanSource.HID))
+        vm.onScan(RawScan("https://inventar.ttpu.uz/a/A1", ScanSource.HID))
+        val first = vm.state.value
+        vm.onScan(RawScan("https://inventar.ttpu.uz/a/A1", ScanSource.HID))
+        assertEquals(first.last, vm.state.value.last, "same Duplicate result")
+        assertEquals(first.seq + 1, vm.state.value.seq, "but the UI still sees a new scan")
+    }
+
+    @Test
     fun cameraBurstOfSameCodeProducesOneBeep() {
         repeat(5) { vm.onCameraCode("https://inventar.ttpu.uz/a/A1") }
         assertEquals(listOf("ok"), feedback.events)
