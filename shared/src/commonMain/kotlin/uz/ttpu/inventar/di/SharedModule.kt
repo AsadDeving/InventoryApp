@@ -10,6 +10,8 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
+import uz.ttpu.inventar.presentation.approval.ApprovalsViewModel
+import uz.ttpu.inventar.presentation.property.MyPropertyViewModel
 import uz.ttpu.inventar.domain.auth.InactivityTimer
 import uz.ttpu.inventar.data.local.SecureTokenStore
 import uz.ttpu.inventar.domain.auth.SessionRepository
@@ -73,6 +75,8 @@ val sharedModule: Module = module {
     viewModel { (kind: MovementKind) -> IssueViewModel(kind, get(), get(), get(), get()) }
     viewModel { AcceptanceViewModel(get()) }
     viewModel { FaultReportViewModel(get(), get()) }
+    viewModel { MyPropertyViewModel(get(), get()) }
+    viewModel { ApprovalsViewModel(get()) }
     viewModel { RootViewModel(get()) }
     viewModel { LoginViewModel(get()) }
 }

@@ -197,4 +197,25 @@
     <string name="fault_done">Ariza ochildi: %1$s</string>
     <string name="fault_warranty">Buyum kafolat muddatida. Yetkazib beruvchi: %1$s</string>
     <string name="fault_written_off">Hisobdan chiqarilgan buyum uchun ariza ochib bo\'lmaydi</string>
+
+    <!-- My property + approvals (K3.4) -->
+    <string name="prop_title">Mening mulkim</string>
+    <string name="prop_search">Nomi, raqami yoki xona</string>
+    <string name="prop_empty">Buyum topilmadi</string>
+    <string name="appr_title">Tasdiqlash so\'rovlari</string>
+    <string name="appr_done_approved">Tasdiqlandi: %1$s</string>
+    <string name="appr_done_rejected">Rad etildi: %1$s</string>
+    <string name="appr_type_transfer">Bo\'limlararo ko\'chirish</string>
+    <string name="appr_type_return">Omborga qaytarish</string>
+    <string name="appr_type_exit">Olib chiqish ruxsatnomasi</string>
+    <string name="appr_type_write_off">Hisobdan chiqarish</string>
+    <string name="appr_type_letter">Xizmat xati</string>
+    <string name="appr_type_other">Boshqa so\'rov</string>
+    <string name="home_my_property">Mening mulkim</string>
+    <plurals name="prop_total">
+        <item quantity="other">%1$d ta buyum sizga biriktirilgan</item>
+    </plurals>
+    <plurals name="prop_pending">
+        <item quantity="other">%1$d ta buyum tasdig\'ingizni kutmoqda →</item>
+    </plurals>
 </resources>

@@ -193,4 +193,31 @@
     <string name="fault_done">Заявка открыта: %1$s</string>
     <string name="fault_warranty">Предмет на гарантии. Поставщик: %1$s</string>
     <string name="fault_written_off">Для списанного предмета заявку открыть нельзя</string>
+
+    <!-- My property + approvals (K3.4) -->
+    <string name="prop_title">Моё имущество</string>
+    <string name="prop_search">Название, номер или помещение</string>
+    <string name="prop_empty">Ничего не найдено</string>
+    <string name="appr_title">Запросы на согласование</string>
+    <string name="appr_done_approved">Согласовано: %1$s</string>
+    <string name="appr_done_rejected">Отклонено: %1$s</string>
+    <string name="appr_type_transfer">Перемещение между отделами</string>
+    <string name="appr_type_return">Возврат на склад</string>
+    <string name="appr_type_exit">Разрешение на вынос</string>
+    <string name="appr_type_write_off">Списание</string>
+    <string name="appr_type_letter">Служебная записка</string>
+    <string name="appr_type_other">Другой запрос</string>
+    <string name="home_my_property">Моё имущество</string>
+    <plurals name="prop_total">
+        <item quantity="one">За вами закреплён %1$d предмет</item>
+        <item quantity="few">За вами закреплено %1$d предмета</item>
+        <item quantity="many">За вами закреплено %1$d предметов</item>
+        <item quantity="other">За вами закреплено %1$d предмета</item>
+    </plurals>
+    <plurals name="prop_pending">
+        <item quantity="one">%1$d предмет ждёт вашего подтверждения →</item>
+        <item quantity="few">%1$d предмета ждут вашего подтверждения →</item>
+        <item quantity="many">%1$d предметов ждут вашего подтверждения →</item>
+        <item quantity="other">%1$d предмета ждут вашего подтверждения →</item>
+    </plurals>
 </resources>

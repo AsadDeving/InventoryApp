@@ -9,7 +9,7 @@ Last updated: 04.11.2026 · Plan tasks K3.1–K3.6 · Same format as `docs/M2-st
 | K3.1 Issue and acceptance (FT-5.1–5.4) | Done; CI green (android + ios) | #11 (stacked on #10) |
 | K3.2 Transfers (FT-6.1) | Done; local tests pass (built on the Clean Architecture refactor #13) | #14 (stacked on #13) |
 | K3.3 Fault report (FT-7.1, 7.3) | Done; local tests pass | #15 (stacked on #14) |
-| K3.4 "My property" + approval inbox (FT-14.1, 14.2) | Partly: the Vazifalar tab shows pending acceptances | — |
+| K3.4 "My property" + approval inbox (FT-14.1, 14.2) | Done; local tests pass | #16 (stacked on #15) |
 | K3.5 Security gate mode (FT-6.5) | Not started | — |
 | K3.6 Push (FT-13.x) | Not started | — |
 
@@ -55,6 +55,17 @@ search recipient → service letter no.                  → open → [Tasdiqlas
 | D61 | Photo via the system camera **thumbnail** (`TakePicturePreview`), JPEG 85 | No extra permission or FileProvider. The resolution is low: a full-size photo needs `TakePicture` + FileProvider later if technicians ask | `FaultReportScreen.kt` |
 | D62 | Sent as multipart (`clientId`, `itemId`, `description` ≥ 5 chars, `urgency`, optional `photo`); the response carries warranty info, shown to the user (FT-7.3) | One request with the photo; idempotent on clientId | `FaultApi.kt`, `api/openapi.yaml` |
 | D63 | Written-off items can't get a ticket | FT-11.6: archived, final state | `FaultReportViewModel` |
+
+### K3.4 decisions
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| D64 | "Mening mulkim" loads `GET /me/items` once and filters/searches **locally** (status chips + text over name, inventory/serial number, room) | One person's list is small; filtering offline-fast and the same on iOS through the pure `PropertyFilter` | `domain/property/MyProperty.kt` |
+| D65 | The pending-acceptance count is shown on My property as a banner that jumps to Vazifalar; if that call fails the list still shows | FT-14.1 lists "kutilayotgan tasdiqlar"; a badge must never block the main list | `MyPropertyViewModel` |
+| D66 | One generic approvals endpoint (`/approvals`, `type` enum) instead of one per workflow; unknown types show as "Boshqa so'rov" | FT-14.2 "all approval requests in one list"; new backend workflows appear without an app update | `ApprovalType.parse`, `api/openapi.yaml` |
+| D67 | Approve = one tap; reject needs a reason ≥ 5 chars; each request keeps its client UUID until the server answers | FT-14.2 one tap; FT-5.4 analogue for reasons; idempotent retry (D52) | `ApprovalsViewModel` |
+| D68 | Acceptances keep their one-time code (two steps) even inside the one-tap inbox | Accepting moves material responsibility (FT-5.3) — a code is the legal confirmation until E-IMZO (M5) | `TasksRoute` |
+| D69 | Commission members (Counting tab instead of My property, D11) open My property from Home | FT-14.1 says *every* user has it | `HomeRoute` |
 
 ## 4. What failed and how it was fixed
 

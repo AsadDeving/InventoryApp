@@ -1,5 +1,6 @@
 package uz.ttpu.inventar.android.ui.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +31,9 @@ import uz.ttpu.inventar.domain.auth.Role
 import uz.ttpu.inventar.domain.auth.User
 import uz.ttpu.inventar.presentation.home.HomeUiState
 import uz.ttpu.inventar.presentation.home.HomeViewModel
+import uz.ttpu.inventar.presentation.shell.MainTab
+import uz.ttpu.inventar.presentation.shell.tabsFor
+import uz.ttpu.inventar.android.ui.property.MyPropertyRoute
 
 /** Route = wiring (ViewModel from Koin). Screen = pure UI, previewable and testable without DI. */
 @Composable
@@ -39,6 +43,12 @@ fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
     var initialLabeling by rememberSaveable { mutableStateOf(false) }
     var issuing by rememberSaveable { mutableStateOf(false) }
     var transferring by rememberSaveable { mutableStateOf(false) }
+    var myProperty by rememberSaveable { mutableStateOf(false) }
+    if (myProperty) {
+        BackHandler { myProperty = false }
+        MyPropertyRoute(onOpenTasks = { myProperty = false })
+        return
+    }
     if (transferring) {
         IssueRoute(onBack = { transferring = false }, kind = MovementKind.TRANSFER)
         return
@@ -66,6 +76,8 @@ fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
         onOpenIssue = if (canLabel) ({ issuing = true }) else null,
         // FT-6.1: the responsible person or the department head starts a transfer.
         onOpenTransfer = if (user.roles.any { it == Role.RESPONSIBLE_PERSON || it == Role.DEPARTMENT_HEAD }) ({ transferring = true }) else null,
+        // FT-14.1 is for everyone; commission members lose the tab to Counting (D11), so it lives here for them.
+        onOpenMyProperty = if (MainTab.MY_PROPERTY !in tabsFor(user.roles)) ({ myProperty = true }) else null,
     )
 }
 
@@ -79,6 +91,7 @@ fun HomeScreen(
     onOpenInitialLabeling: (() -> Unit)? = null,
     onOpenIssue: (() -> Unit)? = null,
     onOpenTransfer: (() -> Unit)? = null,
+    onOpenMyProperty: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(Spacing.s200),
@@ -106,6 +119,11 @@ fun HomeScreen(
         onOpenTransfer?.let {
             Button(onClick = it, modifier = Modifier.fillMaxWidth().testTag("openTransfer")) {
                 Text(stringResource(R.string.transfer_open))
+            }
+        }
+        onOpenMyProperty?.let {
+            Button(onClick = it, modifier = Modifier.fillMaxWidth().testTag("openMyProperty")) {
+                Text(stringResource(R.string.home_my_property))
             }
         }
     }
