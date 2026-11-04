@@ -16,6 +16,8 @@ import uz.ttpu.inventar.domain.auth.SessionRepository
 import uz.ttpu.inventar.domain.scan.QrParser
 import uz.ttpu.inventar.domain.scan.ScanSession
 import uz.ttpu.inventar.feature.scan.ScannerViewModel
+import uz.ttpu.inventar.domain.item.ItemRepository
+import uz.ttpu.inventar.feature.item.ItemCardViewModel
 import uz.ttpu.inventar.feature.home.HomeViewModel
 import uz.ttpu.inventar.feature.login.LoginViewModel
 import uz.ttpu.inventar.feature.root.RootViewModel
@@ -55,6 +57,8 @@ val sharedModule: Module = module {
     factory { ScanSession(get()) }
     viewModel { HomeViewModel(get()) }
     viewModel { ScannerViewModel(get(), get(), get()) }
+    single { ItemRepository(get()) }
+    viewModel { ItemCardViewModel(get()) }
     viewModel { RootViewModel(get()) }
     viewModel { LoginViewModel(get()) }
 }

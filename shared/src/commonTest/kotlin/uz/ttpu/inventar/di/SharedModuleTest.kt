@@ -43,5 +43,6 @@ class SharedModuleTest {
         assertNotNull(koin.get<SessionRepository>())
         assertNotNull(koin.get<LoginViewModel>())
         assertNotNull(koin.get<ScanSession>())
+        assertNotNull(koin.get<uz.ttpu.inventar.feature.item.ItemCardViewModel>())
     }
 }

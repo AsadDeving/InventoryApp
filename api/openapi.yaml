@@ -104,6 +104,48 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CurrentUser' }
         '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/items/{id}:
+    get:
+      operationId: getItem
+      summary: Item card opened from a QR scan (FT-8.1); fields filtered by the user's role (FT-8.7)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Item card
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemCard' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/items/{id}/history:
+    get:
+      operationId: getItemHistory
+      summary: Movements, repairs, counts and value changes, newest first (FT-6.6, §6.2)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: History
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/HistoryEntry' }
+  /api/v1/items:
+    get:
+      operationId: findItems
+      summary: Find by inventory or serial number when the label is missing (FT-9.6)
+      parameters:
+        - { name: number, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Matches (usually 0 or 1)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ItemSummary' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -178,6 +220,52 @@ components:
           items: { $ref: '#/components/schemas/Role' }
           example: [RESPONSIBLE_PERSON, COMMISSION_MEMBER]
         sessionTimeoutMinutes: { type: integer, description: 'NFT-3.6, configurable for mobile', example: 30 }
+    AccountStatus:
+      type: string
+      description: TZ §6.3, the 8 account states
+      enum: [IN_WAREHOUSE, IN_TRANSIT, IN_USE, TEMPORARILY_OUTSIDE, IN_REPAIR, SEARCHING, WRITE_OFF_RECOMMENDED, WRITTEN_OFF]
+    TechCondition:
+      type: string
+      enum: [GOOD, NEEDS_REPAIR, UNUSABLE]
+    ItemSummary:
+      type: object
+      required: [id, name, inventoryNumber, status]
+      properties:
+        id: { type: string, example: AV-004311 }
+        name: { type: string, example: Monitor Dell P2422H }
+        inventoryNumber: { type: string, example: TTPU-AV-004311 }
+        serialNumber: { type: [string, 'null'] }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+        roomName: { type: [string, 'null'], example: B blok, 105-xona }
+    ItemCard:
+      type: object
+      required: [id, name, inventoryNumber, category, status, condition]
+      properties:
+        id: { type: string, example: AV-004311 }
+        name: { type: string, example: Monitor Dell P2422H }
+        inventoryNumber: { type: string, example: TTPU-AV-004311 }
+        category: { type: string, example: Kompyuter va orgtexnika }
+        model: { type: [string, 'null'], example: P2422H }
+        manufacturer: { type: [string, 'null'], example: Dell }
+        serialNumber: { type: [string, 'null'], example: CN-0ABC123 }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+        condition: { $ref: '#/components/schemas/TechCondition' }
+        building: { type: [string, 'null'], example: B blok }
+        roomName: { type: [string, 'null'], example: 105-xona }
+        department: { type: [string, 'null'], example: Kompyuter muhandisligi kafedrasi }
+        responsiblePerson: { type: [string, 'null'], example: Jasur Karimov }
+        purchaseDate: { type: [string, 'null'], format: date, example: '2024-09-12' }
+        warrantyUntil: { type: [string, 'null'], format: date, example: '2027-09-12' }
+        initialValue: { type: [integer, 'null'], description: "so'm; null when the role may not see values", example: 3450000 }
+        residualValue: { type: [integer, 'null'], example: 2160000 }
+    HistoryEntry:
+      type: object
+      required: [date, type, title]
+      properties:
+        date: { type: string, format: date-time, example: '2026-11-03T10:15:00+05:00' }
+        type: { type: string, enum: [RECEIPT, ISSUE, TRANSFER, RETURN, REPAIR, COUNT, VALUE, LABEL, OTHER] }
+        title: { type: string, example: "Ombordan berildi: B blok, 105-xona" }
+        actor: { type: [string, 'null'], example: Dilnoza Yusupova }
     Problem:
       type: object
       required: [status, title]

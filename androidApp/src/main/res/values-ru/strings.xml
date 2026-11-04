@@ -59,4 +59,37 @@
     <string name="scan_rejected">Этот QR-код не принадлежит системе TTPU</string>
     <string name="scan_camera_permission">Для сканирования нужен доступ к камере</string>
     <string name="scan_camera_grant">Разрешить</string>
+
+    <!-- Item card (K2.2) -->
+    <string name="status_in_warehouse">На складе</string>
+    <string name="status_in_transit">В пути</string>
+    <string name="status_in_use">В эксплуатации</string>
+    <string name="status_temporarily_outside">Временно вне территории</string>
+    <string name="status_in_repair">В ремонте</string>
+    <string name="status_searching">В розыске</string>
+    <string name="status_write_off_recommended">Рекомендован к списанию</string>
+    <string name="status_written_off">Списан</string>
+    <string name="condition_good">Исправен</string>
+    <string name="condition_needs_repair">Требует ремонта</string>
+    <string name="condition_unusable">Непригоден</string>
+    <string name="card_identification">Идентификация</string>
+    <string name="card_location">Местонахождение</string>
+    <string name="card_value">Стоимость</string>
+    <string name="card_history">История</string>
+    <string name="card_serial">Серийный номер</string>
+    <string name="card_category">Категория</string>
+    <string name="card_model">Модель</string>
+    <string name="card_room">Помещение</string>
+    <string name="card_department">Подразделение</string>
+    <string name="card_responsible">Материально ответственное лицо</string>
+    <string name="card_condition">Техническое состояние</string>
+    <string name="card_purchase_date">Дата поступления</string>
+    <string name="card_warranty">Гарантия до</string>
+    <string name="card_initial_value">Первоначальная стоимость</string>
+    <string name="card_residual_value">Остаточная стоимость</string>
+    <string name="card_no_history">Истории пока нет</string>
+    <string name="card_from_cache">Нет интернета: показаны последние сохранённые данные</string>
+    <string name="card_not_found">Предмет не найден: %1$s</string>
+    <string name="card_choose">Найдено несколько предметов, выберите один</string>
+    <string name="card_retry">Повторить</string>
 </resources>

@@ -57,4 +57,37 @@
     <string name="scan_rejected">This QR code does not belong to the TTPU system</string>
     <string name="scan_camera_permission">Camera access is needed for scanning</string>
     <string name="scan_camera_grant">Allow</string>
+
+    <!-- Item card (K2.2) -->
+    <string name="status_in_warehouse">In warehouse</string>
+    <string name="status_in_transit">In transit</string>
+    <string name="status_in_use">In use</string>
+    <string name="status_temporarily_outside">Temporarily outside</string>
+    <string name="status_in_repair">In repair</string>
+    <string name="status_searching">Being searched for</string>
+    <string name="status_write_off_recommended">Recommended for write-off</string>
+    <string name="status_written_off">Written off</string>
+    <string name="condition_good">Good</string>
+    <string name="condition_needs_repair">Needs repair</string>
+    <string name="condition_unusable">Unusable</string>
+    <string name="card_identification">Identification</string>
+    <string name="card_location">Location</string>
+    <string name="card_value">Value</string>
+    <string name="card_history">History</string>
+    <string name="card_serial">Serial number</string>
+    <string name="card_category">Category</string>
+    <string name="card_model">Model</string>
+    <string name="card_room">Room</string>
+    <string name="card_department">Department</string>
+    <string name="card_responsible">Responsible person</string>
+    <string name="card_condition">Condition</string>
+    <string name="card_purchase_date">Received on</string>
+    <string name="card_warranty">Warranty until</string>
+    <string name="card_initial_value">Initial value</string>
+    <string name="card_residual_value">Residual value</string>
+    <string name="card_no_history">No history yet</string>
+    <string name="card_from_cache">Offline: showing the last saved data</string>
+    <string name="card_not_found">Item not found: %1$s</string>
+    <string name="card_choose">Several items match, pick one</string>
+    <string name="card_retry">Try again</string>
 </resources>

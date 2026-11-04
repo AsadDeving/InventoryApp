@@ -12,6 +12,7 @@ import uz.ttpu.inventar.platform.ScanFeedback
 import uz.ttpu.inventar.platform.Scanner
 import uz.ttpu.inventar.platform.SecureStore
 import uz.ttpu.inventar.feature.scan.ScannerViewModel
+import uz.ttpu.inventar.feature.item.ItemCardViewModel
 
 /** Swift has no default arguments or reified generics, so iOS gets plain functions. */
 fun initKoinIos(
@@ -39,4 +40,5 @@ object IosViewModels : KoinComponent {
     fun root(): RootViewModel = get()
     fun login(): LoginViewModel = get()
     fun scanner(): ScannerViewModel = get()
+    fun itemCard(): ItemCardViewModel = get()
 }
