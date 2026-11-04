@@ -273,4 +273,18 @@
         <item quantity="many">%1$d записей ждут отправки</item>
         <item quantity="other">%1$d записи ждут отправки</item>
     </plurals>
+
+    <!-- Sync (K4.3) -->
+    <string name="sync_now">Отправить</string>
+    <string name="sync_rejected">Сервер не принял: %1$s</string>
+    <string name="sync_discard">Удалить</string>
+    <string name="conflicts_title">Расхождения</string>
+    <string name="conflicts_hint">Два члена комиссии записали предмет по-разному. Выберите верный вариант.</string>
+    <string name="conflicts_none">Расхождений нет</string>
+    <plurals name="sync_conflicts_sent">
+        <item quantity="one">%1$d запись расходится с другим членом комиссии: решит председатель</item>
+        <item quantity="few">%1$d записи расходятся с другим членом комиссии: решит председатель</item>
+        <item quantity="many">%1$d записей расходятся с другим членом комиссии: решит председатель</item>
+        <item quantity="other">%1$d записи расходятся с другим членом комиссии: решит председатель</item>
+    </plurals>
 </resources>

@@ -78,6 +78,10 @@ import uz.ttpu.inventar.presentation.counting.CountScanResult
 import uz.ttpu.inventar.presentation.counting.CountingStep
 import uz.ttpu.inventar.presentation.counting.CountingUiState
 import uz.ttpu.inventar.presentation.counting.CountingViewModel
+import uz.ttpu.inventar.domain.sync.RejectedWrite
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import java.io.ByteArrayOutputStream
 
 data class CountingActions(
@@ -98,6 +102,10 @@ data class CountingActions(
     val onCancelFinish: () -> Unit = {},
     val onFinish: () -> Unit = {},
     val onDownloadAgain: () -> Unit = {},
+    val onSyncNow: () -> Unit = {},
+    val onRetryRejected: (RejectedWrite) -> Unit = {},
+    val onDiscardRejected: (RejectedWrite) -> Unit = {},
+    val onOpenConflicts: () -> Unit = {},
 )
 
 /** K4.2 counting tab (Figma 15:1114 "Xona sanog'i"). Works offline after the package download. */
@@ -124,6 +132,12 @@ fun CountingRoute(
     val photo = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp: Bitmap? ->
         viewModel.onPhoto(bmp?.let { ByteArrayOutputStream().apply { it.compress(Bitmap.CompressFormat.JPEG, 85, this) }.toByteArray() })
     }
+    var conflictsFor by rememberSaveable { mutableStateOf<String?>(null) }
+    conflictsFor?.let { id ->
+        BackHandler { conflictsFor = null }
+        ConflictsRoute(sessionId = id, onBack = { conflictsFor = null })
+        return
+    }
     Box(Modifier.fillMaxSize().hidKeyCapture { scanner.submit(it, ScanSource.HID) }) {
         CountingScreen(
             state,
@@ -133,6 +147,8 @@ fun CountingRoute(
                 viewModel::onNumberQuery, viewModel::chooseByNumber, viewModel::edit, viewModel::onCondition, viewModel::onComment,
                 { photo.launch(null) }, viewModel::saveEditor, viewModel::closeEditor, viewModel::askFinishRoom,
                 viewModel::cancelFinishRoom, viewModel::finishRoom, viewModel::downloadAgain,
+                viewModel::syncNow, viewModel::retryRejected, viewModel::discardRejected,
+                { conflictsFor = state.session?.id },
             ),
         )
     }
@@ -141,7 +157,7 @@ fun CountingRoute(
 @Composable
 fun CountingScreen(state: CountingUiState, cameraAllowed: Boolean, actions: CountingActions) {
     Column(Modifier.fillMaxSize()) {
-        PendingBadge(state.pendingUploads)
+        PendingBadge(state, actions)
         when (state.step) {
             CountingStep.SESSIONS -> Sessions(state, actions)
             CountingStep.ROOMS -> Rooms(state, cameraAllowed, actions)
@@ -161,17 +177,44 @@ fun CountingScreen(state: CountingUiState, cameraAllowed: Boolean, actions: Coun
     }
 }
 
-/** K4.3 / FT-14.5: "N ta yuborilishi kutilmoqda". */
+/** K4.3 / FT-14.5: "N ta yuborilishi kutilmoqda" + send now; refused writes with retry / discard. */
 @Composable
-private fun PendingBadge(pending: Long) {
-    if (pending <= 0) return
-    Surface(color = InventarThemeExtras.status.infoContainer, modifier = Modifier.fillMaxWidth().testTag("pendingBadge")) {
+private fun PendingBadge(state: CountingUiState, actions: CountingActions) {
+    val s = InventarThemeExtras.status
+    if (state.pendingUploads > 0) {
+        Surface(color = s.infoContainer, modifier = Modifier.fillMaxWidth().testTag("pendingBadge")) {
+            Row(Modifier.padding(horizontal = Spacing.s200), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    pluralStringResource(R.plurals.sync_pending, state.pendingUploads.toInt(), state.pendingUploads.toInt()),
+                    color = s.onInfoContainer,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                if (state.syncing) CircularProgressIndicator(Modifier.height(16.dp))
+                else TextButton(onClick = actions.onSyncNow, modifier = Modifier.testTag("syncNow")) { Text(stringResource(R.string.sync_now)) }
+            }
+        }
+    }
+    if (state.conflictsSent > 0) {
         Text(
-            pluralStringResource(R.plurals.sync_pending, pending.toInt(), pending.toInt()),
-            color = InventarThemeExtras.status.onInfoContainer,
+            pluralStringResource(R.plurals.sync_conflicts_sent, state.conflictsSent, state.conflictsSent),
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = Spacing.s200, vertical = Spacing.s50),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.s200, vertical = Spacing.s50),
         )
+    }
+    state.rejected.forEach { w ->
+        Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth().testTag("rejected_${w.clientId}")) {
+            Row(Modifier.padding(horizontal = Spacing.s200), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.sync_rejected, w.message.orEmpty()),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { actions.onRetryRejected(w) }) { Text(stringResource(R.string.card_retry)) }
+                TextButton(onClick = { actions.onDiscardRejected(w) }) { Text(stringResource(R.string.sync_discard)) }
+            }
+        }
     }
 }
 
@@ -216,6 +259,12 @@ private fun Rooms(state: CountingUiState, cameraAllowed: Boolean, actions: Count
             TextButton(onClick = actions.onBack) { Text("← " + stringResource(R.string.action_back)) }
             Text(state.session?.name.orEmpty(), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             TextButton(onClick = actions.onDownloadAgain) { Text(stringResource(R.string.count_update_list)) }
+        }
+        // FT-9.7: only the chair resolves conflicts.
+        if (state.session?.isChair == true) {
+            OutlinedButton(onClick = actions.onOpenConflicts, modifier = Modifier.fillMaxWidth().testTag("openConflicts")) {
+                Text(stringResource(R.string.conflicts_title))
+            }
         }
         Text(stringResource(R.string.count_scan_room), style = MaterialTheme.typography.bodyMedium)
         if (cameraAllowed) {

@@ -265,4 +265,15 @@
     <plurals name="sync_pending">
         <item quantity="other">%1$d ta yozuv yuborilishi kutilmoqda</item>
     </plurals>
+
+    <!-- Sync (K4.3) -->
+    <string name="sync_now">Yuborish</string>
+    <string name="sync_rejected">Server qabul qilmadi: %1$s</string>
+    <string name="sync_discard">O\'chirish</string>
+    <string name="conflicts_title">Ziddiyatlar</string>
+    <string name="conflicts_hint">Ikki a\'zo bir buyumni turlicha yozgan. To\'g\'ri variantni tanlang.</string>
+    <string name="conflicts_none">Ziddiyat yo\'q</string>
+    <plurals name="sync_conflicts_sent">
+        <item quantity="other">%1$d ta yozuv boshqa a\'zonikidan farq qiladi: rais hal qiladi</item>
+    </plurals>
 </resources>

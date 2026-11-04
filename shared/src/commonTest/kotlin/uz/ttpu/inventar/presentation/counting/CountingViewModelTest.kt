@@ -51,7 +51,12 @@ class CountingViewModelTest {
     private val local = LocalDatabase(testSqlDriver())
     private val outbox = OutboxRepositoryImpl(local)
     private val vmLazy = lazy {
-        CountingViewModel(CountingRepositoryImpl(CountingApi(http.client), local, outbox), outbox, QrParser(setOf("inventar.ttpu.uz")), feedback)
+        val sync = uz.ttpu.inventar.domain.sync.SyncScheduler(
+            uz.ttpu.inventar.data.repository.SyncRepositoryImpl(CountingApi(http.client), local),
+            outbox, uz.ttpu.inventar.platform.AssumeOnline,
+            FakeLoggedOut, kotlinx.coroutines.CoroutineScope(Dispatchers.Default),
+        ) // not started: uploads are tested in SyncTest
+        CountingViewModel(CountingRepositoryImpl(CountingApi(http.client), local, outbox), outbox, QrParser(setOf("inventar.ttpu.uz")), feedback, sync)
     }
     private val vm by vmLazy
 
@@ -136,5 +141,15 @@ class CountingViewModelTest {
         val s = await { it.step == CountingStep.SESSIONS && !it.loading }
         assertEquals(listOf("S1"), s.sessions.map { it.id })
         assertEquals(null, s.error)
+    }
+
+    private object FakeLoggedOut : uz.ttpu.inventar.domain.auth.SessionRepository {
+        override val state = kotlinx.coroutines.flow.MutableStateFlow<uz.ttpu.inventar.domain.auth.SessionState>(uz.ttpu.inventar.domain.auth.SessionState.LoggedOut())
+        override suspend fun restore() {}
+        override suspend fun login(username: String, password: String) = Result.success<uz.ttpu.inventar.domain.auth.LoginStep>(uz.ttpu.inventar.domain.auth.LoginStep.Done)
+        override suspend fun verifyTwoFactor(challengeId: String, code: String) = Result.success<uz.ttpu.inventar.domain.auth.LoginStep>(uz.ttpu.inventar.domain.auth.LoginStep.Done)
+        override suspend fun logout() {}
+        override suspend fun checkInactivity() {}
+        override fun onUserActivity() {}
     }
 }
