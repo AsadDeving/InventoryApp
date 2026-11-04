@@ -119,6 +119,20 @@ class SessionRepositoryTest {
 
         assertEquals(SessionState.LoggedOut(AppError.DeviceRevoked), b.session.state.value)
         assertTrue(b.secureStore.values.isEmpty(), "NFT-3.8: nothing left on a revoked phone")
+        assertEquals(1, b.wipes, "K6.1: offline database (counts, outbox) wiped too")
+    }
+
+    @Test
+    fun anotherUserOnTheSamePhoneDoesNotSeeThePreviousData() = runTest {
+        val b = backend()
+        b.session.login("u", "p")
+        b.session.logout()
+        b.session.login("u", "p") // same person again: keep their unsent counts
+        assertEquals(0, b.wipes)
+        b.session.logout()
+        b.userId = "u-99"
+        b.session.login("other", "p")
+        assertEquals(1, b.wipes, "K6.1: a different user starts with an empty offline database")
     }
 
     @Test

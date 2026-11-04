@@ -48,6 +48,8 @@ class SessionRepositoryImpl(
     events: SessionEvents,
     private val inactivity: InactivityTimer,
     scope: CoroutineScope,
+    /** K6.1: deletes the offline database (counting data, outbox). Called on device revoke and user change. */
+    private val wipeLocalData: () -> Unit = {},
 ) : SessionRepository {
     private val _state = MutableStateFlow<SessionState>(SessionState.Checking)
     override val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -123,6 +125,10 @@ class SessionRepositoryImpl(
     }
 
     private fun signedIn(user: User) {
+        // K6.1: another person on this phone must not see the previous user's sessions or unsent counts.
+        val previous = secureStore.get(KEY_LAST_USER_ID)
+        if (previous != null && previous != user.id) wipeLocalData()
+        secureStore.put(KEY_LAST_USER_ID, user.id)
         secureStore.put(KEY_USER, AppJson.encodeToString(User.serializer(), user))
         inactivity.configure(user.sessionTimeoutMinutes)
         inactivity.touch()
@@ -135,7 +141,8 @@ class SessionRepositoryImpl(
         secureStore.remove(KEY_USER)
         secureStore.remove("draft.initialLabeling.v1") // drafts belong to the user who made them
         if (reason == AppError.DeviceRevoked) {
-            // NFT-3.8: revoked phone keeps nothing, not even its device ID.
+            // NFT-3.8: revoked phone keeps nothing, not even its device ID or the database key.
+            wipeLocalData()
             secureStore.clear()
         }
         Napier.i("Session ended: ${reason ?: "logout"}", tag = "Session")
@@ -147,6 +154,7 @@ class SessionRepositoryImpl(
 
     private companion object {
         const val KEY_USER = "session.user"
+        const val KEY_LAST_USER_ID = "session.lastUserId"
         const val KEY_DEVICE_ID = "device.id"
         const val KEY_DEVICE_REGISTERED = "device.registered"
     }

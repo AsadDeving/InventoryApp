@@ -37,10 +37,14 @@ android {
             // Real phone over USB: `adb reverse tcp:4010 tcp:4010` and build with -PapiBaseUrl=http://localhost:4010/
             val debugApiUrl = providers.gradleProperty("apiBaseUrl").getOrElse("http://10.0.2.2:4010/")
             buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
+            buildConfigField("String", "CERT_PINS", "\"\"")
         }
         release {
             // TODO(deploy): confirm the production domain with the backend developer.
             buildConfigField("String", "API_BASE_URL", "\"https://inventar.ttpu.uz/\"")
+            // K6.1: SPKI pins of the production certificate (current + backup), comma-separated,
+            // from gradle.properties / CI secret `certPins`. Empty = no pinning (until the server cert exists).
+            buildConfigField("String", "CERT_PINS", "\"${providers.gradleProperty("certPins").getOrElse("")}\"")
             // R8: smaller APK for cheap phones (TZ §14.2) and harder to reverse-engineer.
             isMinifyEnabled = true
             isShrinkResources = true

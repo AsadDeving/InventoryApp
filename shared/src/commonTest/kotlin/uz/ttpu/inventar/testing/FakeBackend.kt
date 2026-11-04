@@ -26,6 +26,9 @@ class FakeBackend(scope: CoroutineScope) {
     var loginFails: String? = null // problem code, e.g. "INVALID_CREDENTIALS"
     var meFails: String? = null
     var offline = false
+    /** K6.1: how often the offline database was wiped. */
+    var wipes = 0
+    var userId = "u-42"
     val calls = mutableListOf<String>()
     val requests = mutableListOf<HttpRequestData>()
 
@@ -56,7 +59,7 @@ class FakeBackend(scope: CoroutineScope) {
             "me" -> meFails?.let { code ->
                 respond("""{"status":403,"title":"x","code":"$code"}""", HttpStatusCode.Forbidden, problem)
             } ?: respond(
-                """{"id":"u-42","fullName":"Jasur Karimov","roles":["RESPONSIBLE_PERSON","NEW_FUTURE_ROLE"],"sessionTimeoutMinutes":15}""",
+                """{"id":"$userId","fullName":"Jasur Karimov","roles":["RESPONSIBLE_PERSON","NEW_FUTURE_ROLE"],"sessionTimeoutMinutes":15}""",
                 HttpStatusCode.OK, json,
             )
             "auth/logout" -> respond("", HttpStatusCode.NoContent)
@@ -78,5 +81,6 @@ class FakeBackend(scope: CoroutineScope) {
         events = events,
         inactivity = InactivityTimer(clock),
         scope = scope,
+        wipeLocalData = { wipes++ },
     )
 }
