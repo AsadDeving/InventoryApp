@@ -1,0 +1,111 @@
+package uz.ttpu.inventar.android.ui.shell
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import uz.ttpu.inventar.android.R
+import uz.ttpu.inventar.android.ui.home.HomeRoute
+import uz.ttpu.inventar.android.ui.profile.ProfileScreen
+import uz.ttpu.inventar.android.ui.theme.InventarTheme
+import uz.ttpu.inventar.android.ui.theme.Spacing
+import uz.ttpu.inventar.domain.auth.Role
+import uz.ttpu.inventar.domain.auth.User
+import uz.ttpu.inventar.feature.shell.MainTab
+import uz.ttpu.inventar.feature.shell.tabsFor
+
+internal data class TabSpec(@StringRes val label: Int, @DrawableRes val icon: Int, val milestone: String)
+
+internal val MainTab.spec: TabSpec
+    get() = when (this) {
+        MainTab.HOME -> TabSpec(R.string.tab_home, R.drawable.ic_tab_home, "M2")
+        MainTab.SCAN -> TabSpec(R.string.tab_scan, R.drawable.ic_tab_scan, "M2")
+        MainTab.COUNTING -> TabSpec(R.string.tab_counting, R.drawable.ic_tab_counting, "M4")
+        MainTab.GATE -> TabSpec(R.string.tab_gate, R.drawable.ic_tab_gate, "M3")
+        MainTab.MY_PROPERTY -> TabSpec(R.string.tab_my_property, R.drawable.ic_tab_box, "M3")
+        MainTab.TASKS -> TabSpec(R.string.tab_tasks, R.drawable.ic_tab_tasks, "M3")
+        MainTab.PROFILE -> TabSpec(R.string.tab_profile, R.drawable.ic_tab_profile, "M1")
+    }
+
+/** Logged-in app: bottom navigation whose tabs depend on the user's roles (K1.4). */
+@Composable
+fun MainShell(user: User, onLogout: () -> Unit, modifier: Modifier = Modifier) {
+    val tabs = remember(user.roles) { tabsFor(user.roles) }
+    var selectedName by rememberSaveable { mutableStateOf(MainTab.HOME.name) }
+    val selected = tabs.firstOrNull { it.name == selectedName } ?: MainTab.HOME
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                tabs.forEach { tab ->
+                    NavigationBarItem(
+                        selected = tab == selected,
+                        onClick = { selectedName = tab.name },
+                        icon = { Icon(painterResource(tab.spec.icon), contentDescription = null) },
+                        label = { Text(stringResource(tab.spec.label), style = MaterialTheme.typography.labelMedium) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                        modifier = Modifier.testTag("tab_${tab.name}"),
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            when (selected) {
+                MainTab.HOME -> HomeRoute(user)
+                MainTab.PROFILE -> ProfileScreen(user = user, onLogout = onLogout)
+                else -> ComingSoon(selected)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ComingSoon(tab: MainTab) {
+    Box(Modifier.fillMaxSize().padding(Spacing.s300)) {
+        Text(
+            stringResource(R.string.coming_soon, tab.spec.milestone),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("comingSoon"),
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 640)
+@Composable
+private fun MainShellPreview() {
+    InventarTheme {
+        MainShell(
+            user = User("u-42", "Jasur Karimov", null, "Kompyuter muhandisligi kafedrasi", setOf(Role.RESPONSIBLE_PERSON), 30),
+            onLogout = {},
+        )
+    }
+}

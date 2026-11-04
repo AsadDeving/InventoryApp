@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import uz.ttpu.inventar.android.ui.home.HomeRoute
 import uz.ttpu.inventar.android.ui.login.LoginRoute
+import uz.ttpu.inventar.android.ui.shell.MainShell
 import uz.ttpu.inventar.domain.auth.SessionState
 import uz.ttpu.inventar.feature.root.RootViewModel
 
@@ -28,6 +28,6 @@ fun RootRoute(viewModel: RootViewModel) {
             CircularProgressIndicator()
         }
         is SessionState.LoggedOut -> LoginRoute(logoutReason = s.reason)
-        is SessionState.LoggedIn -> HomeRoute()
+        is SessionState.LoggedIn -> MainShell(user = s.user, onLogout = viewModel::logout)
     }
 }

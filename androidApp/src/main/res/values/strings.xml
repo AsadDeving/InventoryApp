@@ -1,9 +1,8 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Raqamli inventar</string>
-    <string name="app_owner">TTPU mulki</string>
+    <!-- FT-4.7 label for the public QR view (M2) --><string name="app_owner" tools:ignore="UnusedResources">TTPU mulki</string>
 
     <!-- Login (K1.3) -->
-    <string name="login_title">Tizimga kirish</string>
     <string name="login_subtitle">Universitet hisobingiz bilan kiring</string>
     <string name="login_username">Login</string>
     <string name="login_password">Parol</string>
@@ -15,5 +14,31 @@
     <string name="login_2fa_code">Kod</string>
     <string name="login_2fa_submit">Tasdiqlash</string>
     <string name="action_back">Orqaga</string>
-    <string name="loading">Yuklanmoqda…</string>
+
+    <!-- Shell (K1.4), labels from Figma 16:1184 -->
+    <string name="tab_home">Asosiy</string>
+    <string name="tab_scan">Skaner</string>
+    <string name="tab_counting">Sanoq</string>
+    <string name="tab_gate">Darvoza</string>
+    <string name="tab_my_property">Mulkim</string>
+    <string name="tab_tasks">Vazifalar</string>
+    <string name="tab_profile">Profil</string>
+    <string name="coming_soon">Bu bo\'lim keyingi bosqichda qo\'shiladi (%1$s).</string>
+    <string name="home_greeting">Xush kelibsiz, %1$s</string>
+    <string name="profile_language">Til</string>
+    <string name="profile_roles">Rollar</string>
+    <string name="profile_logout">Chiqish</string>
+    <string name="language_uz" translatable="false">O\'zbekcha</string>
+    <string name="language_ru" translatable="false">Русский</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="role_admin">Administrator</string>
+    <string name="role_warehouse_manager">Ombor mudiri</string>
+    <string name="role_accountant">Buxgalter</string>
+    <string name="role_finance">Moliya va xarid bo\'limi</string>
+    <string name="role_department_head">Bo\'lim boshlig\'i</string>
+    <string name="role_responsible_person">Moddiy javobgar shaxs</string>
+    <string name="role_commission_member">Inventarizatsiya komissiyasi a\'zosi</string>
+    <string name="role_technician">Texnik xizmat</string>
+    <string name="role_security">Xavfsizlik xizmati</string>
+    <string name="role_management">Rahbariyat</string>
 </resources>

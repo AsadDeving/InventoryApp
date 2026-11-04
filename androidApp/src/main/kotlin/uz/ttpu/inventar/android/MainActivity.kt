@@ -1,15 +1,16 @@
 package uz.ttpu.inventar.android
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import uz.ttpu.inventar.android.ui.root.RootRoute
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.feature.root.RootViewModel
 
-class MainActivity : ComponentActivity() {
+/** AppCompatActivity (not ComponentActivity) so per-app language switching works on Android 10–12 (NFT-4.1). */
+class MainActivity : AppCompatActivity() {
 
     private val root: RootViewModel by viewModel()
 

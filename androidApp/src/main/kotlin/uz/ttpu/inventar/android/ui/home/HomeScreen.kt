@@ -5,40 +5,40 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
+import uz.ttpu.inventar.android.R
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
+import uz.ttpu.inventar.android.ui.theme.Spacing
+import uz.ttpu.inventar.domain.auth.User
 import uz.ttpu.inventar.feature.home.HomeUiState
 import uz.ttpu.inventar.feature.home.HomeViewModel
 
 /** Route = wiring (ViewModel from Koin). Screen = pure UI, previewable and testable without DI. */
 @Composable
-fun HomeRoute(viewModel: HomeViewModel = koinViewModel()) {
+fun HomeRoute(user: User, viewModel: HomeViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeScreen(state)
+    HomeScreen(state, user)
 }
 
+/** M1 placeholder home: real dashboard ("Sizga 2 ta buyum berildi", KPI cards) arrives with M2/M3. */
 @Composable
-fun HomeScreen(state: HomeUiState, modifier: Modifier = Modifier) {
-    Scaffold(modifier = modifier) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(state.appName, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag("appName"))
-            Text(state.greeting, style = MaterialTheme.typography.titleMedium)
-            Text(state.platformLine, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("platform"))
-        }
+fun HomeScreen(state: HomeUiState, user: User, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(Spacing.s200),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s75),
+    ) {
+        Text(state.appName, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("appName"))
+        Text(stringResource(R.string.home_greeting, user.fullName), style = MaterialTheme.typography.headlineSmall)
+        user.department?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Text(state.platformLine, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("platform"))
     }
 }
 
@@ -46,6 +46,9 @@ fun HomeScreen(state: HomeUiState, modifier: Modifier = Modifier) {
 @Composable
 private fun HomeScreenPreview() {
     InventarTheme {
-        HomeScreen(HomeUiState(appName = "Raqamli inventar", greeting = "Salom!", platformLine = "Android 15 (API 35)"))
+        HomeScreen(
+            HomeUiState(appName = "Raqamli inventar", greeting = "Salom!", platformLine = "Android 15 (API 35)"),
+            User("u-42", "Jasur Karimov", null, "Kompyuter muhandisligi kafedrasi", emptySet(), 30),
+        )
     }
 }
