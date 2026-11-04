@@ -79,6 +79,7 @@ val sharedModule: Module = module {
             events = get(),
             inactivity = get(),
             scope = get(AppScope),
+            wipeLocalData = { getOrNull<uz.ttpu.inventar.data.local.LocalDatabase>()?.wipe() },
         )
     }
     single { QrParser(get<ScanConfig>().qrDomains) }

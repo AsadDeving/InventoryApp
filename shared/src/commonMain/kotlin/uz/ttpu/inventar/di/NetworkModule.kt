@@ -51,7 +51,7 @@ import uz.ttpu.inventar.data.remote.platformHttpEngine
  */
 val networkModule = module {
     single { SessionEvents() }
-    single { platformHttpEngine() }
+    single { platformHttpEngine(get()) }
     single {
         val events: SessionEvents = get()
         createHttpClient(

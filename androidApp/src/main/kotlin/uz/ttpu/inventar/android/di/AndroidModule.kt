@@ -23,7 +23,14 @@ import uz.ttpu.inventar.platform.SecureStore
 /** What the shared graph needs from Android (see SharedModuleTest for the contract). */
 val androidModule = module {
     single<SecureStore> { KeystoreSecureStore(androidContext()) }
-    single { ApiConfig(baseUrl = BuildConfig.API_BASE_URL, appVersion = BuildConfig.VERSION_NAME) }
+    single {
+        ApiConfig(
+            baseUrl = BuildConfig.API_BASE_URL,
+            appVersion = BuildConfig.VERSION_NAME,
+            certificatePins = BuildConfig.CERT_PINS.split(',').map(String::trim).filter(String::isNotEmpty),
+            logHttp = BuildConfig.DEBUG, // K6.1: no request logs in release
+        )
+    }
     single { ScanConfig(BuildConfig.QR_DOMAINS.split(',').map(String::trim).filter(String::isNotEmpty).toSet()) }
     single { AndroidScanner() }
     single<Scanner> { get<AndroidScanner>() }

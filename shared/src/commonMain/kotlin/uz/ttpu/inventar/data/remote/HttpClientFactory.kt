@@ -74,7 +74,7 @@ fun createHttpClient(
     }
     install(Logging) {
         // INFO = method, URL, status only. Bodies and headers can contain tokens or personal data (K6.1).
-        level = LogLevel.INFO
+        level = if (config.logHttp) LogLevel.INFO else LogLevel.NONE
         logger = object : Logger {
             override fun log(message: String) = Napier.d(message, tag = "HTTP")
         }
