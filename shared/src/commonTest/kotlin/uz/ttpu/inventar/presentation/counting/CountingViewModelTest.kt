@@ -96,7 +96,8 @@ class CountingViewModelTest {
         vm.onNumberQuery("TTPU-R1-I2")
         val match = await { it.numberMatches.isNotEmpty() }.numberMatches.single()
         vm.chooseByNumber(match)
-        val s = await { it.sheet?.room?.found == 2 && it.sheet.extras.size == 2 }
+        // Wait for the scan result itself: the database flow can update the sheet before the beep is played.
+        val s = await { (it.lastScan as? CountScanResult.Marked)?.title == match.name && it.sheet?.room?.found == 2 && it.sheet.extras.size == 2 }
         assertEquals(1, s.missingInRoom)
         assertEquals(listOf("ok" /* room plate */, "ok", "warn", "warn", "err", "ok"), sounds)
         await { it.pendingUploads == 4L }
@@ -117,8 +118,8 @@ class CountingViewModelTest {
 
         vm.askFinishRoom()
         vm.finishRoom()
-        val rooms = await { it.step == CountingStep.ROOMS && it.rooms.first { r -> r.id == "R1" }.finished }
-        assertTrue(rooms.pendingUploads >= 5L)
+        // The outbox count flow may lag the rooms flow by one emission; wait for both.
+        await { it.step == CountingStep.ROOMS && it.rooms.first { r -> r.id == "R1" }.finished && it.pendingUploads >= 5L }
     }
 
     @Test
