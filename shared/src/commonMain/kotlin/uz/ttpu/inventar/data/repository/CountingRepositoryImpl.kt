@@ -78,15 +78,18 @@ class CountingRepositoryImpl(
         q.extrasInRoom(sessionId, roomId).asFlow().mapToList(io),
     ) { room, lines, extras ->
         room ?: return@combine null
+        val mapped = lines.map { row ->
+            val item = ExpectedItem(row.itemId, row.roomId, row.name, row.inventoryNumber, row.serialNumber, status(row.status))
+            val entry = row.mark?.let { mark ->
+                CountEntry(row.itemId, roomId, CountMark.valueOf(mark), condition(row.condition), row.comment, false, row.name, row.inventoryNumber)
+            }
+            RoomLine(item, entry)
+        }
         RoomSheet(
-            room = room,
-            lines = lines.map { row ->
-                val item = ExpectedItem(row.itemId, row.roomId, row.name, row.inventoryNumber, row.serialNumber, status(row.status))
-                val entry = row.mark?.let { mark ->
-                    CountEntry(row.itemId, roomId, CountMark.valueOf(mark), condition(row.condition), row.comment, false, row.name, row.inventoryNumber)
-                }
-                RoomLine(item, entry)
-            },
+            // Counts come from the same query as the lines, so header and list never disagree on screen
+            // (the rooms query may emit a moment earlier or later than the lines query).
+            room = room.copy(expected = mapped.size, found = mapped.count { it.entry?.mark == CountMark.EXPECTED }),
+            lines = mapped,
             extras = extras.map { it.toEntry(sessionId) },
         )
     }
