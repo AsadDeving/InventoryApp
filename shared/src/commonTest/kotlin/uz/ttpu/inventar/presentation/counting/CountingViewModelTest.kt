@@ -1,6 +1,8 @@
 package uz.ttpu.inventar.presentation.counting
 
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -47,15 +49,20 @@ class CountingViewModelTest {
     }
     private val local = LocalDatabase(testSqlDriver())
     private val outbox = OutboxRepositoryImpl(local)
-    private val vm by lazy {
+    private val vmLazy = lazy {
         CountingViewModel(CountingRepositoryImpl(CountingApi(http.client), local, outbox), outbox, QrParser(setOf("inventar.ttpu.uz")), feedback)
     }
+    private val vm by vmLazy
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @AfterTest
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        // Stop the database collectors before Main goes away, so nothing leaks into the next test.
+        if (vmLazy.isInitialized()) vm.viewModelScope.cancel()
+        Dispatchers.resetMain()
+    }
 
     // Database flows emit on Dispatchers.Default; wait in real time for the state rather than assuming timing.
     private suspend fun await(predicate: (CountingUiState) -> Boolean) =
@@ -84,7 +91,8 @@ class CountingViewModelTest {
         vm.onNumberQuery("TTPU-R1-I2")
         val match = await { it.numberMatches.isNotEmpty() }.numberMatches.single()
         vm.chooseByNumber(match)
-        val s = await { it.sheet?.room?.found == 2 && it.sheet.extras.size == 2 }
+        // Wait for the scan result itself: the database flow can update the sheet before the beep is played.
+        val s = await { (it.lastScan as? CountScanResult.Marked)?.title == match.name && it.sheet?.room?.found == 2 && it.sheet.extras.size == 2 }
         assertEquals(1, s.missingInRoom)
         assertEquals(listOf("ok" /* room plate */, "ok", "warn", "warn", "err", "ok"), sounds)
         await { it.pendingUploads == 4L }
@@ -105,8 +113,8 @@ class CountingViewModelTest {
 
         vm.askFinishRoom()
         vm.finishRoom()
-        val rooms = await { it.step == CountingStep.ROOMS && it.rooms.first { r -> r.id == "R1" }.finished }
-        assertTrue(rooms.pendingUploads >= 5L)
+        // The outbox count flow may lag the rooms flow by one emission; wait for both.
+        await { it.step == CountingStep.ROOMS && it.rooms.first { r -> r.id == "R1" }.finished && it.pendingUploads >= 5L }
     }
 
     @Test
