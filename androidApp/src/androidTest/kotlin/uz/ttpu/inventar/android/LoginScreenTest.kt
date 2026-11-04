@@ -1,0 +1,41 @@
+package uz.ttpu.inventar.android
+
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import uz.ttpu.inventar.android.ui.login.LoginActions
+import uz.ttpu.inventar.android.ui.login.LoginScreen
+import uz.ttpu.inventar.android.ui.theme.InventarTheme
+import uz.ttpu.inventar.core.AppError
+import uz.ttpu.inventar.feature.login.LoginUiState
+
+class LoginScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun submitEnabledOnlyWithCredentialsAndCallsAction() {
+        var submits = 0
+        compose.setContent {
+            InventarTheme {
+                LoginScreen(LoginUiState(username = "jkarimov", password = "secret"), null, LoginActions(onSubmit = { submits++ }))
+            }
+        }
+        compose.onNodeWithTag("loginSubmit").assertIsEnabled().performClick()
+        assertEquals(1, submits)
+    }
+
+    @Test
+    fun emptyFormDisablesSubmitAndShowsLogoutReason() {
+        compose.setContent {
+            InventarTheme { LoginScreen(LoginUiState(), AppError.SessionExpired, LoginActions()) }
+        }
+        compose.onNodeWithTag("loginSubmit").assertIsNotEnabled()
+        compose.onNodeWithTag("loginError").assertExists()
+    }
+}

@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_owner">Собственность TTPU</string>
+
+    <string name="login_title">Вход в систему</string>
+    <string name="login_subtitle">Войдите с университетской учётной записью</string>
+    <string name="login_username">Логин</string>
+    <string name="login_password">Пароль</string>
+    <string name="login_show_password">Показать пароль</string>
+    <string name="login_hide_password">Скрыть пароль</string>
+    <string name="login_submit">Войти</string>
+    <string name="login_2fa_title">Код подтверждения</string>
+    <string name="login_2fa_hint">Введите 6-значный код, отправленный на ваш телефон</string>
+    <string name="login_2fa_code">Код</string>
+    <string name="login_2fa_submit">Подтвердить</string>
+    <string name="action_back">Назад</string>
+    <string name="loading">Загрузка…</string>
+</resources>

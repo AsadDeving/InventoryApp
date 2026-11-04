@@ -1,3 +1,19 @@
 <resources>
-    <string name="app_name">Raqamli inventar</string>
+    <string name="app_name" translatable="false">Raqamli inventar</string>
+    <string name="app_owner">TTPU mulki</string>
+
+    <!-- Login (K1.3) -->
+    <string name="login_title">Tizimga kirish</string>
+    <string name="login_subtitle">Universitet hisobingiz bilan kiring</string>
+    <string name="login_username">Login</string>
+    <string name="login_password">Parol</string>
+    <string name="login_show_password">Parolni ko\'rsatish</string>
+    <string name="login_hide_password">Parolni yashirish</string>
+    <string name="login_submit">Kirish</string>
+    <string name="login_2fa_title">Tasdiqlash kodi</string>
+    <string name="login_2fa_hint">Telefoningizga yuborilgan 6 xonali kodni kiriting</string>
+    <string name="login_2fa_code">Kod</string>
+    <string name="login_2fa_submit">Tasdiqlash</string>
+    <string name="action_back">Orqaga</string>
+    <string name="loading">Yuklanmoqda…</string>
 </resources>

@@ -2,16 +2,13 @@ package uz.ttpu.inventar.feature.home
 
 import app.cash.turbine.test
 import kotlinx.coroutines.test.runTest
-import uz.ttpu.inventar.platform.Platform
+import uz.ttpu.inventar.testing.FakePlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class HomeViewModelTest {
 
-    private val fakePlatform = object : Platform {
-        override val name = "TestOS"
-        override val osVersion = "1.0"
-    }
+    private val fakePlatform = FakePlatform
 
     @Test
     fun initialStateShowsAppNameAndPlatform() = runTest {
