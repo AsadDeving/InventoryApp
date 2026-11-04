@@ -1,0 +1,1170 @@
+=== page 1 ===
+Inventarizatsiyani avtomatlashtirish tizimi —
+Texnik topshiriq
+ Oct 22, 2026  ·  @Khamidulla
+1. Umumiy ma'lumotlar
+Ushbu texnik topshiriq universitet mol-mulkini xariddan hisobdan chiqarishgacha yagona
+platformada, QR-kod orqali hisobga oladigan tizimni yaratish talablarini belgilaydi. Talablar
+Toshkent shahridagi Turin politexnika universiteti (TTPU) misolida yozilgan, lekin boshqa
+yirik tashkilotlarga ham moslashtiriladi.
+1.1. Tizim nomi
+To'liq nomi: Mol-mulkni hisobga olish va inventarizatsiyani avtomatlashtirish tizimi.
+Shartli qisqa nomi: «Raqamli inventar» (keyingi o'rinlarda — Tizim).
+1.2. Tomonlar
+Buyurtmachi: Toshkent shahridagi Turin politexnika universiteti, Kichik halqa yo'li
+ko'chasi, 17, Olmazor tumani, Toshkent.
+Ishlab chiquvchi: [tanlov yoki shartnoma asosida aniqlanadi].
+1.3. Ishlarni bajarish asoslari
+Rektorning Tizimni yaratish to'g'risidagi buyrug'i [raqami, sanasi].
+Buyurtmachi va ishlab chiquvchi o'rtasidagi shartnoma [raqami, sanasi].
+Ishlarning boshlanish va tugash muddati shartnomada belgilanadi.
+1.4. Me'yoriy hujjatlar
+Tizim quyidagi hujjatlar talablariga mos bo'lishi kerak:
+«Buxgalteriya hisobi to'g'risida»gi O'zbekiston Respublikasi Qonuni.
+5-son BHMS «Asosiy vositalar».
+19-son BHMS «Inventarizatsiyani tashkil etish va o'tkazish».
+«Davlat xaridlari to'g'risida»gi Qonun (xarid bosqichi uchun).
+«Shaxsga doir ma'lumotlar to'g'risida»gi Qonun.
+«Elektron hujjat aylanishi to'g'risida»gi va «Elektron raqamli imzo to'g'risida»gi qonunlar.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 1 of 32
+=== page 2 ===
+GOST 34.602-89 «Avtomatlashtirilgan tizimni yaratishga texnik topshiriq» (TZ tuzilmasi
+uchun).
+Universitetning hisob siyosati va mol-mulkni hisobga olish bo'yicha ichki nizomlari.
+1.5. Atamalar va qisqartmalar
+Atama Ta'rifi
+Buyum Tizimda alohida hisobga olinadigan mol-mulk birligi
+(kompyuter, stol, projektor va h.k.)
+Asosiy vosita (AV) Uzoq muddat ishlatiladigan, qiymati hisob
+siyosatidagi chegaradan yuqori buyum; har biri
+alohida hisobga olinadi
+KBTEB Kam baholi va tez eskiruvchi buyumlar; miqdor yoki
+guruh bo'yicha hisobga olinadi
+Inventar raqam Buxgalteriya beradigan, 1C bilan bir xil bo'lgan
+noyob raqam
+QR-yorliq Buyumga yopishtiriladigan, ichida noyob ID yoki
+havola bo'lgan stiker
+Moddiy javobgar shaxs (MJSh) Buyum biriktirilgan va uning saqlanishiga javob
+beradigan xodim
+Xizmat xati Bo'limning buyumga bo'lgan ehtiyoji haqidagi
+elektron arizasi
+Inventarizatsiya sessiyasi Buyruq asosida ochiladigan, sanoq va solishtirish
+bajariladigan davr
+Kamomad Bazada bor, lekin joyida topilmagan buyum
+Ortiqcha Joyida bor, lekin bazada yo'q buyum
+Amortizatsiya Buyum qiymatining foydalanish muddati davomida
+eskirishi
+Hisobdan chiqarish Buyumni balansdan rasmiy tartibda chiqarish
+1C Universitetda ishlatiladigan buxgalteriya dasturi
+ERI Elektron raqamli imzo
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 2 of 32
+=== page 3 ===
+2. Tizimni yaratish maqsadi va vazifalari
+Tizimdan keyin har bir buyum qayerda, kimda, qanday holatda ekani va qancha turishi
+istalgan paytda ko'rinib turishi kerak. Yillik inventarizatsiya esa haftalar o'rniga bir necha
+kunda o'tkazilishi lozim.
+2.1. Maqsadlar
+Mol-mulk hisobini qog'ozsiz, yagona elektron bazada yuritish.
+Har bir buyum uchun aniq moddiy javobgar shaxsni belgilash va javobgarlikni
+tasdiqlangan tarix bilan mustahkamlash.
+Inventarizatsiya vaqtini va inson xatolarini kamaytirish.
+Rahbariyatga mulk holati, eskirishi va xarajatlari bo'yicha real vaqtda ma'lumot berish.
+2.2. Vazifalar
+1. Buyumning butun hayot siklini bitta elektron kartochkada yuritish: ehtiyoj, xarid, kirim,
+markirovka, berish, ko'chirish, ta'mir, inventarizatsiya, amortizatsiya, hisobdan
+chiqarish.
+2. Har bir buyum va xonani noyob QR-kod bilan belgilash.
+3. Barcha harakatlarni qabul qiluvchining elektron tasdig'i bilan rasmiylashtirish.
+4. Yillik inventarizatsiyani mobil skanerlash va bazaga avtomatik solishtirish orqali
+o'tkazish.
+5. Dalolatnoma, opis, qaydnoma kabi hujjatlarni avtomatik shakllantirish.
+6. 1C, kadrlar va elektron hisob-faktura tizimlari bilan ma'lumot almashish.
+7. Kafolat, rejali xizmat, qaytarish muddati va kamomadlar bo'yicha avtomatik xabarnoma
+yuborish.
+2.3. Natija ko'rsatkichlari
+Quyidagi qiymatlar taklif sifatida berilgan. Boshlang'ich holat pilotdan oldin o'lchanadi,
+keyin qiymatlar buyurtmachi bilan tasdiqlanadi.
+Ko'rsatkich Qanday o'lchanadi Maqsadli qiymat
+Yillik inventarizatsiya
+davomiyligi
+Buyruqdan yakuniy
+dalolatnomagacha bo'lgan ish
+kunlari
+10 ish kunidan oshmaydi
+Markirovka qamrovi QR-yorliqli asosiy vositalar ulushi 100%
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 3 of 32
+=== page 4 ===
+3. Avtomatlashtirish ob'ektining tavsifi
+Avtomatlashtiriladigan ob'ekt — universitet mol-mulkini hisobga olish, uning harakatini
+kuzatish va inventarizatsiya qilish jarayoni. Hozir bu jarayon asosan qog'ozda yuritiladi.
+3.1. Qamrov
+Hududlar: universitet kampusidagi barcha binolar, jumladan o'quv binolari,
+laboratoriyalar, Axborot-resurs markazi, sport majmuasi, turar joylar va markaziy
+ombor.
+Mulk turlari: kompyuter va orgtexnika, laboratoriya jihozlari, audio-video texnika,
+mebel, sport inventari, xo'jalik jihozlari, KBTEB.
+Ishtirokchilar: ombor, buxgalteriya, moliya va xarid bo'limlari, kafedra va bo'limlar,
+texnik xizmat, IT bo'limi, xavfsizlik xizmati, rahbariyat.
+3.2. Hozirgi muammolar va ularning yechimi
+Ko'rsatkich Qanday o'lchanadi Maqsadli qiymat
+Baza va joyidagi holat
+muvofiqligi
+Joyida topilgan buyumlar /
+bazadagi buyumlar
+98% va undan yuqori
+Kirimdan
+markirovkagacha vaqt
+Kirim tasdig'idan QR
+yopishtirilgunga qadar
+2 ish kunidan oshmaydi
+MJSh biriktirilmagan
+buyumlar
+«Foydalanishda» holatidagi,
+mas'uli yo'q buyumlar soni
+0
+Qog'ozda yuritiladigan
+hujjatlar
+Tizimdan tashqarida tuziladigan
+hisob hujjatlari
+Faqat qonunan qog'oz talab
+qilinadiganlari
+Hozirgi muammo Tizimdagi yechim
+Inventarizatsiya qog'oz ro'yxatlar bilan
+haftalab, ba'zan oylab davom etadi
+Mobil QR-skanerlash va bazaga avtomatik
+solishtirish
+Buyum qaysi xonada va kimda ekani har doim
+ham ma'lum emas
+Har bir harakat tasdiq bilan qayd etiladi,
+joylashuv real vaqtda ko'rinadi
+Ko'chirishlar rasmiylashtirilmaydi, natijada
+soxta «kamomad» paydo bo'ladi
+«Boshqa xonada topildi» toifasi va
+ko'chirishni joyida tasdiqlash
+Javobgarlik bo'yicha bahslar («menga
+berilmagan edi»)
+Qabul qiluvchining elektron tasdig'i va
+o'chirilmaydigan tarix
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 4 of 32
+=== page 5 ===
+3.3. Hajm ko'rsatkichlari
+Tizim quvvatini hisoblash uchun quyidagilar loyihalash bosqichida aniqlanadi: buyumlar
+soni (AV va KBTEB alohida), binolar va xonalar soni, foydalanuvchilar soni (shu jumladan
+bir vaqtda ishlaydiganlar) va yillik kirim-chiqim operatsiyalari soni.
+4. Tizim tuzilmasi, foydalanuvchilar va rollar
+Tizim veb-ilova, mobil ilova va server qismidan iborat. Server qismi 1C, kadrlar tizimi,
+elektron hisob-fakturalar va ERI bilan bog'lanadi.
+4.1. Tarkibiy qismlar
+Veb-ilova — ombor, buxgalteriya, bo'limlar, administrator va rahbariyat uchun
+boshqaruv paneli.
+Mobil ilova (Android, iOS) — QR-skanerlash, qabul qilishni tasdiqlash, inventarizatsiya,
+nosozlik xabari. Internetsiz rejimda ham ishlaydi.
+Server qismi (API) — biznes mantiq, hujjatlarni shakllantirish, huquqlarni tekshirish.
+Ma'lumotlar bazasi va fayl ombori — kartochkalar, tarix, skanerlangan hujjatlar va
+rasmlar.
+Integratsiya moduli — 1C, kadrlar tizimi, elektron hisob-faktura, ERI bilan almashinuv.
+Xabarnoma xizmati — elektron pochta, Telegram-bot va ilova ichidagi bildirishnomalar.
+Yorliq chop etish moduli — QR-yorliqlarni termoprinterda chop etish.
+Hozirgi muammo Tizimdagi yechim
+Ta'mir, kafolat va eskirish alohida
+kuzatilmaydi
+Ta'mir jurnali, kafolat va amortizatsiya
+buyum kartochkasida
+Xodim ishdan ketganda mulk topshirilmay
+qoladi
+Aylanma varaqa unga biriktirilgan mulk
+ro'yxatiga bog'lanadi
+Buxgalteriya va ombor ma'lumotlari bir-biriga
+to'g'ri kelmaydi
+1C bilan inventar raqam va qiymat bo'yicha
+sinxronlash
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 5 of 32
+=== page 6 ===
+Veb va mobil ilova faqat server qismi bilan ishlaydi. 1C, kadrlar tizimi, ERI va xabarnoma
+kanallari bilan almashinuv integratsiya moduli orqali o'tadi.
+4.2. Rollar
+Tizim arxitekturasi · 3 qatlam
+Rol Asosiy vazifalari Ko'rish doirasi
+Administrator Foydalanuvchilar, rollar,
+ma'lumotnomalar va sozlamalar
+Butun tizim
+Ombor mudiri Kirim, markirovka, bo'limlarga
+berish, qaytarib olish
+Ombor va berilgan
+buyumlar
+Buxgalter Kirimni tasdiqlash, inventar raqam,
+amortizatsiya, hisobdan chiqarish
+Barcha buyumlar va
+qiymatlar
+Moliya va xarid bo'limi Xizmat xatini kelishish,
+shartnomani bog'lash
+Arizalar va shartnomalar
+Bo'lim boshlig'i Xizmat xati, bo'lim mulkini nazorat
+qilish, ichki ko'chirish
+O'z bo'limi
+Xodim (MJSh) Buyumni qabul qilish, saqlash,
+nosozlik haqida xabar berish
+O'ziga biriktirilgan
+buyumlar
+Inventarizatsiya
+komissiyasi a'zosi
+Sanoq, holatni belgilash,
+dalolatnomani imzolash
+Sessiyada biriktirilgan
+xonalar
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 6 of 32
+=== page 7 ===
+Bir foydalanuvchida bir nechta rol bo'lishi mumkin. Masalan, kafedra mudiri bir vaqtda
+bo'lim boshlig'i va MJSh bo'ladi.
+4.3. Asosiy amallar: kim bajaradi, kim tasdiqlaydi
+4.4. Ish rejimlari
+Oddiy rejim — barcha amallar ochiq.
+Rol Asosiy vazifalari Ko'rish doirasi
+Texnik xizmat / IT Ta'mir, texnik ekspertiza, rejali
+xizmat
+Texnik buyumlar va
+ta'mirdagilar
+Xavfsizlik xizmati Qidiruvdagi buyumlar, hududdan
+olib chiqish nazorati
+Qidiruvda va
+tashqaridagi buyumlar
+Rahbariyat Tasdiqlash, umumiy hisobotlar Butun tizim, o'qish va
+tasdiqlash
+Amal Bajaradi Tasdiqlaydi
+Xizmat xatini yaratish Bo'lim boshlig'i Moliya bo'limi, prorektor
+yoki rektor
+Omborga kirim Ombor mudiri Buxgalter
+QR-yorliq chop etish va
+yopishtirish
+Ombor mudiri —
+Buyumni bo'limga berish Ombor mudiri Qabul qiluvchi (MJSh)
+Xona yoki xodim o'rtasida
+ko'chirish
+Bo'lim boshlig'i yoki MJSh Yangi MJSh
+Hududdan vaqtincha olib
+chiqish
+MJSh Bo'lim boshlig'i, xavfsizlik
+xizmati
+Nosozlik haqida xabar Har qanday foydalanuvchi —
+Ta'mirni rasmiylashtirish Texnik xizmat Bo'lim boshlig'i
+Sanoq Komissiya a'zosi Komissiya raisi
+Inventarizatsiya natijalari Komissiya Rektor
+Hisobdan chiqarish MJSh (ariza), texnik xizmat
+(xulosa)
+Komissiya, rektor
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 7 of 32
+=== page 8 ===
+Inventarizatsiya rejimi — sessiya davomida tanlangan xonalarda ko'chirishlar
+to'xtatiladi yoki alohida belgilanadi.
+Texnik xizmat rejimi — yangilanish paytida tizim faqat o'qish uchun ochiq,
+foydalanuvchilar oldindan ogohlantiriladi.
+5. Funksional talablar
+Har bir talab raqamlangan va qabul sinovlarida shu raqam bo'yicha tekshiriladi. Barcha
+talablar majburiy, «(ixtiyoriy)» deb belgilanganlari bundan mustasno.
+5.1. Ma'lumotnomalar va boshlang'ich yuklash
+ID Talab
+FT-1.1 Tizimda quyidagi ma'lumotnomalar yuritiladi:
+binolar, qavatlar, xonalar, bo'limlar, xodimlar,
+lavozimlar, mulk toifalari, o'lchov birliklari, yetkazib
+beruvchilar, foydalanish muddatlari.
+FT-1.2 Har bir xona uchun noyob QR-kod yaratiladi va
+eshik yoniga yopishtirish uchun chop etiladi.
+FT-1.3 Har bir mulk toifasi uchun hisob turi (AV yoki
+KBTEB), foydalanish muddati va majburiy
+maydonlar sozlanadi.
+FT-1.4 1C dagi asosiy vositalar ro'yxati fayl (XLSX, CSV)
+yoki API orqali import qilinadi, dublikatlar
+tekshiriladi.
+FT-1.5 Boshlang'ich inventarizatsiya rejimida
+skanerlangan QR bazadagi yozuvga bog'lanadi.
+Ro'yxatda bor-u joyida yo'q va joyida bor-u
+ro'yxatda yo'q buyumlar alohida ro'yxatga
+chiqariladi.
+FT-1.6 Ma'lumotnoma yozuvlari o'chirilmaydi, faqat nofaol
+qilinadi. O'zgarishlar tarixi saqlanadi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 8 of 32
+=== page 9 ===
+5.2. Xizmat xati va kelishuv
+5.3. Omborga kirim
+ID Talab
+FT-2.1 Bo'lim boshlig'i xizmat xatini yaratadi: buyum nomi
+yoki toifasi, soni, asos, mo'ljallangan xona, kerakli
+muddat, ilova fayllar.
+FT-2.2 Tizim omborda shu toifadagi bo'sh buyum borligini
+tekshiradi. Bo'lsa, xarid o'rniga ombordan berish
+taklif qilinadi.
+FT-2.3 Kelishuv marshruti sozlanadi (bo'lim → moliya →
+prorektor yoki rektor). Bosqichlar soni summaga
+qarab o'zgarishi mumkin.
+FT-2.4 Har bir bosqichda ariza tasdiqlanadi, sababi
+ko'rsatilib rad etiladi yoki qayta ishlashga
+qaytariladi. Tasdiq ERI yoki bir martalik kod bilan
+amalga oshiriladi.
+FT-2.5 Ariza holatlari: Qoralama, Kelishuvda, Tasdiqlangan,
+Rad etilgan, Xaridda, Bajarilgan.
+FT-2.6 Xarid bo'limi tasdiqlangan arizaga shartnoma
+raqami, sanasi, yetkazib beruvchi va summani
+bog'laydi. Bitta shartnoma bir nechta arizani
+qamrashi mumkin.
+ID Talab
+FT-3.1 Kirim hujjatida shartnoma, hisob-faktura va yuk
+xatining raqami va sanasi, yetkazib beruvchi, qabul
+qilgan shaxs va sana ko'rsatiladi.
+FT-3.2 Har bir birlik uchun kiritiladi: nomi, toifasi, modeli,
+ishlab chiqaruvchi, seriya raqami, narxi (QQS bilan
+va QQSsiz), kafolat muddati, xizmat xati raqami,
+rasm.
+FT-3.3 Bir xil buyumlar partiyasi bitta shablon bilan
+kiritiladi, seriya raqamlari esa skaner bilan ketma-
+ket o'qiladi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 9 of 32
+=== page 10 ===
+5.4. QR-markirovka
+ID Talab
+FT-3.4 (ixtiyoriy) Elektron hisob-fakturadagi pozitsiyalar
+kirim hujjatiga import qilinadi.
+FT-3.5 Soni, modeli yoki holati mos kelmasa, tafovut
+dalolatnomasi tuziladi. Tovar qisman qabul qilinishi
+mumkin.
+FT-3.6 Buxgalter kirimni tasdiqlaydi, shundan keyin
+inventar raqam beriladi yoki 1C dan olinadi.
+Tasdiqlangan kirim tahrirlanmaydi, faqat tuzatuvchi
+hujjat bilan o'zgartiriladi.
+FT-3.7 Bir toifa ichida seriya raqami takrorlanmasligi
+tekshiriladi.
+ID Talab
+FT-4.1 Har bir AV uchun noyob ID va QR-kod yaratiladi.
+KBTEB uchun partiya QR-kodi beriladi.
+FT-4.2 QR ichiga faqat noyob ID yoki havola yoziladi
+( [domen]/a/{ID}). Narx, MJSh va boshqa
+ma'lumotlar QR ichiga yozilmaydi.
+FT-4.3 Yorliqda QR-kod, odam o'qiy oladigan inventar
+raqam va universitet nomi bo'ladi. Yorliq shabloni
+sozlanadi.
+FT-4.4 Yorliqlar bittadan yoki partiya bilan termoprinterda
+yoki A4 varaqda chop etiladi.
+FT-4.5 Yopishtirilgan yorliq darhol skanerlab tekshiriladi
+va buyum «Markirovka qilingan» deb belgilanadi.
+FT-4.6 Shikastlangan yorliq qayta chop etilganda ID
+o'zgarmaydi. Sabab va chop etgan shaxs qayd
+etiladi.
+FT-4.7 Tizimga kirmagan shaxs QR-ni skanerlasa, faqat
+minimal ma'lumot ko'rinadi: nomi, inventar raqam,
+«TTPU mulki» yozuvi va murojaat uchun telefon.
+To'liq kartochka tizimga kirgandan keyin ochiladi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 10 of 32
+=== page 11 ===
+5.5. Bo'limlarga berish
+6. Ma'lumotlarga talablar
+Ma'lumotlar markazida buyum kartochkasi turadi. Har bir hujjat, harakat va sanoq natijasi
+shu kartochkaga bog'lanadi va hech qachon o'chirilmaydi.
+6.1. Asosiy ob'ektlar
+ID Talab
+FT-5.1 Buyum tasdiqlangan xizmat xati asosida beriladi.
+Istisno holatlarda rahbar ruxsati bilan beriladi va bu
+alohida belgilanadi.
+FT-5.2 Ombor mudiri buyum va xona QR-kodlarini
+skanerlaydi, keyin qabul qiluvchini tanlaydi.
+FT-5.3 Qabul qiluvchi mobil ilova yoki veb orqali bir
+martalik kod yoki ERI bilan tasdiqlaydi.
+Tasdiqlanmaguncha buyum «Yo'lda» holatida turadi
+va javobgarlik omborda qoladi.
+FT-5.4 Qabul qiluvchi sababini ko'rsatib buyumni rad etishi
+mumkin. Bunda buyum omborga qaytadi.
+FT-5.5 Topshirish-qabul qilish dalolatnomasi PDF
+ko'rinishida avtomatik shakllanadi va imzolanadi.
+FT-5.6 «Yo'lda» holatida sozlangan muddatdan (standart: 3
+ish kuni) ortiq turgan buyumlar bo'yicha eslatma
+yuboriladi.
+Ob'ekt Tavsifi Nimaga bog'lanadi
+Buyum Hisob birligi, uning elektron
+kartochkasi
+Toifa, xona, MJSh, kirim
+hujjati
+Toifa Hisob turi (AV yoki KBTEB),
+foydalanish muddati, toifaga xos
+maydonlar
+Buyum
+Bino, qavat, xona Joylashuv iyerarxiyasi, har bir
+xonaning o'z QR-kodi bor
+Bo'lim, buyum
+Bo'lim Kafedra, bo'lim yoki xizmat Xodim, xona
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 11 of 32
+=== page 12 ===
+6.2. Buyum kartochkasi maydonlari
+Ob'ekt Tavsifi Nimaga bog'lanadi
+Xodim Foydalanuvchi va MJSh Bo'lim, rol, buyum
+Xizmat xati Ehtiyoj arizasi va uning kelishuv
+tarixi
+Bo'lim, shartnoma,
+buyum
+Shartnoma Xarid hujjati Yetkazib beruvchi, kirim
+hujjati
+Kirim hujjati Omborga qabul qilish hujjati Shartnoma, hisob-
+faktura, buyum
+Harakat Berish, ko'chirish, qaytarish, olib
+chiqish yozuvi
+Buyum, xona, xodim
+Ta'mir arizasi Nosozlik, servis va xarajat Buyum, texnik xodim
+Inventarizatsiya sessiyasi Buyruq, komissiya, qamrov,
+muddatlar
+Xona, sanoq natijasi
+Sanoq natijasi Bitta buyumni bitta xonada
+skanerlash natijasi
+Sessiya, buyum, xona
+Hisobdan chiqarish
+dalolatnomasi
+Asos, ekspertiza xulosasi, qaror Buyum, komissiya
+Fayl Skanlar, PDF, rasmlar Istalgan ob'ekt
+Audit yozuvi Kim, qachon, nima qildi Istalgan ob'ekt
+Guruh Maydonlar Manba
+Identifikatsiya Tizim ID, inventar raqam, QR havolasi, nomi,
+toifa, model, ishlab chiqaruvchi, seriya raqami
+Tizim, buxgalteriya,
+kirim
+Xarid Xizmat xati, shartnoma, hisob-faktura, yetkazib
+beruvchi, kirim sanasi, narx, kafolat tugash
+sanasi
+Kirim hujjati
+Joylashuv Bino, xona, bo'lim, MJSh, hisob holati, texnik
+holat (soz, ta'mirtalab, yaroqsiz)
+Harakatlar, sanoq
+Qiymat Boshlang'ich qiymat, foydalanish muddati, yillik
+me'yor, jamg'arilgan amortizatsiya, qoldiq
+qiymat
+1C
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 12 of 32
+=== page 13 ===
+Kartochkaning tarix bo'limida barcha harakatlar, ta'mirlar, sanoq natijalari va qiymat
+o'zgarishlari vaqt bo'yicha ko'rinadi.
+6.3. Buyum holatlari va o'tishlar
+Buyum har doim faqat bitta hisob holatida bo'ladi. Holat qo'lda tahrirlanmaydi, faqat
+quyidagi hujjatli o'tishlar orqali o'zgaradi.
+Xona yoki MJSh o'zgarganda holat «Foydalanishda» bo'lib qolaveradi, faqat joylashuv va
+mas'ul yangilanadi. Hisobdan chiqarilgan buyum arxivda saqlanadi va boshqa holatga
+o'tmaydi.
+6.4. Saqlash va arxiv
+Buyum kartochkalari, harakatlar, sanoq natijalari va audit jurnali o'chirilmaydi.
+Guruh Maydonlar Manba
+Qo'shimcha Toifaga xos maydonlar (masalan, kompyuter
+uchun protsessor va xotira), rasmlar, hujjatlar,
+izoh
+Foydalanuvchi
+Buyum holatlari · 8 holat
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 13 of 32
+=== page 14 ===
+Buxgalteriya hujjatlari qonunchilikda belgilangan muddatdan kam bo'lmagan muddat
+saqlanadi.
+Yuklanadigan fayllarning ruxsat etilgan turlari (PDF, JPG, PNG, XLSX) va hajm chegarasi
+administrator tomonidan sozlanadi.
+6.5. Mavjud ma'lumotlarni ko'chirish
+1. 1C dagi asosiy vositalar va xodimlar ro'yxati, mavjud Excel ro'yxatlar import qilinadi.
+2. Sifat tekshiruvi o'tkaziladi: dublikatlar, bo'sh majburiy maydonlar, mavjud bo'lmagan
+xona yoki xodimga bog'langan yozuvlar aniqlanadi.
+3. Tafovutlar buxgalteriya bilan birga tuzatiladi.
+4. Natijalar ma'lumotlarni ko'chirish protokolida qayd etiladi va buyurtmachi tasdiqlaydi.
+7. Integratsiya talablari
+Pul qiymati va amortizatsiya bo'yicha asosiy manba 1C hisoblanadi. Joylashuv, MJSh va
+holat bo'yicha esa asosiy manba Tizimning o'zi. Har bir ma'lumot faqat o'z asosiy
+manbasida o'zgartiriladi.
+7.1. Tashqi tizimlar
+Tizim Yo'nalish Ma'lumotlar Chastota
+1C (buxgalteriya) Ikki
+tomonlama
+Tizimdan 1C ga: yangi
+buyumlar, MJSh
+almashishi,
+inventarizatsiya natijalari,
+hisobdan chiqarish. 1C
+dan Tizimga: inventar
+raqam, qiymat,
+amortizatsiya
+Hodisa bo'yicha,
+har kuni to'liq
+solishtirish
+Kadrlar tizimi
+(masalan, HEMIS)
+Kadrlar
+tizimidan
+Tizimga
+Xodimlar, bo'limlar,
+lavozimlar, ishga qabul,
+o'tkazish, bo'shatish
+Kamida kuniga bir
+marta
+Elektron hisob-faktura
+tizimi
+Tashqi
+tizimdan
+Tizimga
+Hisob-faktura
+pozitsiyalari
+Kirim paytida
+(ixtiyoriy)
+Davlat xaridlari portali Tashqi
+tizimdan
+Tizimga
+Shartnoma ma'lumotlari Ixtiyoriy
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 14 of 32
+=== page 15 ===
+7.2. Integratsiyaga umumiy talablar
+Almashinuv REST API (JSON) orqali bajariladi. 1C bilan buning imkoni bo'lmasa, jadval
+bo'yicha fayl almashinuvi (XML yoki JSON) ishlatiladi.
+Tizim API'si OpenAPI formatida hujjatlashtiriladi.
+Har bir almashinuv jurnalga yoziladi. Xato bo'lsa, qayta urinish qilinadi va
+administratorga xabar beriladi.
+Bitta ma'lumotni qayta yuborish dublikat yaratmaydi.
+Tashqi tizim ishlamay qolsa ham Tizim ishlashda davom etadi, yuborilmagan ma'lumotlar
+navbatda turadi.
+1C bilan kunlik solishtirish hisobotida inventar raqam, qiymat va MJSh bo'yicha
+tafovutlar ko'rsatiladi.
+8. Nofunksional talablar
+Raqamli qiymatlar taklif sifatida berilgan. Ular 3.3-bo'limdagi hajm ko'rsatkichlari
+aniqlangach tasdiqlanadi.
+8.1. Unumdorlik
+Tizim Yo'nalish Ma'lumotlar Chastota
+ERI (E-IMZO) Ikki
+tomonlama
+Hujjatlarni imzolash va
+imzoni tekshirish
+Har bir imzoda
+Yagona kirish
+(universitet domeni
+yoki OneID)
+Tashqi
+tizimdan
+Tizimga
+Foydalanuvchini
+autentifikatsiya qilish
+Har kirishda
+(ixtiyoriy)
+Elektron pochta,
+Telegram-bot
+Tizimdan
+tashqariga
+Xabarnomalar Hodisa bo'yicha
+ID Talab
+NFT-1.1 QR skanerlangandan kartochka ochilgunga qadar 2
+soniyadan ko'p o'tmaydi (4G mobil internetda).
+NFT-1.2 200 000 buyumli bazada matnli qidiruv natijasi 3
+soniya ichida chiqadi.
+NFT-1.3 Kamida 200 foydalanuvchi bir vaqtda ishlay oladi,
+shundan 30 tasi inventarizatsiyada skanerlaydi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 15 of 32
+=== page 16 ===
+8.2. Ishonchlilik
+8.3. Axborot xavfsizligi
+ID Talab
+NFT-1.4 10 000 qatorli hisobot 30 soniya ichida shakllanadi.
+NFT-1.5 Mobil ilova internetsiz rejimda kamida 5 000
+buyumli ro'yxatni saqlaydi.
+ID Talab
+NFT-2.1 Ish vaqtida (dushanba–shanba, 08:00–20:00)
+tizimning mavjudligi 99,5% dan kam emas.
+NFT-2.2 Ma'lumotlar bazasining to'liq zaxira nusxasi har
+kuni, o'zgarishlar esa har soatda saqlanadi. Zaxira
+asosiy serverdan boshqa joyda turadi.
+NFT-2.3 Nosozlikdan keyin tizim 4 soat ichida tiklanadi.
+Bunda ko'pi bilan oxirgi 1 soatlik ma'lumot yo'qolishi
+mumkin.
+NFT-2.4 Zaxiradan tiklash har chorakda sinab ko'riladi.
+NFT-2.5 Internetsiz rejimda to'plangan ma'lumot qurilma
+o'chib-yonganda ham saqlanib qoladi.
+ID Talab
+NFT-3.1 Kirish rolga asoslanadi va har bir so'rovda huquq
+serverda tekshiriladi.
+NFT-3.2 Administrator, buxgalter va rahbariyat uchun ikki
+bosqichli autentifikatsiya majburiy.
+NFT-3.3 Barcha aloqa TLS 1.2 yoki undan yuqori protokol
+bilan shifrlanadi. Zaxira nusxalar ham shifrlanadi.
+NFT-3.4 Parollar zamonaviy xesh algoritmi bilan saqlanadi. 5
+marta noto'g'ri urinishdan keyin hisob vaqtincha
+bloklanadi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 16 of 32
+=== page 17 ===
+8.4. Ergonomika va til
+8.5. Kengaytirish va qo'llab-quvvatlash
+ID Talab
+NFT-3.5 Xodimlarning shaxsga doir ma'lumotlari «Shaxsga
+doir ma'lumotlar to'g'risida»gi Qonun talablariga
+muvofiq O'zbekiston hududidagi serverlarda
+saqlanadi.
+NFT-3.6 Veb-sessiya 30 daqiqa harakatsizlikdan keyin
+yopiladi. Mobil ilova uchun bu muddat sozlanadi.
+NFT-3.7 Qabul qilishdan oldin mustaqil xavfsizlik sinovi
+(penetratsion test) o'tkaziladi. OWASP Top 10
+ro'yxatidagi zaifliklar bo'lmasligi kerak.
+NFT-3.8 Mobil qurilma yo'qolsa, administrator undagi
+sessiyani masofadan bekor qiladi.
+ID Talab
+NFT-4.1 Interfeys o'zbek (lotin), rus va ingliz tillarida bo'ladi,
+tilni foydalanuvchi tanlaydi.
+NFT-4.2 Veb-ilova kompyuter, planshet va telefon
+ekranlariga moslashadi.
+NFT-4.3 Asosiy amallar (skanerlash, tasdiqlash, nosozlik
+xabari) ilova ochilgandan keyin ko'pi bilan 3
+bosishda bajariladi.
+NFT-4.4 Matn va fon kontrasti WCAG 2.1 AA darajasiga mos
+keladi.
+NFT-4.5 Sanalar KK.OO.YYYY ko'rinishida, summalar
+so'mda, ming xonalari bo'sh joy bilan ajratib
+ko'rsatiladi.
+ID Talab
+NFT-5.1 Yangi toifa, maydon, bino yoki filial dasturni
+o'zgartirmasdan qo'shiladi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 17 of 32
+=== page 18 ===
+9. Texnik va dasturiy ta'minotga talablar
+Tizim universitet ma'lumotlar markazida yoki O'zbekiston hududidagi bulutda
+joylashtiriladi. Uskunalar soni 3.3-bo'limdagi hajm asosida aniqlanadi.
+9.1. Server qismi
+9.2. Dasturiy ta'minot
+Server operatsion tizimi: Linux (masalan, Ubuntu Server LTS).
+Ma'lumotlar bazasi: PostgreSQL yoki unga teng ochiq kodli MBBT. Litsenziya xarajatini
+kamaytirish uchun ochiq kodli yechimlar afzal.
+Brauzerlar: Chrome, Edge, Firefox, Safari — oxirgi ikki versiyasi.
+Mobil qurilmalar: Android 10 va undan yuqori, iOS 15 va undan yuqori.
+Barcha pullik litsenziyalar buyurtmachi nomiga rasmiylashtiriladi.
+ID Talab
+NFT-5.2 (ixtiyoriy) Tizim bir nechta tashkilot yoki filial
+ma'lumotlarini alohida yuritishga tayyor bo'ladi.
+NFT-5.3 Joriy etilgandan keyin kamida 12 oy kafolatli qo'llab-
+quvvatlash beriladi. Kritik xatoga 4 ish soati ichida
+javob qaytariladi.
+NFT-5.4 Yangilanishlar ish vaqtidan tashqarida,
+foydalanuvchilarni oldindan ogohlantirib o'rnatiladi.
+Komponent Minimal talab (taklif)
+Ilova serveri 8 vCPU, 16 GB RAM
+Ma'lumotlar bazasi serveri 8 vCPU, 32 GB RAM, 500 GB SSD
+Fayl ombori 1 TB, kengaytirish imkoni bilan
+Zaxira ombori Asosiy serverlardan alohida joyda
+Sinov muhiti Ishchi muhitdan alohida, kichikroq
+konfiguratsiyada
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 18 of 32
+=== page 19 ===
+9.3. Uskunalar
+9.4. QR-yorliqqa talablar
+Uskuna Talab
+Yorliq printeri (ombor) Termotransfer, 300 dpi, 25–60 mm kenglikdagi
+yorliqlar, USB va tarmoq orqali ulanish
+Ko'chma yorliq printeri Bluetooth, inventarizatsiya paytida yorliqni joyida
+chop etish uchun
+Mobil qurilmalar (komissiya) Avtofokusli kamerasi bor smartfon yoki skaneri
+o'rnatilgan ma'lumot yig'ish terminali
+Qo'l skaneri (ombor) QR-kodni o'qiydigan 2D skaner
+Simsiz tarmoq Ombor va o'quv binolarida Wi-Fi. Qamrov yo'q
+joylarda internetsiz rejim ishlatiladi
+Parametr Talab
+Kod turi QR Code (ISO/IEC 18004)
+Xatoni tuzatish darajasi Q: yorliq 25% gacha shikastlanganda ham o'qiladi
+Tarkibi Faqat [domen]/a/{ID} havolasi
+QR o'lchami Kamida 15×15 mm
+Yorliq o'lchami 40×25 mm (taklif), kichik buyumlar uchun 25×15
+mm
+Material Polimer (poliester yoki polipropilen): namlik,
+ishqalanish va spirtli tozalovchiga chidamli
+Qimmat texnika Ko'chirib olinsa «VOID» izi qoladigan himoya yorlig'i
+Yorliqdagi matn Inventar raqam va «TTPU mulki» yozuvi
+Xizmat muddati Kamida 5 yil (taklif)
+Yopishtirish joyi Toifa bo'yicha standart: stolda ichki o'ng tomon,
+monitorda orqa panel, noutbukda pastki qism
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 19 of 32
+=== page 20 ===
+10. Ishlarni bajarish tarkibi va bosqichlari
+Ishlar 8 bosqichda bajariladi. Har bir bosqich natijasini buyurtmachi tasdiqlagandan keyin
+keyingisi boshlanadi. Bosqichlar muddati shartnomaning kalendar rejasida belgilanadi.
+11. Nazorat va qabul qilish tartibi
+Tizim pilot va tajriba ekspluatatsiyasidan keyin, qabul sinovlarida quyidagi barcha
+mezonlar bajarilgan taqdirdagina qabul qilinadi.
+11.1. Sinov turlari
+1. Dastlabki sinovlar — ishlab chiquvchi buyurtmachi ishtirokida sinov muhitida
+o'tkazadi.
+Bosqich Asosiy ishlar Natija
+1. Tahlil va texnik
+loyiha
+Jarayonlarni o'rganish, hajmni
+aniqlash (3.3), ochiq savollarni
+yopish (14.2), interfeys
+prototiplari
+Texnik loyiha, prototip,
+tasdiqlangan ma'lumotlar
+modeli
+2. Ishlab chiqish 5-bo'limdagi modullar, veb va
+mobil ilova
+Sinov muhitidagi ishchi versiya
+3. Integratsiya 1C, kadrlar tizimi, ERI,
+xabarnoma kanallari
+Integratsiya sinovi protokoli
+4. Dastlabki sinovlar Avtonom va kompleks sinovlar,
+xavfsizlik sinovi
+Dastlabki sinovlar protokoli
+5. Pilot Bitta bino yoki kafedrada
+ma'lumotlarni ko'chirish,
+markirovka va sinov
+inventarizatsiyasi
+Pilot natijalari dalolatnomasi,
+tuzatishlar ro'yxati
+6. Tajriba
+ekspluatatsiyasi
+Butun universitetda
+boshlang'ich inventarizatsiya va
+markirovka, foydalanuvchilarni
+o'qitish
+Tajriba ekspluatatsiyasi
+dalolatnomasi
+7. Qabul sinovlari 11-bo'limdagi mezonlar bo'yicha
+tekshiruv
+Qabul-topshirish dalolatnomasi
+8. Kafolatli qo'llab-
+quvvatlash
+Xatolarni tuzatish, maslahat,
+yangilanishlar (NFT-5.3)
+Choraklik xizmat hisobotlari
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 20 of 32
+=== page 21 ===
+2. Tajriba ekspluatatsiyasi — haqiqiy foydalanuvchilar ishchi muhitda ishlaydi, xatolar
+jurnalga yoziladi.
+3. Qabul sinovlari — qabul komissiyasi kelishilgan sinov dasturi va metodikasi bo'yicha
+o'tkazadi.
+11.2. Qabul komissiyasi
+Komissiya rektor buyrug'i bilan tuziladi. Uning tarkibiga IT bo'limi, buxgalteriya, ombor va
+inventarizatsiya komissiyasi vakillari kiradi. Ishlab chiquvchi vakillari ham sinovlarda
+qatnashadi.
+11.3. Qabul mezonlari
+11.4. Xatolar darajasi
+Barcha majburiy funksional talablar (FT) sinov dasturi bo'yicha bajarilgan.
+Nofunksional talablar (NFT) o'lchangan va bajarilgan.
+Kritik va yuqori darajadagi ochiq xatolar yo'q.
+Pilotda baza va joyidagi holat muvofiqligi kamida 98% bo'lgan.
+Mustaqil xavfsizlik sinovi muvaffaqiyatli o'tgan.
+1C bilan solishtirishda tafovut yo'q yoki har biri tushuntirilgan.
+Zaxiradan tiklash sinab ko'rilgan.
+13-bo'limdagi barcha hujjatlar topshirilgan.
+Har bir rol bo'yicha foydalanuvchilar o'qitilgan.
+Manba kodi va tizimga kirish ma'lumotlari shartnoma shartlariga ko'ra buyurtmachiga
+topshirilgan.
+Daraja Ta'rifi Misol
+Kritik Tizim yoki asosiy jarayon ishlamaydi, ma'lumot
+yo'qoladi
+Sanoq natijalari saqlanmaydi
+Yuqori Talab bajarilmaydi va uni aylanib o'tish yo'li yo'q Yakuniy dalolatnoma
+shakllanmaydi
+O'rta Talab qisman bajariladi, aylanib o'tish yo'li bor Filtrlardan biri ishlamaydi
+Past Ishga ta'sir qilmaydigan kosmetik kamchilik Tugmadagi matnda imlo xatosi
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 21 of 32
+=== page 22 ===
+11.5. Rasmiylashtirish
+Har bir sinov natijasi protokol bilan rasmiylashtiriladi. Barcha mezonlar bajarilgach,
+tomonlar qabul-topshirish dalolatnomasini imzolaydi va rektor uni tasdiqlaydi.
+12. Joriy etishga tayyorgarlik va o'qitish
+Joriy etish faqat dasturga emas, buyurtmachining tayyorgarligiga ham bog'liq. Quyidagi
+ishlar pilotdan oldin bajarilishi kerak.
+12.1. Buyurtmachining tayyorgarligi
+12.2. Boshlang'ich inventarizatsiya va markirovka
+1. 1C dagi ro'yxat Tizimga import qilinadi (FT-1.4).
+2. Xonalarga QR-plashkalar yopishtiriladi (FT-1.2).
+3. Komissiya xonalarni aylanib chiqadi, har bir buyumga QR yopishtiradi va uni bazadagi
+yozuvga bog'laydi (FT-1.5).
+4. Ro'yxatda bor-u joyida yo'q hamda joyida bor-u ro'yxatda yo'q buyumlar buxgalteriya
+bilan birga hal qilinadi.
+5. Har bir MJSh o'ziga biriktirilgan ro'yxatni ilovada tasdiqlaydi.
+6. Natija dalolatnoma bilan rasmiylashtiriladi va keyingi hisob uchun boshlang'ich nuqta
+bo'ladi.
+Tizimni joriy etish to'g'risida rektor buyrug'i chiqarilgan va mas'ul ishchi guruh tuzilgan.
+Hisob siyosatida AV va KBTEB o'rtasidagi qiymat chegarasi hamda foydalanish
+muddatlari tasdiqlangan.
+Mol-mulkni hisobga olish nizomi Tizimga moslab yangilangan: elektron tasdiq, QR-
+markirovka, rollar.
+Barcha bino va xonalar yagona tartibda raqamlangan.
+1C dagi asosiy vositalar ro'yxati tozalangan va buxgalteriya tomonidan tasdiqlangan.
+Xodimlar va bo'limlar ma'lumotnomasi kadrlar bo'limi bilan tekshirilgan.
+Har bir bo'limda MJShlar tayinlangan.
+Uskunalar xarid qilingan: printerlar, yorliqlar, mobil qurilmalar.
+Server yoki bulut resurslari ajratilgan, binolardagi Wi-Fi qamrovi tekshirilgan.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 22 of 32
+=== page 23 ===
+12.3. Foydalanuvchilarni o'qitish
+13. Hujjatlashtirishga talablar
+Ishlab chiquvchi quyidagi hujjatlarni o'zbek tilida (lotin yozuvida), elektron ko'rinishda
+(PDF va tahrirlanadigan DOCX) topshiradi.
+Guruh Mavzular Shakli
+Administratorlar Sozlamalar, rollar, integratsiya
+monitoringi, zaxira nusxalar
+Amaliy mashg'ulot
+Ombor va buxgalteriya Kirim, markirovka, berish,
+hisobdan chiqarish, hisobotlar
+Amaliy mashg'ulot
+Inventarizatsiya
+komissiyasi
+Sessiya, mobil sanoq, internetsiz
+rejim, hujjatlar
+Amaliy mashg'ulot va sinov
+sanog'i
+Bo'lim boshliqlari va
+MJShlar
+«Mening mulkim», tasdiqlash,
+ko'chirish, nosozlik xabari
+Video yo'riqnoma va bir
+sahifalik eslatma
+Rahbariyat Rahbariyat paneli va hisobotlar Qisqa taqdimot
+Hujjat Mazmuni Topshiriladigan
+bosqich
+Texnik loyiha Arxitektura, ma'lumotlar modeli,
+interfeys prototiplari
+1
+API hujjatlari OpenAPI formatidagi tavsif 3
+Sinov dasturi va metodikasi Har bir FT va NFT talabi uchun sinov
+holatlari
+4 dan oldin
+Sinov protokollari Dastlabki, pilot va qabul sinovlari
+natijalari
+4, 5, 7
+Ma'lumotlarni ko'chirish
+protokoli
+Import natijalari va tafovutlar 5
+Foydalanuvchi
+qo'llanmalari
+Har bir rol uchun alohida 6
+Administrator qo'llanmasi Sozlash, zaxira nusxa olish, tiklash 6
+O'rnatish va yangilash
+yo'riqnomasi
+Serverga o'rnatish va versiyani
+yangilash tartibi
+6
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 23 of 32
+=== page 24 ===
+14. Kelishuv varag'i va ochiq savollar
+14.1. Kelishuv varag'i
+14.2. Ochiq savollar
+Quyidagi savollar 1-bosqichda (tahlil va texnik loyiha) yopilishi kerak:
+Hujjat Mazmuni Topshiriladigan
+bosqich
+Ma'lumotlar bazasi tavsifi Jadvallar, bog'lanishlar,
+ma'lumotnomalar
+7
+Manba kodi va yig'ish
+yo'riqnomasi
+Shartnoma shartlariga ko'ra 7
+Maqomi Lavozim F.I.Sh. Imzo
+Tasdiqlayman Rektor
+Kelishildi Moliya-iqtisodiyot masalalari bo'yicha prorektor
+Kelishildi Bosh buxgalter
+Kelishildi Axborot texnologiyalari bo'limi boshlig'i
+Kelishildi Yuridik bo'lim boshlig'i
+Kelishildi Ombor mudiri
+Kelishildi Ishlab chiquvchi rahbari
+Buyumlar, xonalar va foydalanuvchilar soni qancha (3.3)?
+AV va KBTEB o'rtasidagi qiymat chegarasi qancha?
+Universitetda 1C ning qaysi versiyasi va konfiguratsiyasi ishlatiladi, unda API bormi?
+Xodimlar ma'lumotlari qaysi tizimdan olinadi?
+Tizim universitet serverida joylashadimi yoki bulutda?
+Komissiya shaxsiy smartfonlardan foydalanadimi yoki alohida terminallar xarid
+qilinadimi?
+Manba kodiga mulkiy huquq kimga o'tadi?
+Ishlarning umumiy muddati va byudjeti qancha?
+Tizim kampusdagi akademik litsey va boshqa tarkibiy bo'linmalarni ham qamraydimi?
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 24 of 32
+=== page 25 ===
+5.6. Ko'chirish, qaytarish va tashqariga olib chiqish
+5.7. Ta'mir va texnik xizmat
+ID Talab
+FT-6.1 Xonalar yoki xodimlar o'rtasidagi ko'chirish ariza
+orqali bajariladi: buyum skanerlanadi, yangi xona va
+yangi MJSh tanlanadi, yangi MJSh tasdiqlaydi.
+FT-6.2 Bo'limlar o'rtasidagi ko'chirish uchun ikkala bo'lim
+boshlig'ining tasdig'i kerak.
+FT-6.3 Keraksiz yoki ortiqcha buyum omborga qaytariladi.
+Ombor mudiri uni qabul qilib tasdiqlaydi.
+FT-6.4 Xodim ishdan bo'shasa yoki boshqa bo'limga o'tsa,
+kadrlar tizimidan kelgan hodisa asosida unga
+biriktirilgan mulk ro'yxati chiqariladi. Barcha
+buyumlar topshirilmaguncha aylanma varaqa
+yopilmaydi.
+FT-6.5 Buyumni hududdan vaqtincha olib chiqish uchun
+ruxsatnoma rasmiylashtiriladi: maqsad va qaytish
+sanasi ko'rsatiladi. Xavfsizlik xizmati chiqishda QR-
+ni skanerlab tekshiradi. Muddat o'tsa, MJSh va
+bo'lim boshlig'iga eslatma boradi.
+FT-6.6 Har bir harakat tarixga yoziladi: kim, qachon,
+qayerdan, qayerga, nima asosida va kim
+tasdiqlagani. Tarix yozuvlari o'chirilmaydi va
+tahrirlanmaydi.
+ID Talab
+FT-7.1 Har qanday foydalanuvchi QR-ni skanerlab nosozlik
+haqida xabar yuboradi: tavsif, rasm, shoshilinchlik
+darajasi.
+FT-7.2 Xabar texnik xizmatga ariza bo'lib tushadi. Ariza
+holatlari: Yangi, Ishda, Servisda, Bajarildi, Yopildi.
+FT-7.3 Buyum kafolat muddatida bo'lsa, tizim buni
+ko'rsatadi va yetkazib beruvchining kontaktini
+beradi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 25 of 32
+=== page 26 ===
+5.8. Qidiruv va monitoring
+ID Talab
+FT-7.4 Servisga yuborilgan buyum «Ta'mirda» holatiga
+o'tadi. Servis nomi, topshirilgan va kutilayotgan
+qaytish sanasi hamda xarajat qayd etiladi.
+FT-7.5 Ta'mir xarajatlari jamlanadi. Jami summa qoldiq
+qiymatning sozlangan ulushiga (standart: 50%)
+yetsa, almashtirish tavsiya qilinadi.
+FT-7.6 Toifa bo'yicha rejali xizmat jadvali yuritiladi
+(projektor lampasi, konditsioner filtri, o't o'chirgich
+tekshiruvi). Muddatdan oldin eslatma yuboriladi,
+bajarilgan ish belgilanadi.
+FT-7.7 Ta'mirdan qaytgan buyum «Foydalanishda» holatiga
+o'tadi, MJSh qabul qilganini tasdiqlaydi.
+ID Talab
+FT-8.1 QR skanerlanganda buyum kartochkasi va to'liq
+tarixi foydalanuvchi huquqi doirasida ochiladi.
+FT-8.2 Matnli qidiruv nomi, inventar raqam, seriya raqami,
+model, MJSh va xona bo'yicha ishlaydi. Qisman
+moslik va yozuvdagi kichik xatolar hisobga olinadi.
+FT-8.3 Filtrlar: bino, qavat, xona, bo'lim, toifa, holat, MJSh,
+kirim sanasi, kafolat tugash sanasi, qoldiq qiymat.
+FT-8.4 Xona kartochkasida shu xonadagi barcha buyumlar
+va ularning mas'ullari ko'rinadi.
+FT-8.5 (ixtiyoriy) Bino va qavat sxemasida xonalar
+bo'yicha buyumlar soni va holati ko'rsatiladi.
+FT-8.6 Qidiruv natijalari XLSX va PDF formatida eksport
+qilinadi.
+FT-8.7 Har bir foydalanuvchi faqat o'z roli doirasidagi
+ma'lumotni ko'radi (4.2-bo'lim).
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 26 of 32
+=== page 27 ===
+5.9. Yillik inventarizatsiya
+ID Talab
+FT-9.1 Sessiya buyruq asosida ochiladi. Unda buyruq
+raqami va sanasi, komissiya tarkibi (rais, a'zolar va
+albatta buxgalteriya vakili), muddatlar va qamrov
+(binolar, xonalar, toifalar) ko'rsatiladi.
+FT-9.2 Xonalar komissiya a'zolari o'rtasida taqsimlanadi.
+Har bir xona uchun bazaga asoslangan
+«kutilayotgan ro'yxat» shakllanadi.
+FT-9.3 Sessiyadan oldin tizim tasdiqlanmagan kirim, berish
+va ko'chirishlarni ro'yxatga chiqaradi. MJShlar
+barcha hujjatlar topshirilganini elektron tilxat bilan
+tasdiqlaydi.
+FT-9.4 Sessiya davomida qamrovdagi xonalarda
+ko'chirishlar bloklanadi yoki «sessiya davomida»
+belgisi bilan qayd etiladi.
+FT-9.5 Sanoq mobil ilovada o'tkaziladi: avval xona QR-kodi,
+keyin har bir buyum skanerlanadi. Har biriga holat
+(soz, ta'mirtalab, yaroqsiz), izoh va rasm qo'shiladi.
+FT-9.6 Yorlig'i yo'q yoki shikastlangan buyum seriya yoki
+inventar raqami bo'yicha topiladi va unga yangi
+yorliq chop etiladi.
+FT-9.7 Internetsiz rejimda kutilayotgan ro'yxatlar oldindan
+yuklanadi, natijalar aloqa tiklanganda
+sinxronlanadi. Bitta buyumni ikki a'zo turli xonada
+skanerlasa, ziddiyat ko'rsatiladi.
+FT-9.8 Tizim natijalarni avtomatik solishtirib, to'rt toifaga
+ajratadi: Joyida, Boshqa xonada topildi, Topilmadi,
+Ortiqcha.
+FT-9.9 «Boshqa xonada topildi» toifasidagi buyum uchun
+ko'chirishni joyida tasdiqlash taklif qilinadi.
+FT-9.10 «Topilmadi» toifasidagi buyum «Qidiruvda» holatiga
+o'tadi, MJSh va xavfsizlik xizmatiga xabar
+yuboriladi. Qayta qidirish uchun muddat beriladi
+(standart: 10 ish kuni), MJShning yozma
+tushuntirishi yuklanadi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 27 of 32
+=== page 28 ===
+5.10. Amortizatsiya va qiymat
+ID Talab
+FT-9.11 «Ortiqcha» buyum uchun kelib chiqishini aniqlash
+va kirim qilish vazifasi yaratiladi.
+FT-9.12 Jarayon panelida real vaqtda ko'rinadi: xonalar
+bo'yicha bajarilish foizi, topilmagan buyumlar soni,
+komissiya a'zolarining faolligi.
+FT-9.13 Tizim buxgalteriya tasdiqlagan shakllar bo'yicha
+inventarizatsiya ro'yxati (opis), solishtirish
+qaydnomasi va yakuniy dalolatnomani
+shakllantiradi. Komissiya ERI bilan imzolaydi, rektor
+tasdiqlaydi.
+FT-9.14 Natijalar 1C ga uzatiladi: ortiqchalar kirim uchun,
+kamomadlar hisobdan chiqarish yoki zararni
+undirish uchun.
+FT-9.15 Navbatdan tashqari inventarizatsiya (MJSh
+almashganda, bitta bo'lim yoki xona bo'yicha) xuddi
+shu tartibda o'tkaziladi.
+ID Talab
+FT-10.1 Amortizatsiyani 1C hisoblaydi. Tizim 1C dan
+boshlang'ich qiymat, jamg'arilgan amortizatsiya va
+qoldiq qiymatni olib, kartochkada ko'rsatadi.
+FT-10.2 Buyum kartochkasida ko'rsatiladi: foydalanish
+muddati, yillik me'yor (%), jamg'arilgan
+amortizatsiya, qoldiq qiymat, to'liq amortizatsiya
+sanasi.
+FT-10.3 Tizim to'g'ri chiziqli usul bo'yicha kelgusi davrlar
+prognozini ma'lumot uchun ko'rsatadi (formula
+quyida).
+FT-10.4 To'liq amortizatsiya qilingan buyum avtomatik
+hisobdan chiqarilmaydi. Buxgalter va MJShga ko'rib
+chiqish uchun xabarnoma yuboriladi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 28 of 32
+=== page 29 ===
+\text{Yillik amortizatsiya} = \frac{\text{Boshlang'ich qiymat} - 
+\text{Tugatish qiymati}}{\text{Foydalanish muddati (yil)}}
+Masalan, 12 mln so'mlik, 4 yilga mo'ljallangan noutbuk yiliga 3 mln so'mdan (25%) eskiradi.
+5.11. Hisobdan chiqarish va utilizatsiya
+ID Talab
+FT-10.5 Kelgusi 12 oyda to'liq amortizatsiya bo'ladigan
+buyumlar hisoboti shakllanadi. U almashtirish
+byudjetini rejalash uchun ishlatiladi.
+ID Talab
+FT-11.1 Hisobdan chiqarish asoslari: yaroqsizlik, ma'naviy
+eskirish, yo'qolish, o'g'irlik, favqulodda hodisa.
+FT-11.2 Marshrut: MJSh arizasi → texnik xizmatning
+ekspertiza xulosasi → hisobdan chiqarish
+komissiyasi dalolatnomasi → rektor tasdig'i → 1C ga
+uzatish.
+FT-11.3 Ma'lumot saqlovchi qurilmalarda (kompyuter,
+noutbuk, telefon, server, printer xotirasi) ma'lumot
+xavfsiz o'chiriladi yoki disk yo'q qilinadi. Bajaruvchi
+va usul qayd etiladi, bu qadamsiz jarayon
+yopilmaydi.
+FT-11.4 Yaroqli qismlar (xotira, disk, quvvat bloki) ajratib
+olinadi, omborga qayta kirim qilinadi va asl
+buyumga bog'lanadi.
+FT-11.5 Utilizatsiya tashkilotiga topshirish yoki sotish
+hujjatlari tizimga yuklanadi.
+FT-11.6 Hisobdan chiqarilgan buyum kartochkasi
+o'chirilmaydi va «Hisobdan chiqarilgan» holatida
+arxivda saqlanadi. QR skanerlanganda shu holat
+ko'rinadi.
+FT-11.7 Yo'qolish yoki o'g'irlik holatida xizmat tekshiruvi
+materiallari va zararni undirish to'g'risidagi qaror
+biriktiriladi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 29 of 32
+=== page 30 ===
+5.12. Hisobotlar va bosma shakllar
+Barcha hisobotlar PDF va XLSX formatida chiqariladi. Bosma shakllar shablonini
+administrator dasturchisiz tahrirlaydi.
+5.13. Xabarnomalar
+ID Hisobot yoki shakl Asosiy foydalanuvchi
+FT-12.1 Bino, qavat, xona va bo'lim kesimida mulk ro'yxati Rahbariyat, bo'lim boshlig'i
+FT-12.2 MJShga biriktirilgan mulk (shaxsiy kartochka) MJSh, kadrlar bo'limi
+FT-12.3 Holat bo'yicha ro'yxat: ta'mirda, qidiruvda,
+tashqarida
+Texnik xizmat, xavfsizlik
+xizmati
+FT-12.4 Kafolati 30, 60 va 90 kunda tugaydigan buyumlar Texnik xizmat
+FT-12.5 Amortizatsiyasi tugagan va tugayotgan buyumlar Buxgalteriya, rahbariyat
+FT-12.6 Ta'mir xarajatlari: buyum, toifa va bo'lim bo'yicha Moliya bo'limi
+FT-12.7 Davr bo'yicha harakatlar: kirim, berish, ko'chirish,
+hisobdan chiqarish
+Buxgalteriya
+FT-12.8 Inventarizatsiya natijalari va sessiyalarni
+taqqoslash
+Rahbariyat, komissiya
+FT-12.9 Bosma shakllar: topshirish-qabul, tafovut va
+hisobdan chiqarish dalolatnomalari, opis,
+solishtirish qaydnomasi, yakuniy dalolatnoma,
+ruxsatnoma, QR-yorliqlar
+Tegishli rollar
+FT-
+12.10
+Rahbariyat paneli: umumiy qiymat, holatlar
+bo'yicha taqsimot, ochiq vazifalar va muddati
+o'tganlar
+Rahbariyat
+ID Hodisa Kimga yuboriladi
+FT-13.1 Xizmat xati kelishuvga keldi Navbatdagi tasdiqlovchi
+FT-13.2 Buyum berildi, tasdiq kutilmoqda Qabul qiluvchi
+FT-13.3 «Yo'lda» holatining muddati o'tdi Ombor mudiri, qabul qiluvchi
+FT-13.4 Tashqaridagi buyumning qaytish muddati
+o'tdi
+MJSh, bo'lim boshlig'i, xavfsizlik
+xizmati
+FT-13.5 Yangi nosozlik xabari Texnik xizmat
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 30 of 32
+=== page 31 ===
+Xabarnomalar ilova ichida, elektron pochta va Telegram-bot orqali yuboriladi, kanalni
+foydalanuvchi tanlaydi. «Qidiruvda» va muddati o'tgan qaytish haqidagi xabarlarni o'chirib
+qo'yib bo'lmaydi.
+5.14. Shaxsiy kabinet va mobil ilova
+ID Hodisa Kimga yuboriladi
+FT-13.6 Kafolat tugashiga 30 kun qoldi Texnik xizmat
+FT-13.7 Rejali xizmat muddati yaqinlashdi Texnik xizmat
+FT-13.8 Buyum «Qidiruvda» holatiga o'tdi MJSh, bo'lim boshlig'i, xavfsizlik
+xizmati
+FT-13.9 Inventarizatsiya sessiyasi ochildi, xonalar
+biriktirildi
+Komissiya a'zolari, MJShlar
+FT-
+13.10
+Buyum to'liq amortizatsiya qilindi Buxgalter, MJSh
+FT-
+13.11
+Xodim ishdan bo'shamoqda, mulkni
+topshirish kerak
+Xodim, bo'lim boshlig'i, ombor
+mudiri
+ID Talab
+FT-14.1 Har bir foydalanuvchida «Mening mulkim» bo'limi
+bor: biriktirilgan buyumlar, ularning holati va
+kutilayotgan tasdiqlar.
+FT-14.2 Barcha tasdiqlash so'rovlari bitta ro'yxatda turadi
+va bir bosish bilan tasdiqlanadi yoki rad etiladi.
+FT-14.3 Mobil ilova telefon kamerasi va tashqi skanerlar
+(Bluetooth-skaner, ma'lumot yig'ish terminali) bilan
+ishlaydi. Kam yorug'likda chiroqni yoqish mumkin.
+FT-14.4 Ketma-ket skanerlash rejimida har bir skanerdan
+keyin ovozli va tebranish signali beriladi, takroriy
+skaner haqida ogohlantiriladi.
+FT-14.5 Internetsiz rejimda amallar navbatga yoziladi va
+aloqa tiklanganda yuboriladi (FT-9.7).
+FT-14.6 (ixtiyoriy) Ilovaga PIN-kod yoki biometrik usulda
+tezkor kirish.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 31 of 32
+=== page 32 ===
+5.15. Administrlash va audit
+ID Talab
+FT-15.1 Foydalanuvchilar, rollar va huquqlar boshqariladi.
+Huquq bo'lim yoki bino bo'yicha cheklanishi
+mumkin.
+FT-15.2 Kelishuv marshrutlari, muddatlar, chegaralar
+(KBTEB chegarasi, ta'mir ulushi) va shablonlar
+dasturchi ishtirokisiz sozlanadi.
+FT-15.3 Audit jurnaliga har bir kirish, o'zgartirish, eksport va
+chop etish yoziladi: foydalanuvchi, vaqt, IP-manzil,
+oldingi va yangi qiymat. Jurnal tahrirlanmaydi.
+FT-15.4 Ommaviy amallar (import, ko'p buyumni bir vaqtda
+ko'chirish) faqat administrator yoki ombor mudiri
+tomonidan, qo'shimcha tasdiq bilan bajariladi.
+FT-15.5 Administrator panelida integratsiya xatolari va
+sinxronlanmagan mobil qurilmalar ko'rinadi.
+Inventarizatsiyani avtomatlashtirish tizimi — Texnik topshiriq
+Page 32 of 32
