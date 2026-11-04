@@ -8,7 +8,7 @@ Last updated: 04.11.2026 · Plan tasks K3.1–K3.6 · Same format as `docs/M2-st
 |---|---|---|
 | K3.1 Issue and acceptance (FT-5.1–5.4) | Done; CI green (android + ios) | #11 (stacked on #10) |
 | K3.2 Transfers (FT-6.1) | Done; local tests pass (built on the Clean Architecture refactor #13) | #14 (stacked on #13) |
-| K3.3 Fault report (FT-7.1) | Not started | — |
+| K3.3 Fault report (FT-7.1, 7.3) | Done; local tests pass | #15 (stacked on #14) |
 | K3.4 "My property" + approval inbox (FT-14.1, 14.2) | Partly: the Vazifalar tab shows pending acceptances | — |
 | K3.5 Security gate mode (FT-6.5) | Not started | — |
 | K3.6 Push (FT-13.x) | Not started | — |
@@ -46,6 +46,15 @@ search recipient → service letter no.                  → open → [Tasdiqlas
 | D57 | Transfer reuses the issue flow through `MovementKind` (ISSUE / TRANSFER) instead of a copy | Same steps (scan item → room → person → send). The rules differ in one domain place: `MovementKind.allows(status)` and `basisRequired()` | `domain/movement/MovementRepository.kt` |
 | D58 | Transfer allowed only from "Foydalanishda"; reason optional; the new MJSh confirms in the same Vazifalar inbox (`PendingAcceptance.kind`) | FT-6.1; TZ §6.3 (a room or MJSh change keeps the status). Cross-department approval by both heads (FT-6.2) is server-side | `IssueViewModel`, `api/openapi.yaml` |
 | D59 | Home shows "Ko'chirish" for responsible persons and department heads | FT-6.1 actors (TZ §4.3) | `HomeScreen.kt` |
+
+### K3.3 decisions
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| D60 | Fault report opens from the **item card** ("Nosozlik haqida xabar berish") | Scan → card → report = 3 taps (NFT-4.3); the item is already identified | `ItemCardScreen.kt` |
+| D61 | Photo via the system camera **thumbnail** (`TakePicturePreview`), JPEG 85 | No extra permission or FileProvider. The resolution is low: a full-size photo needs `TakePicture` + FileProvider later if technicians ask | `FaultReportScreen.kt` |
+| D62 | Sent as multipart (`clientId`, `itemId`, `description` ≥ 5 chars, `urgency`, optional `photo`); the response carries warranty info, shown to the user (FT-7.3) | One request with the photo; idempotent on clientId | `FaultApi.kt`, `api/openapi.yaml` |
+| D63 | Written-off items can't get a ticket | FT-11.6: archived, final state | `FaultReportViewModel` |
 
 ## 4. What failed and how it was fixed
 

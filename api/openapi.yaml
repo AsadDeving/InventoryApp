@@ -327,6 +327,35 @@ paths:
                 properties:
                   transferId: { type: string }
         '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/faults:
+    post:
+      operationId: reportFault
+      summary: Fault report from a scanned item (FT-7.1); opens a repair ticket (FT-7.2). Idempotent on clientId.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [clientId, itemId, description, urgency]
+              properties:
+                clientId: { type: string, format: uuid }
+                itemId: { type: string }
+                description: { type: string, minLength: 5 }
+                urgency: { type: string, enum: [LOW, NORMAL, HIGH] }
+                photo: { type: string, format: binary }
+      responses:
+        '200':
+          description: Ticket opened; warranty info for FT-7.3
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ticketId]
+                properties:
+                  ticketId: { type: string }
+                  underWarranty: { type: boolean, default: false }
+                  supplierContact: { type: [string, 'null'] }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }

@@ -22,6 +22,7 @@ import uz.ttpu.inventar.domain.label.LabelVerifier
 import uz.ttpu.inventar.presentation.label.LabelVerificationViewModel
 import uz.ttpu.inventar.presentation.labeling.InitialLabelingViewModel
 import uz.ttpu.inventar.presentation.issue.IssueViewModel
+import uz.ttpu.inventar.presentation.fault.FaultReportViewModel
 import uz.ttpu.inventar.domain.movement.MovementKind
 import uz.ttpu.inventar.presentation.acceptance.AcceptanceViewModel
 import uz.ttpu.inventar.domain.labeling.InitialLabelingDraftStore
@@ -71,6 +72,7 @@ val sharedModule: Module = module {
     viewModel { InitialLabelingViewModel(get(), get(), get(), get(), get()) }
     viewModel { (kind: MovementKind) -> IssueViewModel(kind, get(), get(), get(), get()) }
     viewModel { AcceptanceViewModel(get()) }
+    viewModel { FaultReportViewModel(get(), get()) }
     viewModel { RootViewModel(get()) }
     viewModel { LoginViewModel(get()) }
 }

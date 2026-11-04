@@ -178,4 +178,19 @@
     <string name="transfer_note">Пока новое МОЛ не подтвердит, ответственность остаётся за вами.</string>
     <string name="transfer_done">Отправлено. Ожидается подтверждение нового МОЛ.</string>
     <string name="transfer_not_in_use">Переместить можно только предмет в эксплуатации. Текущий статус: %1$s</string>
+
+    <!-- Fault report (K3.3) -->
+    <string name="fault_open">Сообщить о неисправности</string>
+    <string name="fault_title">Сообщение о неисправности</string>
+    <string name="fault_description">Что не работает?</string>
+    <string name="fault_urgency">Срочность</string>
+    <string name="fault_urgency_low">Низкая</string>
+    <string name="fault_urgency_normal">Средняя</string>
+    <string name="fault_urgency_high">Высокая</string>
+    <string name="fault_add_photo">Добавить фото</string>
+    <string name="fault_photo_added">Фото добавлено (переснять)</string>
+    <string name="fault_send">Отправить</string>
+    <string name="fault_done">Заявка открыта: %1$s</string>
+    <string name="fault_warranty">Предмет на гарантии. Поставщик: %1$s</string>
+    <string name="fault_written_off">Для списанного предмета заявку открыть нельзя</string>
 </resources>

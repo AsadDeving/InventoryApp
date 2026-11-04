@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,6 +82,7 @@ import uz.ttpu.inventar.domain.scan.ScanOutcome
 import uz.ttpu.inventar.domain.scan.ScanSource
 import uz.ttpu.inventar.domain.scan.ScanTarget
 import uz.ttpu.inventar.android.ui.item.ItemCardScreen
+import uz.ttpu.inventar.android.ui.fault.FaultReportRoute
 import uz.ttpu.inventar.presentation.item.ItemCardUiState
 import uz.ttpu.inventar.presentation.item.ItemCardViewModel
 import uz.ttpu.inventar.presentation.scan.ScanMode
@@ -117,12 +119,17 @@ fun ScanRoute(
         }
         if (target is ScanTarget.Item || target is ScanTarget.InventoryNumber) cardViewModel.open(target)
     }
+    var faultItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    faultItemId?.let { id ->
+        FaultReportRoute(itemId = id, onBack = { faultItemId = null })
+        return
+    }
     if (card != ItemCardUiState.Idle) {
         BackHandler(onBack = cardViewModel::close)
         // Keep a focused HID sink under the card: the next trigger pull opens the next card,
         // and the scanner's Enter key can't "click" a bottom tab.
         Box(Modifier.fillMaxSize().hidKeyCapture { scanner.submit(it, ScanSource.HID) }) {
-            ItemCardScreen(card, onBack = cardViewModel::close, onChoose = cardViewModel::choose, onRetry = cardViewModel::retry)
+            ItemCardScreen(card, onBack = cardViewModel::close, onChoose = cardViewModel::choose, onRetry = cardViewModel::retry, onReportFault = { faultItemId = it })
         }
         return
     }
