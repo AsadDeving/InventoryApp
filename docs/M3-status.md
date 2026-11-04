@@ -1,6 +1,6 @@
 # Milestone 3 (Movements): status and decision log
 
-Last updated: 04.11.2026 · Plan tasks K3.1–K3.6 · Same format as `docs/M2-status.md`
+Last updated: 05.11.2026 · Plan tasks K3.1–K3.6 · Same format as `docs/M2-status.md`
 
 ## 1. Where we are
 
@@ -11,7 +11,7 @@ Last updated: 04.11.2026 · Plan tasks K3.1–K3.6 · Same format as `docs/M2-st
 | K3.3 Fault report (FT-7.1, 7.3) | Done; local tests pass | #15 (stacked on #14) |
 | K3.4 "My property" + approval inbox (FT-14.1, 14.2) | Done; local tests pass | #16 (stacked on #15) |
 | K3.5 Security gate mode (FT-6.5) | Done; local tests pass | #17 (stacked on #16) |
-| K3.6 Push (FT-13.x) | Not started | — |
+| K3.6 Push (FT-13.x) | Done; local tests pass. Real delivery needs a Firebase project (see below) | #18 (stacked on #17) |
 
 ## 2. Flow
 
@@ -77,6 +77,18 @@ search recipient → service letter no.                  → open → [Tasdiqlas
 | D73 | Only item QR labels are accepted at the gate (typed numbers are not) | The check is about the physical label leaving; typing would bypass it | `GateViewModel.onScan` |
 | D74 | The answer stays 10 s, or until a tap or the next scan | Hands-free for a queue of people; no extra tap needed (NFT-4.3) | `GateRoute` |
 | D75 | `kotlinx-datetime` 0.7.1 added; `core/Today` gives the date, faked in tests | First date rule in the domain; the plan already lists it | `core/Dates.kt` |
+
+### K3.6 decisions
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| D76 | The payload is data-only: `type` (= `PushEvent`, FT-13.1…13.11), optional `itemId`, `sessionId`, `title`, `body`. `PushRouter` in shared code maps it to a destination | Android and iOS route a tap identically; unknown types go to Vazifalar instead of crashing old apps | `domain/push/Push.kt` |
+| D77 | Token is stored in the secure store and sent with `PUT /devices/{deviceId}/push-token` whenever the user is logged in and the server lacks this exact token | FCM gives the token before login and may rotate it; no duplicate calls | `PushTokenSync` |
+| D78 | FT-13.8 "Qidiruvda" and FT-13.4 overdue return use a separate high-importance channel | TZ §5.13: these can't be switched off; a separate channel keeps them loud even if the user mutes routine ones | `PushSetup` |
+| D79 | No `google-services.json` in git; the Firebase app is created in code from Gradle properties `firebaseAppId`, `firebaseApiKey`, `firebaseProjectId`, `firebaseSenderId` (CI secrets). Without them the app runs with push off | Repo goes into a shared monorepo; keys stay out of history; local/CI builds never break | `androidApp/build.gradle.kts`, `push/Push.kt` |
+| D80 | Notification permission (Android 13+) is asked once after login; denial is fine | Everything also appears in Vazifalar (FT-14.2), so push is a shortcut, not the only channel | `MainShell.kt` |
+
+**To enable push:** create a Firebase project with the Android app `uz.ttpu.inventar`, then put the four values in `~/.gradle/gradle.properties` (or CI secrets → `-P`). The backend sends FCM data messages with the payload above. iOS: Swift forwards the APNs/FCM token to `onPushToken(token)` and a tap's `userInfo` to `onPushOpened(map)`; the shell ViewModel (`IosScreenScope.shell()`) then names the destination.
 
 ## 4. What failed and how it was fixed
 

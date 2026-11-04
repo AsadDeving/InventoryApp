@@ -10,6 +10,9 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
+import uz.ttpu.inventar.domain.push.PushInbox
+import uz.ttpu.inventar.domain.push.PushTokenSync
+import uz.ttpu.inventar.presentation.shell.ShellViewModel
 import uz.ttpu.inventar.core.Today
 import uz.ttpu.inventar.presentation.gate.GateViewModel
 import uz.ttpu.inventar.presentation.approval.ApprovalsViewModel
@@ -81,6 +84,9 @@ val sharedModule: Module = module {
     viewModel { ApprovalsViewModel(get()) }
     single { Today.System }
     viewModel { GateViewModel(get(), get(), get(), get()) }
+    single { PushInbox() }
+    single(createdAtStart = false) { PushTokenSync(get(), get(), get(), get(AppScope)).also { it.start() } }
+    viewModel { ShellViewModel(get()) }
     viewModel { RootViewModel(get()) }
     viewModel { LoginViewModel(get()) }
 }

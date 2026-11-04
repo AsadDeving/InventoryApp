@@ -229,4 +229,8 @@
     <string name="gate_next">Next</string>
     <string name="gate_tap_next">Tap the screen or scan the next item</string>
     <string name="home_gate">Exit check</string>
+
+    <!-- Push (K3.6) -->
+    <string name="push_channel_default">Tasks and updates</string>
+    <string name="push_channel_critical">Critical alerts</string>
 </resources>

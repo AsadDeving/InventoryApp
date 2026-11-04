@@ -48,6 +48,12 @@ fun initKoinIos(
     )
 }
 
+/** K3.6: call from `didRegisterForRemoteNotifications` / FCM token callback. */
+fun onPushToken(token: String) = KoinPlatform.getKoin().get<uz.ttpu.inventar.domain.push.PushTokenSync>().onNewToken(token)
+
+/** K3.6: call when the user taps a notification; `userInfo` as String→String. The shell then navigates. */
+fun onPushOpened(data: Map<String, String>) = KoinPlatform.getKoin().get<uz.ttpu.inventar.domain.push.PushInbox>().open(data)
+
 /**
  * Owns the ViewModels of one SwiftUI screen. Keep it in the screen's holder object and call
  * [clear] when the screen goes away, so `viewModelScope` is cancelled (no leaked requests).
@@ -86,6 +92,7 @@ class IosScreenScope : ViewModelStoreOwner {
     fun myProperty(): uz.ttpu.inventar.presentation.property.MyPropertyViewModel = provider[uz.ttpu.inventar.presentation.property.MyPropertyViewModel::class]
     fun approvals(): uz.ttpu.inventar.presentation.approval.ApprovalsViewModel = provider[uz.ttpu.inventar.presentation.approval.ApprovalsViewModel::class]
     fun gate(): uz.ttpu.inventar.presentation.gate.GateViewModel = provider[uz.ttpu.inventar.presentation.gate.GateViewModel::class]
+    fun shell(): uz.ttpu.inventar.presentation.shell.ShellViewModel = provider[uz.ttpu.inventar.presentation.shell.ShellViewModel::class]
 
     fun clear() = viewModelStore.clear()
 }

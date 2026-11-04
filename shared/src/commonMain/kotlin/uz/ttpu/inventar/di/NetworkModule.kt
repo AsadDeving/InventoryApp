@@ -1,6 +1,8 @@
 package uz.ttpu.inventar.di
 
 import org.koin.dsl.module
+import uz.ttpu.inventar.data.repository.PushRepositoryImpl
+import uz.ttpu.inventar.domain.push.PushRepository
 import uz.ttpu.inventar.data.remote.GateApi
 import uz.ttpu.inventar.data.repository.GateRepositoryImpl
 import uz.ttpu.inventar.domain.gate.GateRepository
@@ -63,4 +65,5 @@ val networkModule = module {
     single<ApprovalRepository> { ApprovalRepositoryImpl(get()) }
     single { GateApi(get()) }
     single<GateRepository> { GateRepositoryImpl(get()) }
+    single<PushRepository> { PushRepositoryImpl(get(), get()) }
 }

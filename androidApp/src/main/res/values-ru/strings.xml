@@ -235,4 +235,8 @@
     <string name="gate_next">Следующий</string>
     <string name="gate_tap_next">Нажмите на экран или сканируйте следующий предмет</string>
     <string name="home_gate">Проверка на выходе</string>
+
+    <!-- Push (K3.6) -->
+    <string name="push_channel_default">Задачи и уведомления</string>
+    <string name="push_channel_critical">Важные предупреждения</string>
 </resources>

@@ -426,6 +426,24 @@ paths:
                   item: { $ref: '#/components/schemas/ItemSummary' }
                   permit: { $ref: '#/components/schemas/ExitPermit' }
         '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/devices/{deviceId}/push-token:
+    put:
+      operationId: registerPushToken
+      summary: Store or replace this device's FCM / APNs token (K3.6, FT-13.x). Called after login and whenever the token rotates.
+      parameters:
+        - { name: deviceId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pushToken]
+              properties:
+                pushToken: { type: string }
+      responses:
+        '204': { description: Stored }
+        '404': { $ref: '#/components/responses/Problem' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }

@@ -1,6 +1,17 @@
 package uz.ttpu.inventar.android.ui.shell
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import uz.ttpu.inventar.android.ui.item.ItemCardScreen
+import uz.ttpu.inventar.domain.scan.ScanTarget
+import uz.ttpu.inventar.presentation.item.ItemCardViewModel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,7 +24,12 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
+import uz.ttpu.inventar.domain.push.PushDestination
+import uz.ttpu.inventar.presentation.shell.ShellViewModel
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,10 +69,25 @@ internal val MainTab.spec: TabSpec
 
 /** Logged-in app: bottom navigation whose tabs depend on the user's roles (K1.4). */
 @Composable
-fun MainShell(user: User, onLogout: () -> Unit, modifier: Modifier = Modifier) {
+fun MainShell(user: User, onLogout: () -> Unit, modifier: Modifier = Modifier, shellViewModel: ShellViewModel = koinViewModel()) {
     val tabs = remember(user.roles) { tabsFor(user.roles) }
     var selectedName by rememberSaveable { mutableStateOf(MainTab.HOME.name) }
     val selected = tabs.firstOrNull { it.name == selectedName } ?: MainTab.HOME
+
+    // K3.6: a tapped notification (FT-13.x) switches to its tab; item notifications open the card on top.
+    val shell by shellViewModel.state.collectAsStateWithLifecycle()
+    var pushItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(shell.destination) {
+        val dest = shell.destination ?: return@LaunchedEffect
+        selectedName = shellViewModel.tabFor(dest, tabs).name
+        if (dest is PushDestination.Item) pushItemId = dest.itemId
+        shellViewModel.consumed()
+    }
+    NotificationPermissionRequest()
+    pushItemId?.let { id ->
+        PushItemCard(id, onClose = { pushItemId = null })
+        return
+    }
 
     Scaffold(
         modifier = modifier,
@@ -94,6 +125,28 @@ fun MainShell(user: User, onLogout: () -> Unit, modifier: Modifier = Modifier) {
                 MainTab.PROFILE -> ProfileScreen(user = user, onLogout = onLogout)
                 else -> ComingSoon(selected)
             }
+        }
+    }
+}
+
+/** Item card opened from a notification (e.g. FT-13.8 "Qidiruvda"). */
+@Composable
+private fun PushItemCard(itemId: String, onClose: () -> Unit, viewModel: ItemCardViewModel = koinViewModel()) {
+    val card by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(itemId) { viewModel.open(ScanTarget.Item(itemId)) }
+    BackHandler(onBack = onClose)
+    ItemCardScreen(card, onBack = { viewModel.close(); onClose() }, onChoose = viewModel::choose, onRetry = viewModel::retry)
+}
+
+/** Android 13+: ask once for notification permission after login (K3.6). Denial is fine: Tasks still lists everything. */
+@Composable
+private fun NotificationPermissionRequest() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

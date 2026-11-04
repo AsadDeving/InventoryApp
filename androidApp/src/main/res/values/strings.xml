@@ -233,4 +233,8 @@
     <string name="gate_next">Keyingisi</string>
     <string name="gate_tap_next">Keyingi buyum uchun ekranga bosing yoki skanerlang</string>
     <string name="home_gate">Chiqishda tekshirish</string>
+
+    <!-- Push (K3.6) -->
+    <string name="push_channel_default">Vazifalar va xabarlar</string>
+    <string name="push_channel_critical">Muhim ogohlantirishlar</string>
 </resources>
