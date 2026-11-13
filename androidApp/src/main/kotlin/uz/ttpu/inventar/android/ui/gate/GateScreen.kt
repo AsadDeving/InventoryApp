@@ -4,16 +4,17 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,6 +50,9 @@ import uz.ttpu.inventar.android.scan.CameraScanner
 import uz.ttpu.inventar.android.scan.HardwareScansEffect
 import uz.ttpu.inventar.android.scan.TerminalScanEffect
 import uz.ttpu.inventar.android.scan.hidKeyCapture
+import uz.ttpu.inventar.android.ui.components.InventarCard
+import uz.ttpu.inventar.android.ui.components.InventarPrimaryButton
+import uz.ttpu.inventar.android.ui.components.InventarTopBar
 import uz.ttpu.inventar.android.ui.text
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.android.ui.theme.InventarThemeExtras
@@ -125,17 +129,64 @@ fun GateScreen(state: GateUiState, cameraAllowed: Boolean, onCameraCode: (String
             tag = "gateForeign",
             onDismiss = onDismiss,
         )
-        else -> Column(Modifier.fillMaxSize().padding(Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s200)) {
-            Text(stringResource(R.string.gate_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.gate_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (cameraAllowed) {
-                CameraScanner(torchOn = false, onCode = onCameraCode, modifier = Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(Radius.r12)))
-            }
-            if (state.checking) CircularProgressIndicator(Modifier.testTag("gateChecking"))
-            state.error?.let {
-                Text(it.text(), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("gateError"))
-                Text(stringResource(R.string.gate_offline_hint), style = MaterialTheme.typography.bodySmall)
-                Button(onClick = onDismiss) { Text(stringResource(R.string.gate_next)) }
+        else -> Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s150),
+        ) {
+            InventarTopBar(
+                title = stringResource(R.string.gate_title),
+                subtitle = stringResource(R.string.gate_hint),
+                showBell = false,
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.s200),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s200),
+            ) {
+                if (cameraAllowed) {
+                    CameraScanner(
+                        torchOn = false,
+                        onCode = onCameraCode,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(320.dp)
+                            .clip(RoundedCornerShape(Radius.r16)),
+                    )
+                }
+                if (state.checking) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(Modifier.testTag("gateChecking"))
+                    }
+                }
+                state.error?.let {
+                    InventarCard(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentPadding = PaddingValues(Spacing.s200),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.s100)) {
+                            Text(
+                                text = it.text(),
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.testTag("gateError"),
+                            )
+                            Text(
+                                text = stringResource(R.string.gate_offline_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                            InventarPrimaryButton(
+                                text = stringResource(R.string.gate_next),
+                                onClick = onDismiss,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
             }
         }
     }

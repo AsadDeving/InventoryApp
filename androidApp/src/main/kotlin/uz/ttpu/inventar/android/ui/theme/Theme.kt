@@ -23,6 +23,15 @@ data class StatusColors(
     val onWarningContainer: Color,
     val infoContainer: Color,
     val onInfoContainer: Color,
+    val errorContainer: Color = LightTokens.SurfaceErrorSubtle,
+    val onErrorContainer: Color = LightTokens.TextErrorInverted,
+    val warningBorder: Color = LightTokens.BorderWarning,
+    val infoBorder: Color = LightTokens.BorderActionPrimary,
+    val borderAccent: Color = LightTokens.BorderActionPrimary,
+    val successBorder: Color = LightTokens.BorderSuccess,
+    val secondaryBorder: Color = LightTokens.BorderSecondary,
+    val accent: Color = LightTokens.SurfaceAccent,
+    val textSecondary: Color = LightTokens.TextSecondary,
 )
 
 internal val LightColors: ColorScheme = with(LightTokens) {
@@ -73,10 +82,40 @@ internal val DarkColors: ColorScheme = with(DarkTokens) {
 }
 
 private val LightStatus = with(LightTokens) {
-    StatusColors(SurfaceSuccessSubtle, TextSuccessInverted, SurfaceWarningSubtle, TextWarningInverted, SurfaceInfoSubtle, TextInfo)
+    StatusColors(
+        successContainer = SurfaceSuccessSubtle,
+        onSuccessContainer = TextSuccessInverted,
+        warningContainer = SurfaceWarningSubtle,
+        onWarningContainer = TextWarningInverted,
+        infoContainer = SurfaceInfoSubtle,
+        onInfoContainer = TextInfo,
+        errorContainer = SurfaceErrorSubtle,
+        onErrorContainer = TextErrorInverted,
+        warningBorder = BorderWarning,
+        infoBorder = BorderActionPrimary,
+        successBorder = BorderSuccess,
+        secondaryBorder = BorderSecondary,
+        accent = SurfaceAccent,
+        textSecondary = TextSecondary,
+    )
 }
 private val DarkStatus = with(DarkTokens) {
-    StatusColors(SurfaceSuccess, OnAction, SurfaceWarningSubtle, TextWarningInverted, SurfaceInfoSubtle, TextInfoInverted)
+    StatusColors(
+        successContainer = SurfaceSuccess,
+        onSuccessContainer = OnAction,
+        warningContainer = SurfaceWarningSubtle,
+        onWarningContainer = TextWarningInverted,
+        infoContainer = SurfaceInfoSubtle,
+        onInfoContainer = TextInfoInverted,
+        errorContainer = SurfaceErrorSubtle,
+        onErrorContainer = TextErrorInverted,
+        warningBorder = BorderWarning,
+        infoBorder = ActionPrimary,
+        successBorder = BorderSuccess,
+        secondaryBorder = BorderSecondary,
+        accent = SurfaceAccent,
+        textSecondary = TextSecondary,
+    )
 }
 
 private val LocalStatusColors = staticCompositionLocalOf { LightStatus }

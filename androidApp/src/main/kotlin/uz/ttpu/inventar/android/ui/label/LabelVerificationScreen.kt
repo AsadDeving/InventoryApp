@@ -3,10 +3,11 @@ package uz.ttpu.inventar.android.ui.label
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -43,6 +45,9 @@ import uz.ttpu.inventar.android.scan.AndroidScanner
 import uz.ttpu.inventar.android.scan.CameraScanner
 import uz.ttpu.inventar.android.scan.HardwareScansEffect
 import uz.ttpu.inventar.android.scan.TerminalScanEffect
+import uz.ttpu.inventar.android.ui.components.InventarCard
+import uz.ttpu.inventar.android.ui.components.InventarDetailTopBar
+import uz.ttpu.inventar.android.ui.components.InventarPillBadge
 import uz.ttpu.inventar.android.ui.item.StatusChip
 import uz.ttpu.inventar.android.ui.text
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
@@ -86,56 +91,117 @@ fun LabelVerificationRoute(
 
 @Composable
 fun LabelVerificationScreen(state: LabelVerificationUiState, actions: LabelActions, showCamera: Boolean = true) {
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.s100)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.s75), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = actions.onBack) { Text("← " + stringResource(R.string.action_back)) }
-            Text(stringResource(R.string.label_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Text(
-                stringResource(R.string.label_verified_count, state.verifiedCount),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(end = Spacing.s100).testTag("verifiedCount"),
-            )
-        }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s100),
+    ) {
+        InventarDetailTopBar(
+            title = stringResource(R.string.label_title),
+            onBack = actions.onBack,
+            trailing = {
+                InventarPillBadge(
+                    text = stringResource(R.string.label_verified_count, state.verifiedCount),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("verifiedCount"),
+                )
+            },
+        )
 
         // Camera is always on: scanning first selects the item (fewer taps, NFT-4.3). Permission is asked on the Scan tab.
         if (showCamera) {
             CameraScanner(
                 torchOn = false,
                 onCode = actions.onCameraCode,
-                modifier = Modifier.fillMaxWidth().height(200.dp).padding(horizontal = Spacing.s200).clip(RoundedCornerShape(Radius.r12)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .padding(horizontal = Spacing.s200)
+                    .clip(RoundedCornerShape(Radius.r16)),
             )
         }
 
         CheckBanner(state, actions.onRetry)
 
         state.current?.let { item ->
-            Surface(shape = RoundedCornerShape(Radius.r12), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.s200)) {
-                Column(Modifier.padding(Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s50)) {
-                    Text(stringResource(R.string.label_scan_now), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    Text(item.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("currentItem"))
-                    Text(item.inventoryNumber, style = InventoryNumberStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = actions.onClearSelection) { Text(stringResource(R.string.label_change_item)) }
+            InventarCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.s200),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                borderColor = InventarThemeExtras.status.borderAccent,
+                contentPadding = PaddingValues(Spacing.s200),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s50)) {
+                    Text(
+                        text = stringResource(R.string.label_scan_now),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = item.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.testTag("currentItem"),
+                    )
+                    Text(
+                        text = item.inventoryNumber,
+                        style = InventoryNumberStyle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(onClick = actions.onClearSelection) {
+                        Text(stringResource(R.string.label_change_item))
+                    }
                 }
             }
         }
 
         when {
-            state.loadingQueue -> Box(Modifier.fillMaxWidth().padding(Spacing.s300), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            state.queue.isEmpty() -> Text(stringResource(R.string.label_queue_empty), modifier = Modifier.padding(Spacing.s200).testTag("queueEmpty"))
+            state.loadingQueue -> Box(
+                modifier = Modifier.fillMaxWidth().padding(Spacing.s300),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator()
+            }
+            state.queue.isEmpty() -> Text(
+                text = stringResource(R.string.label_queue_empty),
+                modifier = Modifier.padding(Spacing.s200).testTag("queueEmpty"),
+            )
             else -> {
-                Text(stringResource(R.string.label_queue_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Spacing.s200))
-                LazyColumn(Modifier.fillMaxSize().padding(horizontal = Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s75)) {
+                Text(
+                    text = stringResource(R.string.label_queue_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Spacing.s200),
+                )
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.s200),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s100),
+                ) {
                     items(state.queue, key = { it.id }) { item ->
-                        Surface(
-                            shape = RoundedCornerShape(Radius.r12),
-                            color = if (item.id == state.current?.id) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                            modifier = Modifier.fillMaxWidth().clickable { actions.onSelect(item) }.testTag("queue_${item.id}"),
+                        val isSelected = item.id == state.current?.id
+                        InventarCard(
+                            onClick = { actions.onSelect(item) },
+                            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                            borderColor = if (isSelected) InventarThemeExtras.status.borderAccent else MaterialTheme.colorScheme.outlineVariant,
+                            contentPadding = PaddingValues(Spacing.s150),
+                            modifier = Modifier.fillMaxWidth().testTag("queue_${item.id}"),
                         ) {
-                            Row(Modifier.padding(Spacing.s200), verticalAlignment = Alignment.CenterVertically) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(item.name, style = MaterialTheme.typography.titleSmall)
-                                    Text(item.inventoryNumber, style = InventoryNumberStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(
+                                        text = item.name,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        text = item.inventoryNumber,
+                                        style = InventoryNumberStyle,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                                 StatusChip(item.status)
                             }
@@ -169,10 +235,14 @@ private fun CheckBanner(state: LabelVerificationUiState, onRetry: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(Radius.r12),
         color = bg,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.s200).testTag("labelBanner").semantics { liveRegion = LiveRegionMode.Assertive },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.s200)
+            .testTag("labelBanner")
+            .semantics { liveRegion = LiveRegionMode.Assertive },
     ) {
         Column(Modifier.padding(Spacing.s200)) {
-            Text(text, color = fg, style = MaterialTheme.typography.titleSmall)
+            Text(text, color = fg, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             if (error != null) {
                 Button(onClick = onRetry, modifier = Modifier.padding(top = Spacing.s75).testTag("labelRetry")) {
                     Text(stringResource(R.string.card_retry))

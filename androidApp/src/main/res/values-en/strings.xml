@@ -306,4 +306,100 @@
     <string name="wo_done">Application sent: %1$s</string>
     <string name="wo_next_steps">Next: technical expertise → commission act → rector\'s approval.</string>
     <string name="appr_type_repair_return">Back from repair</string>
+
+    <!-- Figma Mobile UI Redesign Strings -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_mark_read">Mark all read</string>
+    <string name="notifications_empty">No new notifications</string>
+    <string name="home_greeting_morning">Good morning, %1$s</string>
+    <string name="home_active_inventory">Inventory: %1$d rooms assigned to you</string>
+    <string name="home_active_inventory_sub">%1$s · %2$d / %3$d rooms finished · Offline package ready</string>
+    <string name="home_continue_counting">Continue counting</string>
+    <string name="home_quick_scan">Scan</string>
+    <string name="home_quick_fault">Fault report</string>
+    <string name="home_quick_transfer">Transfer</string>
+    <string name="home_quick_property">My property</string>
+    <string name="home_pending_approvals">Awaiting approval</string>
+    <string name="home_pending_empty">No pending approval requests right now</string>
+
+    <string name="tasks_subtitle_summary">%1$d approvals, %2$d counting rooms</string>
+    <string name="tasks_tab_approvals">Approvals</string>
+    <string name="tasks_tab_counting">Counting</string>
+    <string name="tasks_tab_repair">Repair</string>
+
+    <string name="prop_pending_title">%1$d items issued to you</string>
+    <string name="prop_pending_subtitle">From warehouse · Confirm with E-IMZO or code</string>
+    <string name="prop_kpi_items">items</string>
+    <string name="prop_kpi_residual">residual value</string>
+    <string name="prop_kpi_repair">in repair</string>
+    <string name="prop_assigned_items">Assigned items</string>
+    <string name="prop_show_all">Show all</string>
+
+    <string name="card_opened_via_qr">Opened via QR</string>
+    <string name="card_warranty_active">Under warranty until %1$s</string>
+    <string name="card_action_transfer">Transfer</string>
+    <string name="card_action_fault">Fault</string>
+    <string name="card_recent_history">Recent activity</string>
+
+    <string name="scan_place_badge">In place</string>
+    <string name="scan_photo_btn">Photo</string>
+    <string name="scan_comment_btn">Comment</string>
+
+    <string name="count_offline_banner">Offline mode · %1$d results queued</string>
+    <string name="count_expected_found">%1$d / %2$d expected items found</string>
+    <string name="count_tab_all">All</string>
+    <string name="count_tab_missing">Missing</string>
+    <string name="count_tab_found">Found</string>
+    <string name="count_tab_other">Other</string>
+    <string name="count_status_waiting">Pending</string>
+    <string name="count_status_in_place">In place</string>
+    <string name="count_status_other_room">Other room</string>
+    <string name="count_status_surplus">Surplus</string>
+    <string name="count_continue_scan">Continue scanning</string>
+    <string name="count_summary_title">Counting summary</string>
+    <string name="count_summary_missing_title">Missing items</string>
+    <string name="count_summary_missing_note">Once finished, these items move to «Searching» status and the responsible person receives a 10-business-day explanation request.</string>
+    <string name="count_sign_eri">Sign with E-IMZO</string>
+
+    <string name="transfer_title_figma">Transfer application</string>
+    <string name="transfer_step_1_of_2">Step 1 / 2</string>
+    <string name="transfer_new_room">New room</string>
+    <string name="transfer_new_mjsh">New responsible person</string>
+    <string name="transfer_mjsh_hint">The new responsible person will confirm via E-IMZO or one-time code</string>
+    <string name="transfer_reason_label">Reason</string>
+    <string name="transfer_dept_notice">Inter-department transfer: requires approval from both department heads</string>
+    <string name="transfer_submit">Submit application</string>
+
+    <string name="fault_warranty_banner">Warranty valid until %1$s</string>
+    <string name="fault_warranty_sub">Free warranty repair · Technical service will be notified</string>
+    <string name="fault_description_label">Description</string>
+    <string name="fault_description_hint">At least 10 characters. Adding a photo speeds up resolution</string>
+    <string name="fault_photos_label">Photos (up to 3)</string>
+    <string name="fault_photo_add">Add</string>
+    <string name="fault_submit_service">Send to technical service</string>
+
+    <string name="profile_subtitle">Personal settings and security</string>
+    <string name="profile_channels_title">Notification channels</string>
+    <string name="profile_channel_in_app">In-app</string>
+    <string name="profile_channel_telegram">Telegram bot (@ttpu_inventar_bot)</string>
+    <string name="profile_channel_email">Email</string>
+    <string name="profile_security_title">Security</string>
+    <string name="profile_pin_quick">Quick unlock with PIN</string>
+    <string name="profile_biometric">Biometric unlock</string>
+    <string name="profile_offline_title">Offline mode</string>
+    <string name="profile_offline_status">Saved sessions: %1$d · Queued: %2$d</string>
+    <string name="profile_offline_refresh">Refresh list</string>
+
+    <string name="login_university_subtitle">Turin Polytechnic University</string>
+    <string name="pin_enter_prompt">Enter PIN code</string>
+    <string name="pin_biometric_btn">Unlock with biometrics</string>
+    <string name="pin_use_credentials">Sign in with username and password</string>
+    <string name="pin_timeout_hint">PIN will be requested again after %1$d minutes of inactivity</string>
+    <string name="pin_open_quick">Sign in with PIN</string>
+
+    <string name="public_qr_open">Public QR view</string>
+    <string name="public_qr_badge">TTPU Property</string>
+    <string name="public_qr_found_note">If you found this item, please contact the facilities department:</string>
+    <string name="public_qr_call_btn">Call facilities department</string>
+    <string name="public_qr_staff_login">Sign in as staff</string>
 </resources>

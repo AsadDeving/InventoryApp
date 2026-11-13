@@ -307,4 +307,100 @@
     <string name="wo_done">Ariza yuborildi: %1$s</string>
     <string name="wo_next_steps">Keyingi bosqichlar: texnik ekspertiza → komissiya dalolatnomasi → rektor tasdig\'i.</string>
     <string name="appr_type_repair_return">Ta\'mirdan qaytdi</string>
+
+    <!-- Figma Mobile UI Redesign Strings -->
+    <string name="notifications_title">Bildirishnomalar</string>
+    <string name="notifications_mark_read">Barchasi o\'qildi</string>
+    <string name="notifications_empty">Yangi bildirishnomalar yo\'q</string>
+    <string name="home_greeting_morning">Xayrli tong, %1$s</string>
+    <string name="home_active_inventory">Inventarizatsiya: sizga %1$d xona biriktirildi</string>
+    <string name="home_active_inventory_sub">%1$s · %2$d / %3$d xona yakunlandi · Internetsiz paket yuklangan</string>
+    <string name="home_continue_counting">Sanoqni davom ettirish</string>
+    <string name="home_quick_scan">Skanerlash</string>
+    <string name="home_quick_fault">Nosozlik xabari</string>
+    <string name="home_quick_transfer">Ko\'chirish</string>
+    <string name="home_quick_property">Mening mulkim</string>
+    <string name="home_pending_approvals">Tasdiq kutilmoqda</string>
+    <string name="home_pending_empty">Hozircha tasdiq kutilayotgan so\'rovlar yo\'q</string>
+
+    <string name="tasks_subtitle_summary">%1$d ta tasdiq, %2$d ta sanoq xonasi</string>
+    <string name="tasks_tab_approvals">Tasdiqlash</string>
+    <string name="tasks_tab_counting">Sanoq</string>
+    <string name="tasks_tab_repair">Ta\'mir</string>
+
+    <string name="prop_pending_title">Sizga %1$d ta buyum berildi</string>
+    <string name="prop_pending_subtitle">Ombordan · ERI yoki kod bilan tasdiqlang</string>
+    <string name="prop_kpi_items">buyum</string>
+    <string name="prop_kpi_residual">qoldiq qiymat</string>
+    <string name="prop_kpi_repair">ta\'mirda</string>
+    <string name="prop_assigned_items">Biriktirilgan buyumlar</string>
+    <string name="prop_show_all">Barchasi</string>
+
+    <string name="card_opened_via_qr">QR orqali ochildi</string>
+    <string name="card_warranty_active">Kafolatda %1$s gacha</string>
+    <string name="card_action_transfer">Ko\'chirish</string>
+    <string name="card_action_fault">Nosozlik</string>
+    <string name="card_recent_history">Oxirgi harakatlar</string>
+
+    <string name="scan_place_badge">Joyida</string>
+    <string name="scan_photo_btn">Rasm</string>
+    <string name="scan_comment_btn">Izoh</string>
+
+    <string name="count_offline_banner">Internetsiz rejim · %1$d ta natija navbatda</string>
+    <string name="count_expected_found">%1$d / %2$d kutilgan buyum topildi</string>
+    <string name="count_tab_all">Barchasi</string>
+    <string name="count_tab_missing">Topilmagan</string>
+    <string name="count_tab_found">Topilgan</string>
+    <string name="count_tab_other">Boshqa</string>
+    <string name="count_status_waiting">Kutilmoqda</string>
+    <string name="count_status_in_place">Joyida</string>
+    <string name="count_status_other_room">Boshqa xonadan</string>
+    <string name="count_status_surplus">Ortiqcha</string>
+    <string name="count_continue_scan">Skanerlashni davom ettirish</string>
+    <string name="count_summary_title">Sanoq yakuni</string>
+    <string name="count_summary_missing_title">Topilmaganlar</string>
+    <string name="count_summary_missing_note">Yakunlangach bu buyumlar «Qidiruvda» holatiga o\'tadi va MJShga 10 ish kuni ichida tushuntirish so\'rovi yuboriladi.</string>
+    <string name="count_sign_eri">ERI bilan imzolash</string>
+
+    <string name="transfer_title_figma">Ko\'chirish arizasi</string>
+    <string name="transfer_step_1_of_2">1 / 2 qadam</string>
+    <string name="transfer_new_room">Yangi xona</string>
+    <string name="transfer_new_mjsh">Yangi MJSh</string>
+    <string name="transfer_mjsh_hint">Yangi MJSh ERI yoki bir martalik kod bilan tasdiqlaydi</string>
+    <string name="transfer_reason_label">Sabab</string>
+    <string name="transfer_dept_notice">Boshqa bo\'limga o\'tkazish: ikkala bo\'lim boshlig\'i tasdiqlashi kerak</string>
+    <string name="transfer_submit">Arizani yuborish</string>
+
+    <string name="fault_warranty_banner">Kafolat %1$s gacha amal qiladi</string>
+    <string name="fault_warranty_sub">Bepul kafolat ta\'miri · Texnik xizmat ogohlantiriladi</string>
+    <string name="fault_description_label">Tavsif</string>
+    <string name="fault_description_hint">Kamida 10 belgi. Rasm qo\'shsangiz tezroq hal qilinadi</string>
+    <string name="fault_photos_label">Rasmlar (3 tagacha)</string>
+    <string name="fault_photo_add">Qo\'shish</string>
+    <string name="fault_submit_service">Texnik xizmatga yuborish</string>
+
+    <string name="profile_subtitle">Shaxsiy sozlamalar va xavfsizlik</string>
+    <string name="profile_channels_title">Bildirishnoma kanallari</string>
+    <string name="profile_channel_in_app">Ilova ichida</string>
+    <string name="profile_channel_telegram">Telegram-bot (@ttpu_inventar_bot)</string>
+    <string name="profile_channel_email">Elektron pochta</string>
+    <string name="profile_security_title">Xavfsizlik</string>
+    <string name="profile_pin_quick">PIN-kod bilan tezkor kirish</string>
+    <string name="profile_biometric">Barmoq izi bilan kirish</string>
+    <string name="profile_offline_title">Internetsiz rejim</string>
+    <string name="profile_offline_status">Saqlangan sessiyalar: %1$d · Navbatda: %2$d</string>
+    <string name="profile_offline_refresh">Ro\'yxatni yangilash</string>
+
+    <string name="login_university_subtitle">Turin politexnika universiteti</string>
+    <string name="pin_enter_prompt">PIN-kodni kiriting</string>
+    <string name="pin_biometric_btn">Barmoq izi bilan kirish</string>
+    <string name="pin_use_credentials">Login va parol bilan kirish</string>
+    <string name="pin_timeout_hint">Ilova %1$d daqiqa ishlatilmasa qayta PIN so\'raladi</string>
+    <string name="pin_open_quick">PIN bilan kirish</string>
+
+    <string name="public_qr_open">Ommaviy QR tekshirish</string>
+    <string name="public_qr_badge">TTPU mulki</string>
+    <string name="public_qr_found_note">Topib olgan bo\'lsangiz, iltimos, xo\'jalik bo\'limiga xabar bering:</string>
+    <string name="public_qr_call_btn">Xo\'jalik bo\'limiga qo\'ng\'iroq</string>
+    <string name="public_qr_staff_login">Xodim sifatida kirish</string>
 </resources>
