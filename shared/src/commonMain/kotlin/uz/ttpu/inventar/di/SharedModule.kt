@@ -47,8 +47,11 @@ import uz.ttpu.inventar.domain.movement.MovementKind
 import uz.ttpu.inventar.presentation.acceptance.AcceptanceViewModel
 import uz.ttpu.inventar.domain.labeling.InitialLabelingDraftStore
 import uz.ttpu.inventar.data.local.SecureInitialLabelingDraftStore
+import uz.ttpu.inventar.data.local.SecureUserSettingsRepository
+import uz.ttpu.inventar.domain.settings.UserSettingsRepository
 import uz.ttpu.inventar.presentation.home.HomeViewModel
 import uz.ttpu.inventar.presentation.login.LoginViewModel
+import uz.ttpu.inventar.presentation.profile.ProfileViewModel
 import uz.ttpu.inventar.presentation.root.RootViewModel
 import uz.ttpu.inventar.data.remote.TokenStore
 import uz.ttpu.inventar.platform.currentPlatform
@@ -84,7 +87,9 @@ val sharedModule: Module = module {
     }
     single { QrParser(get<ScanConfig>().qrDomains) }
     factory { ScanSession(get()) }
-    viewModel { HomeViewModel(get()) }
+    single<UserSettingsRepository> { SecureUserSettingsRepository(get()) }
+    viewModel { HomeViewModel(get(), get(), get(), get()) }
+    viewModel { ProfileViewModel(get(), get(), get(), get()) }
     viewModel { ScannerViewModel(get(), get()) }
     viewModel { ItemCardViewModel(get()) }
     single { LabelVerifier(get()) }

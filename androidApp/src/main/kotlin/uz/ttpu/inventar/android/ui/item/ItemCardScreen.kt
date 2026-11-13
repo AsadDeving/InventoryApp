@@ -1,33 +1,54 @@
 package uz.ttpu.inventar.android.ui.item
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import uz.ttpu.inventar.android.R
+import uz.ttpu.inventar.android.ui.components.InventarCard
+import uz.ttpu.inventar.android.ui.components.InventarDetailTopBar
+import uz.ttpu.inventar.android.ui.components.InventarPillBadge
+import uz.ttpu.inventar.android.ui.components.InventarPrimaryButton
+import uz.ttpu.inventar.android.ui.components.InventarSecondaryButton
+import uz.ttpu.inventar.android.ui.components.QuickActionCard
+import uz.ttpu.inventar.android.ui.label.ReprintSheet
 import uz.ttpu.inventar.android.ui.text
-import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.android.ui.theme.InventarThemeExtras
 import uz.ttpu.inventar.android.ui.theme.InventoryNumberStyle
 import uz.ttpu.inventar.android.ui.theme.Radius
@@ -35,10 +56,11 @@ import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.core.Formatters
 import uz.ttpu.inventar.domain.item.AccountStatus
 import uz.ttpu.inventar.domain.item.HistoryEntry
-import uz.ttpu.inventar.domain.item.HistoryType
 import uz.ttpu.inventar.domain.item.ItemCard
 import uz.ttpu.inventar.domain.item.ItemSummary
 import uz.ttpu.inventar.domain.item.TechCondition
+import uz.ttpu.inventar.domain.label.LabelContent
+import uz.ttpu.inventar.domain.writeoff.WriteOffRules
 import uz.ttpu.inventar.presentation.item.ItemCardUiState
 
 @StringRes
@@ -60,27 +82,38 @@ fun TechCondition.label(): Int = when (this) {
     TechCondition.UNUSABLE -> R.string.condition_unusable
 }
 
-/** Status chip colours as in Figma 16:1184 ("Foydalanishda" green, "Ta'mirda" amber). */
+/**
+ * Figma pill badge for the 8 account statuses (`radius=999.dp`).
+ */
 @Composable
-fun StatusChip(status: AccountStatus) {
+fun StatusChip(status: AccountStatus, modifier: Modifier = Modifier) {
     val s = InventarThemeExtras.status
     val (bg, fg) = when (status) {
-        AccountStatus.IN_USE, AccountStatus.IN_WAREHOUSE -> s.successContainer to s.onSuccessContainer
-        AccountStatus.IN_TRANSIT, AccountStatus.TEMPORARILY_OUTSIDE -> s.infoContainer to s.onInfoContainer
-        AccountStatus.IN_REPAIR, AccountStatus.WRITE_OFF_RECOMMENDED -> s.warningContainer to s.onWarningContainer
-        AccountStatus.SEARCHING, AccountStatus.WRITTEN_OFF -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+        AccountStatus.IN_USE -> s.successContainer to s.onSuccessContainer
+        AccountStatus.IN_TRANSIT, AccountStatus.TEMPORARILY_OUTSIDE, AccountStatus.IN_REPAIR ->
+            s.warningContainer to s.onWarningContainer
+        AccountStatus.IN_WAREHOUSE -> s.infoContainer to s.onInfoContainer
+        AccountStatus.SEARCHING, AccountStatus.WRITE_OFF_RECOMMENDED ->
+            s.errorContainer to s.onErrorContainer
+        AccountStatus.WRITTEN_OFF -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Surface(shape = RoundedCornerShape(Radius.r8), color = bg) {
+    Surface(
+        color = bg,
+        contentColor = fg,
+        shape = RoundedCornerShape(Radius.full),
+        modifier = modifier,
+    ) {
         Text(
-            stringResource(status.label()),
-            color = fg,
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = Spacing.s75, vertical = Spacing.s25).testTag("statusChip"),
+            text = stringResource(status.label()),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier
+                .padding(horizontal = Spacing.s80, vertical = Spacing.s25)
+                .testTag("statusChip"),
         )
     }
 }
 
-/** K2.2 item card (FT-8.1, TZ §6.2). Value rows are hidden when the server withholds them (FT-8.7). */
+/** K2.2 item card (`Mobile / Buyum kartochkasi` Figma 66:5339). */
 @Composable
 fun ItemCardScreen(
     state: ItemCardUiState,
@@ -89,139 +122,325 @@ fun ItemCardScreen(
     onRetry: () -> Unit,
     onReportFault: ((String) -> Unit)? = null,
     onWriteOff: ((String) -> Unit)? = null,
+    onTransfer: ((String) -> Unit)? = null,
 ) {
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize()) {
-            TextButton(onClick = onBack, modifier = Modifier.padding(Spacing.s75).testTag("cardBack")) {
-                Text("← " + stringResource(R.string.action_back))
+    var reprinting by remember { mutableStateOf<ItemCard?>(null) }
+    reprinting?.let { c ->
+        ReprintSheet(LabelContent(c.id, c.inventoryNumber, c.name), onClose = { reprinting = null })
+    }
+
+    val loaded = state as? ItemCardUiState.Loaded
+    val topTitle = loaded?.card?.inventoryNumber ?: stringResource(R.string.card_identification)
+    val topSub = if (loaded != null) stringResource(R.string.card_opened_via_qr) else null
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        InventarDetailTopBar(
+            title = topTitle,
+            subtitle = topSub,
+            titleStyle = if (loaded != null) {
+                InventoryNumberStyle.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize)
+            } else {
+                MaterialTheme.typography.titleLarge
+            },
+            onBack = onBack,
+            backTestTag = "cardBack",
+            onMoreClick = loaded?.let { l -> { reprinting = l.card } },
+        )
+
+        when (state) {
+            ItemCardUiState.Idle, ItemCardUiState.Loading -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(Modifier.testTag("cardLoading"))
             }
-            when (state) {
-                ItemCardUiState.Idle, ItemCardUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-                is ItemCardUiState.Loaded -> CardContent(state.card, state.history, state.fromCache, onReportFault, onWriteOff)
-                is ItemCardUiState.Choose -> ChooseList(state.matches, onChoose)
-                is ItemCardUiState.NotFound -> Message(stringResource(R.string.card_not_found, state.query))
-                is ItemCardUiState.Error -> Column(Modifier.padding(Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s200)) {
-                    Text(state.error.text(), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("cardError"))
-                    Button(onClick = onRetry) { Text(stringResource(R.string.card_retry)) }
-                }
+            is ItemCardUiState.Loaded -> LoadedCard(
+                state = state,
+                onReportFault = onReportFault?.let { cb -> { cb(state.card.id) } },
+                onWriteOff = onWriteOff?.let { cb -> { cb(state.card.id) } },
+                onTransfer = onTransfer?.let { cb -> { cb(state.card.id) } },
+                onReprint = { reprinting = state.card },
+            )
+            is ItemCardUiState.Choose -> ChooseItemList(state.matches, onChoose)
+            is ItemCardUiState.NotFound -> Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Spacing.s250),
+            ) {
+                Text(
+                    text = stringResource(R.string.card_not_found, state.query),
+                    modifier = Modifier.testTag("cardMessage"),
+                )
+            }
+            is ItemCardUiState.Error -> Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Spacing.s250),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s100),
+            ) {
+                Text(
+                    text = state.error.text(),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("cardError"),
+                )
+                InventarPrimaryButton(
+                    text = stringResource(R.string.card_retry),
+                    onClick = onRetry,
+                    modifier = Modifier.testTag("cardRetry"),
+                )
             }
         }
     }
 }
 
 @Composable
-private fun CardContent(card: ItemCard, history: List<HistoryEntry>, fromCache: Boolean, onReportFault: ((String) -> Unit)?, onWriteOff: ((String) -> Unit)?) {
+private fun ChooseItemList(matches: List<ItemSummary>, onChoose: (ItemSummary) -> Unit) {
     LazyColumn(
-        Modifier.fillMaxSize().testTag("itemCard"),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.s200),
-        verticalArrangement = Arrangement.spacedBy(Spacing.s200),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = Spacing.s250, vertical = Spacing.s200)
+            .testTag("chooseList"),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s100),
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s75)) {
-                if (fromCache) {
-                    Text(stringResource(R.string.card_from_cache), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("fromCache"))
-                }
-                Text(card.name, style = MaterialTheme.typography.headlineSmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s75), verticalAlignment = Alignment.CenterVertically) {
-                    Text(card.inventoryNumber, style = InventoryNumberStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    StatusChip(card.status)
-                }
-                // FT-7.1 / NFT-4.3: scan → card → report = 3 taps.
-                if (onReportFault != null && card.status != AccountStatus.WRITTEN_OFF) {
-                    androidx.compose.material3.OutlinedButton(onClick = { onReportFault(card.id) }, modifier = Modifier.fillMaxWidth().testTag("reportFault")) {
-                        Text(stringResource(R.string.fault_open))
-                    }
-                }
-                // K5.3 / FT-11.2: the MJSh's write-off application; the server checks who may file it (NFT-3.1).
-                if (onWriteOff != null && uz.ttpu.inventar.domain.writeoff.WriteOffRules.canApply(card.status)) {
-                    androidx.compose.material3.TextButton(onClick = { onWriteOff(card.id) }, modifier = Modifier.fillMaxWidth().testTag("writeOff")) {
-                        Text(stringResource(R.string.wo_open))
-                    }
-                }
-            }
+            Text(stringResource(R.string.card_choose), style = MaterialTheme.typography.titleMedium)
         }
-        item {
-            Section(R.string.card_identification) {
-                Field(R.string.card_category, card.category)
-                Field(R.string.card_model, listOfNotNull(card.manufacturer, card.model).joinToString(" ").ifBlank { null })
-                Field(R.string.card_serial, card.serialNumber, mono = true)
-                Field(R.string.card_condition, stringResource(card.condition.label()))
-            }
-        }
-        item {
-            Section(R.string.card_location) {
-                Field(R.string.card_room, listOfNotNull(card.building, card.roomName).joinToString(", ").ifBlank { null })
-                Field(R.string.card_department, card.department)
-                Field(R.string.card_responsible, card.responsiblePerson)
-            }
-        }
-        if (card.initialValue != null || card.residualValue != null || card.purchaseDate != null) {
-            item {
-                Section(R.string.card_value) {
-                    Field(R.string.card_purchase_date, Formatters.date(card.purchaseDate))
-                    Field(R.string.card_warranty, Formatters.date(card.warrantyUntil))
-                    Field(R.string.card_initial_value, Formatters.money(card.initialValue))
-                    Field(R.string.card_residual_value, Formatters.money(card.residualValue))
-                }
-            }
-        }
-        item { Text(stringResource(R.string.card_history), style = MaterialTheme.typography.titleMedium) }
-        if (history.isEmpty()) {
-            item { Text(stringResource(R.string.card_no_history), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-        items(history) { entry -> HistoryRow(entry) }
-    }
-}
-
-@Composable
-private fun Section(@StringRes title: Int, content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(Radius.r12), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s75)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-            content()
-        }
-    }
-}
-
-@Composable
-private fun Field(@StringRes label: Int, value: String?, mono: Boolean = false) {
-    if (value.isNullOrBlank()) return
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-        Text(value, style = if (mono) InventoryNumberStyle else MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun HistoryRow(entry: HistoryEntry) {
-    Column(Modifier.fillMaxWidth()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s100)) {
-            Text(Formatters.date(entry.date).orEmpty(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(entry.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        }
-        entry.actor?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        HorizontalDivider(Modifier.padding(top = Spacing.s75), color = MaterialTheme.colorScheme.outlineVariant)
-    }
-}
-
-@Composable
-private fun ChooseList(matches: List<ItemSummary>, onChoose: (ItemSummary) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = Spacing.s200), verticalArrangement = Arrangement.spacedBy(Spacing.s75)) {
-        item { Text(stringResource(R.string.card_choose), style = MaterialTheme.typography.titleMedium) }
-        items(matches, key = { it.id }) { match ->
-            Surface(
-                shape = RoundedCornerShape(Radius.r12),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth().clickable { onChoose(match) }.testTag("match_${match.id}"),
+        items(matches, key = { it.id }) { m ->
+            InventarCard(
+                onClick = { onChoose(m) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("match_${m.id}"),
+                contentPadding = PaddingValues(Spacing.s200),
             ) {
-                Row(Modifier.padding(Spacing.s200), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(match.name, style = MaterialTheme.typography.titleSmall)
-                        Text(match.inventoryNumber, style = InventoryNumberStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s50)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(m.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        StatusChip(m.status)
                     }
-                    StatusChip(match.status)
+                    Text(m.inventoryNumber, style = InventoryNumberStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    m.roomName?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Figma `Mobile / Buyum kartochkasi` (`66:5339`):
+ * - Hero card with item name (20sp), status/condition/warranty badges, and icon fact rows with dividers
+ * - Side-by-side quick action tiles (`Ko'chirish`, `Nosozlik`) + Reprint / Write-off actions
+ * - `"Oxirgi harakatlar"` timeline card with green check circles and vertical connectors
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LoadedCard(
+    state: ItemCardUiState.Loaded,
+    onReportFault: (() -> Unit)?,
+    onWriteOff: (() -> Unit)?,
+    onTransfer: (() -> Unit)?,
+    onReprint: () -> Unit,
+) {
+    val c = state.card
+    val locationText = listOfNotNull(c.building, c.roomName, c.department).joinToString(" · ").ifBlank { null }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = Spacing.s250, vertical = Spacing.s200)
+            .testTag("itemCard"),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s200),
+    ) {
+        if (state.fromCache) {
+            item(key = "cache_notice") {
+                InventarCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("fromCache"),
+                    radius = Radius.r12,
+                    containerColor = InventarThemeExtras.status.warningContainer,
+                    borderColor = InventarThemeExtras.status.warningBorder,
+                    contentPadding = PaddingValues(Spacing.s100),
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s75),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_wifi_slash),
+                            contentDescription = null,
+                            tint = InventarThemeExtras.status.onWarningContainer,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.card_from_cache),
+                            color = InventarThemeExtras.status.onWarningContainer,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Hero Card (Figma 66:5339)
+        item(key = "hero") {
+            InventarCard(
+                modifier = Modifier.fillMaxWidth(),
+                radius = Radius.r16,
+                contentPadding = PaddingValues(Spacing.s200),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s100)) {
+                    Text(
+                        text = c.name,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = c.inventoryNumber,
+                        style = InventoryNumberStyle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s75),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.s50),
+                    ) {
+                        StatusChip(c.status)
+                        InventarPillBadge(
+                            text = stringResource(c.condition.label()),
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = InventarThemeExtras.status.textSecondary,
+                        )
+                        Formatters.date(c.warrantyUntil)?.let { wDate ->
+                            InventarPillBadge(
+                                text = stringResource(R.string.card_warranty_active, wDate),
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+                    val facts = buildList<Triple<Int, String, String>> {
+                        locationText?.let { add(Triple(R.drawable.ic_map_pin, stringResource(R.string.card_location), it)) }
+                        c.responsiblePerson?.let { add(Triple(R.drawable.ic_tab_profile, stringResource(R.string.card_responsible), it)) }
+                        Formatters.money(c.residualValue)?.let { add(Triple(R.drawable.ic_chart_bar, stringResource(R.string.card_residual_value), it)) }
+                        Formatters.money(c.initialValue)?.let { add(Triple(R.drawable.ic_chart_bar, stringResource(R.string.card_initial_value), it)) }
+                        add(Triple(R.drawable.ic_tab_box, stringResource(R.string.card_category), c.category))
+                        listOfNotNull(c.manufacturer, c.model).joinToString(" ").takeIf { it.isNotBlank() }?.let {
+                            add(Triple(R.drawable.ic_note, stringResource(R.string.card_model), it))
+                        }
+                        c.serialNumber?.let { add(Triple(R.drawable.ic_tab_scan, stringResource(R.string.card_serial), it)) }
+                        Formatters.date(c.purchaseDate)?.let { add(Triple(R.drawable.ic_note, stringResource(R.string.card_purchase_date), it)) }
+                    }
+
+                    facts.forEachIndexed { idx, (iconRes, label, value) ->
+                        if (idx > 0) {
+                            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                        }
+                        FactRow(iconRes = iconRes, label = label, value = value)
+                    }
+                }
+            }
+        }
+
+        // Quick Action Tiles Row: Ko'chirish + Nosozlik (Figma 66:5339)
+        item(key = "actions") {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s100)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s100),
+                ) {
+                    if (onTransfer != null) {
+                        QuickActionCard(
+                            title = stringResource(R.string.card_action_transfer),
+                            iconRes = R.drawable.ic_arrows_left_right,
+                            onClick = onTransfer,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("transferItem"),
+                            iconTint = MaterialTheme.colorScheme.onSurface,
+                            iconBackground = MaterialTheme.colorScheme.surfaceVariant,
+                        )
+                    }
+                    if (onReportFault != null && c.status != AccountStatus.WRITTEN_OFF) {
+                        QuickActionCard(
+                            title = stringResource(R.string.card_action_fault),
+                            iconRes = R.drawable.ic_wrench,
+                            onClick = onReportFault,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("reportFault"),
+                            iconTint = MaterialTheme.colorScheme.onSurface,
+                            iconBackground = MaterialTheme.colorScheme.surfaceVariant,
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s100),
+                ) {
+                    InventarSecondaryButton(
+                        text = stringResource(R.string.reprint_title),
+                        onClick = onReprint,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("reprint"),
+                    )
+                    if (onWriteOff != null && WriteOffRules.canApply(c.status)) {
+                        InventarSecondaryButton(
+                            text = stringResource(R.string.wo_open),
+                            onClick = onWriteOff,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("writeOff"),
+                        )
+                    }
+                }
+            }
+        }
+
+        // "Oxirgi harakatlar" timeline card (Figma 66:5339)
+        item(key = "history") {
+            InventarCard(
+                modifier = Modifier.fillMaxWidth(),
+                radius = Radius.r16,
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.card_recent_history),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = Spacing.s200, vertical = Spacing.s100),
+                )
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+                if (state.history.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.card_no_history),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(Spacing.s200),
+                    )
+                } else {
+                    Column(modifier = Modifier.padding(Spacing.s200)) {
+                        state.history.forEachIndexed { idx, entry ->
+                            HistoryTimelineRow(
+                                entry = entry,
+                                isLast = idx == state.history.lastIndex,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -229,28 +448,97 @@ private fun ChooseList(matches: List<ItemSummary>, onChoose: (ItemSummary) -> Un
 }
 
 @Composable
-private fun Message(text: String) {
-    Text(text, modifier = Modifier.padding(Spacing.s200).testTag("cardMessage"))
-}
-
-@Preview(showBackground = true, heightDp = 900)
-@Composable
-private fun ItemCardPreview() {
-    InventarTheme {
-        ItemCardScreen(
-            state = ItemCardUiState.Loaded(
-                ItemCard(
-                    id = "AV-004311", name = "Monitor Dell P2422H", inventoryNumber = "TTPU-AV-004311", category = "Kompyuter va orgtexnika",
-                    model = "P2422H", manufacturer = "Dell", serialNumber = "CN-0ABC123", status = AccountStatus.IN_USE,
-                    condition = TechCondition.GOOD, building = "B blok", roomName = "105-xona", department = "Kompyuter muhandisligi kafedrasi",
-                    responsiblePerson = "Jasur Karimov", purchaseDate = "2024-09-12", warrantyUntil = "2027-09-12",
-                    initialValue = 3_450_000, residualValue = 2_160_000,
-                ),
-                listOf(HistoryEntry("2026-11-03T10:15:00+05:00", HistoryType.ISSUE, "Ombordan berildi: B blok, 105-xona", "Dilnoza Yusupova")),
-                fromCache = false,
-            ),
-            onBack = {}, onChoose = {}, onRetry = {},
+private fun FactRow(
+    @DrawableRes iconRes: Int,
+    label: String,
+    value: String,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = Spacing.s60),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s100),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(18.dp),
         )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.s25)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
     }
 }
 
+@Composable
+private fun HistoryTimelineRow(
+    entry: HistoryEntry,
+    isLast: Boolean,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s100),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxHeight(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .background(InventarThemeExtras.status.successContainer, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    tint = InventarThemeExtras.status.onSuccessContainer,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+            if (!isLast) {
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .weight(1f)
+                        .background(MaterialTheme.colorScheme.outlineVariant),
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(bottom = if (isLast) 0.dp else Spacing.s200),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s25),
+        ) {
+            Text(
+                text = entry.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            val sub = listOfNotNull(Formatters.date(entry.date), entry.actor).joinToString(" · ")
+            if (sub.isNotBlank()) {
+                Text(
+                    text = sub,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}

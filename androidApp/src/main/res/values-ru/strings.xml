@@ -318,4 +318,100 @@
     <string name="wo_done">Заявка отправлена: %1$s</string>
     <string name="wo_next_steps">Дальше: техническая экспертиза → акт комиссии → утверждение ректора.</string>
     <string name="appr_type_repair_return">Возврат из ремонта</string>
+
+    <!-- Figma Mobile UI Redesign Strings -->
+    <string name="notifications_title">Уведомления</string>
+    <string name="notifications_mark_read">Прочитать все</string>
+    <string name="notifications_empty">Новых уведомлений нет</string>
+    <string name="home_greeting_morning">Доброе утро, %1$s</string>
+    <string name="home_active_inventory">Инвентаризация: вам назначено %1$d пом.</string>
+    <string name="home_active_inventory_sub">%1$s · Завершено %2$d / %3$d · Офлайн-пакет загружен</string>
+    <string name="home_continue_counting">Продолжить подсчёт</string>
+    <string name="home_quick_scan">Сканировать</string>
+    <string name="home_quick_fault">Неисправность</string>
+    <string name="home_quick_transfer">Перемещение</string>
+    <string name="home_quick_property">Моё имущество</string>
+    <string name="home_pending_approvals">Ожидают подтверждения</string>
+    <string name="home_pending_empty">Нет запросов, ожидающих подтверждения</string>
+
+    <string name="tasks_subtitle_summary">Подтверждений: %1$d, помещений: %2$d</string>
+    <string name="tasks_tab_approvals">Подтверждение</string>
+    <string name="tasks_tab_counting">Подсчёт</string>
+    <string name="tasks_tab_repair">Ремонт</string>
+
+    <string name="prop_pending_title">Вам выдано предметов: %1$d</string>
+    <string name="prop_pending_subtitle">Со склада · Подтвердите ЭЦП или кодом</string>
+    <string name="prop_kpi_items">предм.</string>
+    <string name="prop_kpi_residual">остат. стоимость</string>
+    <string name="prop_kpi_repair">в ремонте</string>
+    <string name="prop_assigned_items">Закреплённые предметы</string>
+    <string name="prop_show_all">Все</string>
+
+    <string name="card_opened_via_qr">Открыто по QR</string>
+    <string name="card_warranty_active">На гарантии до %1$s</string>
+    <string name="card_action_transfer">Перемещение</string>
+    <string name="card_action_fault">Неисправность</string>
+    <string name="card_recent_history">Последние действия</string>
+
+    <string name="scan_place_badge">На месте</string>
+    <string name="scan_photo_btn">Фото</string>
+    <string name="scan_comment_btn">Комментарий</string>
+
+    <string name="count_offline_banner">Офлайн-режим · В очереди: %1$d</string>
+    <string name="count_expected_found">Найдено %1$d / %2$d ожидаемых предметов</string>
+    <string name="count_tab_all">Все</string>
+    <string name="count_tab_missing">Не найдено</string>
+    <string name="count_tab_found">Найдено</string>
+    <string name="count_tab_other">Прочие</string>
+    <string name="count_status_waiting">Ожидается</string>
+    <string name="count_status_in_place">На месте</string>
+    <string name="count_status_other_room">Из др. комн.</string>
+    <string name="count_status_surplus">Излишек</string>
+    <string name="count_continue_scan">Продолжить сканирование</string>
+    <string name="count_summary_title">Итог подсчёта</string>
+    <string name="count_summary_missing_title">Не найденные</string>
+    <string name="count_summary_missing_note">После завершения эти предметы перейдут в статус «В розыске», а МОЛ получит запрос на объяснение в течение 10 рабочих дней.</string>
+    <string name="count_sign_eri">Подписать ЭЦП</string>
+
+    <string name="transfer_title_figma">Заявка на перемещение</string>
+    <string name="transfer_step_1_of_2">Шаг 1 / 2</string>
+    <string name="transfer_new_room">Новое помещение</string>
+    <string name="transfer_new_mjsh">Новый МОЛ</string>
+    <string name="transfer_mjsh_hint">Новый МОЛ подтвердит приём с помощью ЭЦП или одноразового кода</string>
+    <string name="transfer_reason_label">Причина</string>
+    <string name="transfer_dept_notice">Передача в другой отдел: требуется согласование руководителей обоих отделов</string>
+    <string name="transfer_submit">Отправить заявку</string>
+
+    <string name="fault_warranty_banner">Гарантия действует до %1$s</string>
+    <string name="fault_warranty_sub">Бесплатный гарантийный ремонт · Техслужба будет уведомлена</string>
+    <string name="fault_description_label">Описание</string>
+    <string name="fault_description_hint">Минимум 10 символов. С фото проблему решат быстрее</string>
+    <string name="fault_photos_label">Фотографии (до 3)</string>
+    <string name="fault_photo_add">Добавить</string>
+    <string name="fault_submit_service">Отправить в техслужбу</string>
+
+    <string name="profile_subtitle">Личные настройки и безопасность</string>
+    <string name="profile_channels_title">Каналы уведомлений</string>
+    <string name="profile_channel_in_app">В приложении</string>
+    <string name="profile_channel_telegram">Telegram-бот (@ttpu_inventar_bot)</string>
+    <string name="profile_channel_email">Электронная почта</string>
+    <string name="profile_security_title">Безопасность</string>
+    <string name="profile_pin_quick">Быстрый вход по PIN-коду</string>
+    <string name="profile_biometric">Вход по отпечатку пальца</string>
+    <string name="profile_offline_title">Офлайн-режим</string>
+    <string name="profile_offline_status">Сохранено сессий: %1$d · В очереди: %2$d</string>
+    <string name="profile_offline_refresh">Обновить список</string>
+
+    <string name="login_university_subtitle">Туринский политехнический университет</string>
+    <string name="pin_enter_prompt">Введите PIN-код</string>
+    <string name="pin_biometric_btn">Войти по отпечатку пальца</string>
+    <string name="pin_use_credentials">Войти по логину и паролю</string>
+    <string name="pin_timeout_hint">При неактивности %1$d мин потребуется повторный ввод PIN</string>
+    <string name="pin_open_quick">Вход по PIN</string>
+
+    <string name="public_qr_open">Публичная проверка QR</string>
+    <string name="public_qr_badge">Имущество ТТПУ</string>
+    <string name="public_qr_found_note">Если вы нашли этот предмет, пожалуйста, сообщите в хозяйственный отдел:</string>
+    <string name="public_qr_call_btn">Позвонить в хозотдел</string>
+    <string name="public_qr_staff_login">Войти как сотрудник</string>
 </resources>
