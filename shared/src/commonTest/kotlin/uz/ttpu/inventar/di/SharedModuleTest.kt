@@ -59,6 +59,8 @@ class SharedModuleTest {
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.label.ReprintViewModel>())
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.writeoff.WriteOffViewModel>())
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.acceptance.AcceptanceViewModel>())
+        assertNotNull(koin.get<uz.ttpu.inventar.presentation.profile.ProfileViewModel>())
+        assertNotNull(koin.get<uz.ttpu.inventar.presentation.publicqr.PublicQrViewModel>())
         assertNotNull(koin.get<uz.ttpu.inventar.presentation.issue.IssueViewModel> { org.koin.core.parameter.parametersOf(uz.ttpu.inventar.domain.movement.MovementKind.TRANSFER) })
     }
 }

@@ -9,6 +9,8 @@ plugins {
     alias(libs.plugins.skie)
     // K4.1 offline database (NFT-1.5, NFT-2.5): typed SQL for Android and iOS.
     alias(libs.plugins.sqldelight)
+    // DoD: measure and verify >= 70% commonMain unit test coverage.
+    alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -84,6 +86,27 @@ sqldelight {
             // Schema history for upgrades (NFT-2.5: data must survive app updates, not only reboots).
             schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
             verifyMigrations.set(true)
+        }
+    }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                packages("uz.ttpu.inventar.data.local.db")
+                classes(
+                    "*AndroidDatabase*",
+                    "*KeystoreSecureStore*",
+                    "*Platform_androidKt*",
+                    "*PlatformEngine_androidKt*",
+                )
+            }
+        }
+        verify {
+            rule("Shared commonMain coverage >= 70% (Plan DoD)") {
+                minBound(70)
+            }
         }
     }
 }

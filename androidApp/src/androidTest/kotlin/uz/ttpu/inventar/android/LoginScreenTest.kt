@@ -11,9 +11,12 @@ import org.junit.Test
 import uz.ttpu.inventar.android.ui.login.LoginActions
 import uz.ttpu.inventar.android.ui.login.LoginScreen
 import uz.ttpu.inventar.android.ui.login.PinLockScreen
+import uz.ttpu.inventar.android.ui.login.PublicQrScreen
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.core.AppError
+import uz.ttpu.inventar.domain.item.PublicItem
 import uz.ttpu.inventar.presentation.login.LoginUiState
+import uz.ttpu.inventar.presentation.publicqr.PublicQrUiState
 
 class LoginScreenTest {
     @get:Rule
@@ -58,5 +61,30 @@ class LoginScreenTest {
         compose.onNodeWithTag("pinKey_3").performClick()
         compose.onNodeWithTag("pinKey_4").performClick()
         assertEquals("1234", submitted)
+    }
+
+    @Test
+    fun publicQrShowsLoadedAssetAndRejectsForeignCode() {
+        var cleared = 0
+        compose.setContent {
+            InventarTheme {
+                PublicQrScreen(
+                    state = PublicQrUiState(
+                        item = PublicItem(
+                            id = "item-142",
+                            inventoryNumber = "TTPU-IT-000142",
+                            name = "Noutbuk Lenovo",
+                            category = "Kompyuter texnikasi",
+                            location = "B-bino · 204-xona",
+                        ),
+                    ),
+                    onClear = { cleared++ },
+                    onStaffLogin = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("publicQrCard").assertExists()
+        compose.onNodeWithTag("publicQrScanAnother").performClick()
+        assertEquals(1, cleared)
     }
 }

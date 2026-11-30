@@ -162,7 +162,19 @@ final class IosConnectivity: Connectivity {
 - On a notification tap: `InitKoinIosKt.onPushOpened(data:)` with `userInfo` converted to `[String: String]`. The shell ViewModel's `destination` then says where to go (`Tasks`, `MyProperty`, `Item(itemId)`, `CountingSession(sessionId)`); call `consumed()` after navigating.
 - Payload fields: `type` (FT-13.x event name), optional `itemId`, `sessionId`, `title`, `body`.
 
-## 8. Not verified yet
+## 8. M5, Profile & Public QR screens
+
+| Screen | `IosScreenScope` | State | Main actions | TZ |
+|---|---|---|---|---|
+| Label reprint | `reprint()` | `ReprintUiState` | `start(item)`, `onReason`, `selectPrinter`, `print` | K5.2, FT-9.6 |
+| Write-off application | `writeOff()` | `WriteOffUiState` | `start(itemId)`, `onReason`, `onDescription`, `addPhoto`, `send` | K5.3, FT-11.2 |
+| Profile settings | `profile()` | `ProfileUiState` | `onToggleInApp`, `onToggleTelegram`, `onToggleEmail`, `onTogglePin`, `onToggleBiometric`, `onChangePin`, `onRefreshOfflineCache` | NFT-4.1, FT-14.6 |
+| Public QR view | `publicQr()` | `PublicQrUiState` | `onCameraCode`, `onQueryChanged`, `submitQuery`, `clear` | FT-4.2, FT-8.7 |
+
+- **E-IMZO signing (K5.1):** Implement `Signer` in Swift (`UIApplication.shared.open(url)`) to enable `AcceptanceViewModel.confirmWithEimzo()`; without an override, `NoSigner` hides the E-IMZO option.
+- **Bluetooth label printer (K5.2):** Implement `LabelPrinter` in Swift (CoreBluetooth / ExternalAccessory) to send ZPL from `LabelTemplate`; without an override, `NoPrinter` reports no printers found.
+
+## 9. Not verified yet
 
 - The Swift snippets in §7 (Connectivity bridge, background task) are written from Windows and not compiled; the Kotlin side is verified by the macOS CI job.
 

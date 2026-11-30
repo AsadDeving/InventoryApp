@@ -415,4 +415,8 @@
     <string name="public_qr_found_note">Topib olgan bo\'lsangiz, iltimos, xo\'jalik bo\'limiga xabar bering:</string>
     <string name="public_qr_call_btn">Xo\'jalik bo\'limiga qo\'ng\'iroq</string>
     <string name="public_qr_staff_login">Xodim sifatida kirish</string>
+    <string name="public_qr_scan_hint">TTPU buyum QR-kodini skanerlang yoki ID kiriting</string>
+    <string name="public_qr_input_label">QR havola yoki buyum ID</string>
+    <string name="public_qr_check_btn">Tekshirish</string>
+    <string name="public_qr_scan_another">Boshqa QR tekshirish</string>
 </resources>

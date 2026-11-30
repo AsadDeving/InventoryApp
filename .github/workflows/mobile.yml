@@ -22,8 +22,8 @@ jobs:
           distribution: zulu
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Tests, lint, debug APK, test APK
-        run: ./gradlew :shared:testAndroidHostTest :androidApp:testDebugUnitTest :androidApp:lintDebug :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest :androidApp:assembleRelease
+      - name: Tests, coverage, lint, debug APK, test APK
+        run: ./gradlew :shared:testAndroidHostTest :shared:koverVerify :androidApp:testDebugUnitTest :androidApp:lintDebug :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest :androidApp:assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: androidApp-debug

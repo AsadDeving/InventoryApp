@@ -426,4 +426,8 @@
     <string name="public_qr_found_note">Если вы нашли этот предмет, пожалуйста, сообщите в хозяйственный отдел:</string>
     <string name="public_qr_call_btn">Позвонить в хозотдел</string>
     <string name="public_qr_staff_login">Войти как сотрудник</string>
+    <string name="public_qr_scan_hint">Отсканируйте QR-код предмета ТТПУ или введите ID</string>
+    <string name="public_qr_input_label">QR-ссылка или ID предмета</string>
+    <string name="public_qr_check_btn">Проверить</string>
+    <string name="public_qr_scan_another">Проверить другой QR</string>
 </resources>

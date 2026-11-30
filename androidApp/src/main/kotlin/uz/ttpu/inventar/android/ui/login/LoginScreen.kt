@@ -1,7 +1,11 @@
 package uz.ttpu.inventar.android.ui.login
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,8 +39,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,9 +64,11 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import uz.ttpu.inventar.android.R
+import uz.ttpu.inventar.android.scan.CameraScanner
 import uz.ttpu.inventar.android.ui.AppLanguage
 import uz.ttpu.inventar.android.ui.components.InventarBrandMark
 import uz.ttpu.inventar.android.ui.components.InventarCard
@@ -76,9 +84,12 @@ import uz.ttpu.inventar.android.ui.theme.Radius
 import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.core.AppError
 import uz.ttpu.inventar.core.i18n.Language
+import uz.ttpu.inventar.domain.item.PublicItem
 import uz.ttpu.inventar.presentation.login.LoginStage
 import uz.ttpu.inventar.presentation.login.LoginUiState
 import uz.ttpu.inventar.presentation.login.LoginViewModel
+import uz.ttpu.inventar.presentation.publicqr.PublicQrUiState
+import uz.ttpu.inventar.presentation.publicqr.PublicQrViewModel
 
 private enum class AuthSubScreen { LOGIN, PIN, PUBLIC_QR }
 
@@ -130,7 +141,7 @@ fun LoginScreen(
             return
         }
         AuthSubScreen.PUBLIC_QR -> {
-            PublicQrScreen(
+            PublicQrRoute(
                 onStaffLogin = { subScreen = AuthSubScreen.LOGIN },
                 modifier = modifier,
             )
@@ -550,21 +561,54 @@ fun PinLockScreen(
     }
 }
 
+@Composable
+fun PublicQrRoute(
+    onStaffLogin: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: PublicQrViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var cameraAllowed by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { cameraAllowed = it }
+    LaunchedEffect(Unit) {
+        if (!cameraAllowed) permissionLauncher.launch(Manifest.permission.CAMERA)
+    }
+    PublicQrScreen(
+        state = state,
+        cameraAllowed = cameraAllowed,
+        onCameraCode = viewModel::onCameraCode,
+        onQueryChanged = viewModel::onQueryChanged,
+        onSubmitQuery = viewModel::submitQuery,
+        onClear = viewModel::clear,
+        onStaffLogin = onStaffLogin,
+        modifier = modifier,
+    )
+}
+
 /**
  * Figma `Mobile / QR ommaviy ko'rinish` (`16:1364`):
  * - Brand header + `"TTPU mulki"` green badge
- * - Public asset summary card (`TTPU-IT-000142`, `Noutbuk Lenovo ThinkPad T14 Gen 4`, category & building/room)
- * - Contact box (`"Topib olgan bo'lsangiz, iltimos, xo'jalik bo'limiga xabar bering:"`, `+998 71 246-70-82`)
- * - `"Xo'jalik bo'limiga qo'ng'iroq"` primary button + `"Xodim sifatida kirish"` secondary button
+ * - Live QR scanner + manual code lookup backed by `GET /api/v1/public/items/{id}`
+ * - Public asset summary card + facilities contact box + Call & Staff Login actions
  */
 @Composable
 fun PublicQrScreen(
+    state: PublicQrUiState = PublicQrUiState(),
+    cameraAllowed: Boolean = false,
+    onCameraCode: (String) -> Unit = {},
+    onQueryChanged: (String) -> Unit = {},
+    onSubmitQuery: () -> Unit = {},
+    onClear: () -> Unit = {},
     onStaffLogin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val status = InventarThemeExtras.status
-    val supportPhone = "+998 71 246-70-82"
+    val item = state.item
+    val supportPhone = item?.contactPhone ?: PublicItem.DEFAULT_SUPPORT_PHONE
 
     Scaffold(
         modifier = modifier,
@@ -609,33 +653,109 @@ fun PublicQrScreen(
                 )
             }
 
-            // Asset summary card
-            InventarCard(contentPadding = PaddingValues(Spacing.s200)) {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s150)) {
-                    Text(
-                        text = "TTPU-IT-000142",
-                        style = InventoryNumberStyle,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = "Noutbuk Lenovo ThinkPad T14 Gen 4",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    PublicKeyValueRow(
-                        label = stringResource(R.string.card_category),
-                        value = "Kompyuter texnikasi",
-                    )
-                    PublicKeyValueRow(
-                        label = stringResource(R.string.card_room),
-                        value = "B-bino · 204-xona",
-                    )
-                    PublicKeyValueRow(
-                        label = stringResource(R.string.card_department),
-                        value = "Axborot texnologiyalari markazi",
+            if (item == null) {
+                if (cameraAllowed) {
+                    CameraScanner(
+                        torchOn = false,
+                        onCode = onCameraCode,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp)
+                            .clip(RoundedCornerShape(Radius.r16)),
                     )
                 }
+
+                InventarCard(contentPadding = PaddingValues(Spacing.s200)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s150)) {
+                        Text(
+                            text = stringResource(R.string.public_qr_scan_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        OutlinedTextField(
+                            value = state.query,
+                            onValueChange = onQueryChanged,
+                            label = { Text(stringResource(R.string.public_qr_input_label)) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(Radius.r8),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { onSubmitQuery() }),
+                            modifier = Modifier.fillMaxWidth().testTag("publicQrInput"),
+                        )
+                        InventarPrimaryButton(
+                            text = stringResource(R.string.public_qr_check_btn),
+                            onClick = onSubmitQuery,
+                            enabled = state.query.isNotBlank() && !state.loading,
+                            modifier = Modifier.fillMaxWidth(),
+                            testTag = "publicQrCheck",
+                        )
+                        if (state.loading) {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(Modifier.size(24.dp))
+                            }
+                        }
+                        if (state.foreignCode) {
+                            Text(
+                                text = stringResource(R.string.scan_rejected),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.testTag("publicQrForeign"),
+                            )
+                        }
+                        state.error?.let { err ->
+                            Text(
+                                text = err.text(),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.testTag("publicQrError"),
+                            )
+                        }
+                    }
+                }
+            } else {
+                // Public asset summary card from GET /api/v1/public/items/{id}
+                InventarCard(
+                    modifier = Modifier.fillMaxWidth().testTag("publicQrCard"),
+                    contentPadding = PaddingValues(Spacing.s200),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s150)) {
+                        Text(
+                            text = item.inventoryNumber,
+                            style = InventoryNumberStyle,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = item.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        PublicKeyValueRow(
+                            label = stringResource(R.string.card_category),
+                            value = item.category,
+                        )
+                        item.location?.let { loc ->
+                            PublicKeyValueRow(
+                                label = stringResource(R.string.card_room),
+                                value = loc,
+                            )
+                        }
+                        item.department?.let { dept ->
+                            PublicKeyValueRow(
+                                label = stringResource(R.string.card_department),
+                                value = dept,
+                            )
+                        }
+                    }
+                }
+
+                InventarSecondaryButton(
+                    text = stringResource(R.string.public_qr_scan_another),
+                    onClick = onClear,
+                    leadingIcon = R.drawable.ic_tab_scan,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "publicQrScanAnother",
+                )
             }
 
             // Found item contact card
@@ -651,7 +771,7 @@ fun PublicQrScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "$supportPhone · B-bino, 105-xona",
+                        text = listOfNotNull(supportPhone, item?.contactRoom).joinToString(" · "),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,

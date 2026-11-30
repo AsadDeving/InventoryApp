@@ -104,6 +104,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CurrentUser' }
         '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/public/items/{id}:
+    get:
+      operationId: getPublicItem
+      summary: Unauthenticated public asset summary for QR lookup (Figma 16:1364, FT-8.7)
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Public asset summary (no financial values or personal data)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicItem' }
+        '404': { $ref: '#/components/responses/Problem' }
   /api/v1/items/{id}:
     get:
       operationId: getItem
@@ -914,6 +928,18 @@ components:
               roomName: { type: string }
               condition: { $ref: '#/components/schemas/TechCondition' }
               scannedAt: { type: string, format: date-time }
+    PublicItem:
+      type: object
+      required: [id, inventoryNumber, name, category]
+      properties:
+        id: { type: string }
+        inventoryNumber: { type: string }
+        name: { type: string }
+        category: { type: string }
+        location: { type: [string, 'null'] }
+        department: { type: [string, 'null'] }
+        contactPhone: { type: string, default: '+998 71 246-70-82' }
+        contactRoom: { type: [string, 'null'] }
     Problem:
       type: object
       required: [status, title]

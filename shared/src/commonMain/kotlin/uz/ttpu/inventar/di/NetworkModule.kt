@@ -30,9 +30,11 @@ import uz.ttpu.inventar.data.repository.FaultRepositoryImpl
 import uz.ttpu.inventar.domain.fault.FaultRepository
 import uz.ttpu.inventar.data.repository.InitialLabelingRepositoryImpl
 import uz.ttpu.inventar.data.repository.ItemRepositoryImpl
+import uz.ttpu.inventar.data.repository.PublicItemRepositoryImpl
 import uz.ttpu.inventar.data.repository.LabelRepositoryImpl
 import uz.ttpu.inventar.data.repository.MovementRepositoryImpl
 import uz.ttpu.inventar.domain.item.ItemRepository
+import uz.ttpu.inventar.domain.item.PublicItemRepository
 import uz.ttpu.inventar.domain.label.LabelRepository
 import uz.ttpu.inventar.domain.labeling.InitialLabelingRepository
 import uz.ttpu.inventar.domain.movement.MovementRepository
@@ -69,6 +71,7 @@ val networkModule = module {
 
     // Data layer: repository implementations bound to the domain interfaces.
     single<ItemRepository> { ItemRepositoryImpl(get()) }
+    single<PublicItemRepository> { PublicItemRepositoryImpl(get()) }
     single<LabelRepository> { LabelRepositoryImpl(get()) }
     single<InitialLabelingRepository> { InitialLabelingRepositoryImpl(get()) }
     single<MovementRepository> { MovementRepositoryImpl(get()) }

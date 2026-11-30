@@ -52,6 +52,7 @@ import uz.ttpu.inventar.domain.settings.UserSettingsRepository
 import uz.ttpu.inventar.presentation.home.HomeViewModel
 import uz.ttpu.inventar.presentation.login.LoginViewModel
 import uz.ttpu.inventar.presentation.profile.ProfileViewModel
+import uz.ttpu.inventar.presentation.publicqr.PublicQrViewModel
 import uz.ttpu.inventar.presentation.root.RootViewModel
 import uz.ttpu.inventar.data.remote.TokenStore
 import uz.ttpu.inventar.platform.currentPlatform
@@ -121,6 +122,7 @@ val sharedModule: Module = module {
     single { SyncScheduler(get(), get(), get(), get(), get(AppScope)).also { it.start() } }
     viewModel { RootViewModel(get()) }
     viewModel { LoginViewModel(get()) }
+    viewModel { PublicQrViewModel(get(), get()) }
 }
 
 /**

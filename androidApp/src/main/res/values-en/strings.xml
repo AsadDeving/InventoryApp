@@ -414,4 +414,8 @@
     <string name="public_qr_found_note">If you found this item, please contact the facilities department:</string>
     <string name="public_qr_call_btn">Call facilities department</string>
     <string name="public_qr_staff_login">Sign in as staff</string>
+    <string name="public_qr_scan_hint">Scan a TTPU asset QR code or enter its ID</string>
+    <string name="public_qr_input_label">QR link or item ID</string>
+    <string name="public_qr_check_btn">Check</string>
+    <string name="public_qr_scan_another">Check another QR</string>
 </resources>
