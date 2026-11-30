@@ -143,7 +143,15 @@ fun CountingRoute(
     }
     BackHandler(enabled = state.step != CountingStep.SESSIONS, onBack = viewModel::back)
     val context = LocalContext.current
-    val cameraAllowed = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    var cameraAllowed by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+    }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { cameraAllowed = it }
+    LaunchedEffect(state.step) {
+        if (state.step != CountingStep.SESSIONS && !cameraAllowed) {
+            cameraPermission.launch(Manifest.permission.CAMERA)
+        }
+    }
     val photo = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp: Bitmap? ->
         viewModel.onPhoto(bmp?.let { ByteArrayOutputStream().apply { it.compress(Bitmap.CompressFormat.JPEG, 85, this) }.toByteArray() })
     }

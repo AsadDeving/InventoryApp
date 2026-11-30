@@ -121,6 +121,7 @@ class IosScreenScope : ViewModelStoreOwner {
     fun conflicts(): uz.ttpu.inventar.presentation.counting.ConflictsViewModel = provider[uz.ttpu.inventar.presentation.counting.ConflictsViewModel::class]
     fun reprint(): uz.ttpu.inventar.presentation.label.ReprintViewModel = provider[uz.ttpu.inventar.presentation.label.ReprintViewModel::class]
     fun writeOff(): uz.ttpu.inventar.presentation.writeoff.WriteOffViewModel = provider[uz.ttpu.inventar.presentation.writeoff.WriteOffViewModel::class]
+    fun profile(): uz.ttpu.inventar.presentation.profile.ProfileViewModel = provider[uz.ttpu.inventar.presentation.profile.ProfileViewModel::class]
 
     fun clear() = viewModelStore.clear()
 }

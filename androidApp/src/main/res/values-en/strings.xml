@@ -363,6 +363,7 @@
 
     <string name="transfer_title_figma">Transfer application</string>
     <string name="transfer_step_1_of_2">Step 1 / 2</string>
+    <string name="transfer_step_progress">Step %1$d / %2$d</string>
     <string name="transfer_new_room">New room</string>
     <string name="transfer_new_mjsh">New responsible person</string>
     <string name="transfer_mjsh_hint">The new responsible person will confirm via E-IMZO or one-time code</string>
@@ -373,7 +374,7 @@
     <string name="fault_warranty_banner">Warranty valid until %1$s</string>
     <string name="fault_warranty_sub">Free warranty repair · Technical service will be notified</string>
     <string name="fault_description_label">Description</string>
-    <string name="fault_description_hint">At least 10 characters. Adding a photo speeds up resolution</string>
+    <string name="fault_description_hint">At least 5 characters. Adding a photo speeds up resolution</string>
     <string name="fault_photos_label">Photos (up to 3)</string>
     <string name="fault_photo_add">Add</string>
     <string name="fault_submit_service">Send to technical service</string>
@@ -396,6 +397,17 @@
     <string name="pin_use_credentials">Sign in with username and password</string>
     <string name="pin_timeout_hint">PIN will be requested again after %1$d minutes of inactivity</string>
     <string name="pin_open_quick">Sign in with PIN</string>
+    <string name="pin_wrong_error">Incorrect PIN. Please try again.</string>
+    <string name="pin_requires_login">Sign in with username and password first.</string>
+    <string name="pin_biometric_title">Biometric unlock</string>
+    <string name="pin_biometric_subtitle">Unlock Raqamli Inventar</string>
+    <string name="pin_biometric_unavailable">Biometrics are not configured on this device.</string>
+    <string name="pin_biometric_failed">Biometric authentication failed.</string>
+    <string name="profile_change_pin">Change PIN code</string>
+    <string name="profile_lock_now">Lock app now</string>
+    <string name="profile_pin_dialog_title">New 4-digit PIN</string>
+    <string name="profile_pin_dialog_label">Enter 4 digits</string>
+    <string name="profile_pin_saved">PIN updated</string>
 
     <string name="public_qr_open">Public QR view</string>
     <string name="public_qr_badge">TTPU Property</string>

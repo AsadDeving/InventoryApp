@@ -100,6 +100,6 @@ class SigningFlowTest {
         wait { it.lastDone != null }
         assertTrue(vm.state.value.pending.isEmpty())
         assertFalse(vm.state.value.busy)
-        assertEquals(null, vm.state.value.error as AppError?)
+        assertEquals(null, vm.state.value.error)
     }
 }

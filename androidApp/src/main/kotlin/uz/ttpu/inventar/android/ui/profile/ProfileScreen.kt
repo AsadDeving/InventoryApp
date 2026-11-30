@@ -15,12 +15,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +66,8 @@ data class ProfileActions(
     val onToggleEmail: (Boolean) -> Unit = {},
     val onTogglePin: (Boolean) -> Unit = {},
     val onToggleBiometric: (Boolean) -> Unit = {},
+    val onChangePin: (String) -> Unit = {},
+    val onLockNow: () -> Unit = {},
     val onRefreshOffline: () -> Unit = {},
 )
 
@@ -85,6 +96,7 @@ private fun Language.label(): Int = when (this) {
 fun ProfileRoute(
     user: User,
     onLogout: () -> Unit,
+    onLockNow: () -> Unit = {},
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -98,6 +110,8 @@ fun ProfileRoute(
             onToggleEmail = viewModel::onToggleEmail,
             onTogglePin = viewModel::onTogglePin,
             onToggleBiometric = viewModel::onToggleBiometric,
+            onChangePin = viewModel::onChangePin,
+            onLockNow = onLockNow,
             onRefreshOffline = viewModel::onRefreshOfflineCache,
         ),
     )
@@ -291,6 +305,87 @@ fun ProfileScreen(
                         onCheckedChange = actions.onToggleBiometric,
                         testTag = "toggle_biometric",
                     )
+                    if (state.settings.pinEnabled) {
+                        var showPinDialog by rememberSaveable { mutableStateOf(false) }
+                        var newPin by rememberSaveable { mutableStateOf("") }
+                        var pinSaved by rememberSaveable { mutableStateOf(false) }
+
+                        if (showPinDialog) {
+                            AlertDialog(
+                                onDismissRequest = {
+                                    showPinDialog = false
+                                    newPin = ""
+                                },
+                                title = { Text(stringResource(R.string.profile_pin_dialog_title)) },
+                                text = {
+                                    OutlinedTextField(
+                                        value = newPin,
+                                        onValueChange = { value ->
+                                            val digits = value.filter { it.isDigit() }.take(4)
+                                            newPin = digits
+                                        },
+                                        label = { Text(stringResource(R.string.profile_pin_dialog_label)) },
+                                        singleLine = true,
+                                        visualTransformation = PasswordVisualTransformation(),
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                                        modifier = Modifier.fillMaxWidth().testTag("newPinInput"),
+                                    )
+                                },
+                                confirmButton = {
+                                    TextButton(
+                                        enabled = newPin.length == 4,
+                                        onClick = {
+                                            actions.onChangePin(newPin)
+                                            showPinDialog = false
+                                            newPin = ""
+                                            pinSaved = true
+                                        },
+                                    ) {
+                                        Text(stringResource(R.string.count_save))
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = {
+                                        showPinDialog = false
+                                        newPin = ""
+                                    }) {
+                                        Text(stringResource(R.string.il_cancel))
+                                    }
+                                },
+                            )
+                        }
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.s100),
+                        ) {
+                            InventarSecondaryButton(
+                                text = stringResource(R.string.profile_change_pin),
+                                onClick = {
+                                    pinSaved = false
+                                    showPinDialog = true
+                                },
+                                height = 40.dp,
+                                modifier = Modifier.weight(1f),
+                                testTag = "changePinBtn",
+                            )
+                            InventarSecondaryButton(
+                                text = stringResource(R.string.profile_lock_now),
+                                onClick = actions.onLockNow,
+                                height = 40.dp,
+                                modifier = Modifier.weight(1f),
+                                testTag = "lockNowBtn",
+                            )
+                        }
+                        if (pinSaved) {
+                            Text(
+                                text = stringResource(R.string.profile_pin_saved),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = status.onSuccessContainer,
+                            )
+                        }
+                    }
                 }
             }
 

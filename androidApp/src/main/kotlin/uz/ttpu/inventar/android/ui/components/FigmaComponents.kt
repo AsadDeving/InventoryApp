@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -332,7 +333,7 @@ fun InventarTopBar(
                     verticalAlignment = Alignment.CenterVertically,
                     content = trailing,
                 )
-            } else if (onNotificationClick != null) {
+            } else if (showBell && onNotificationClick != null) {
                 IconButton(
                     onClick = onNotificationClick,
                     modifier = Modifier
@@ -484,7 +485,7 @@ fun InventarToggleRow(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Radius.r8))
-            .clickable(role = Role.Switch) { onCheckedChange(!checked) }
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .padding(vertical = Spacing.s60),
         verticalAlignment = Alignment.CenterVertically,

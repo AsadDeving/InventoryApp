@@ -80,6 +80,13 @@ class IssueViewModel(
     private var searchJob: Job? = null
     private var clientId: String? = null
 
+    /** Pre-selects an item when transfer/issue is opened directly from an Item Card. */
+    fun preloadItem(itemId: String) {
+        val current = _state.value
+        if (current.loading || current.item?.id == itemId || current.step != IssueStep.SCAN_ITEM) return
+        loadItem(itemId)
+    }
+
     fun onCameraCode(text: String) {
         if (!debouncer.isRepeat(text)) onScan(RawScan(text, ScanSource.CAMERA))
     }

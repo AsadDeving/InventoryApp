@@ -364,6 +364,7 @@
 
     <string name="transfer_title_figma">Ko\'chirish arizasi</string>
     <string name="transfer_step_1_of_2">1 / 2 qadam</string>
+    <string name="transfer_step_progress">%1$d / %2$d qadam</string>
     <string name="transfer_new_room">Yangi xona</string>
     <string name="transfer_new_mjsh">Yangi MJSh</string>
     <string name="transfer_mjsh_hint">Yangi MJSh ERI yoki bir martalik kod bilan tasdiqlaydi</string>
@@ -374,7 +375,7 @@
     <string name="fault_warranty_banner">Kafolat %1$s gacha amal qiladi</string>
     <string name="fault_warranty_sub">Bepul kafolat ta\'miri · Texnik xizmat ogohlantiriladi</string>
     <string name="fault_description_label">Tavsif</string>
-    <string name="fault_description_hint">Kamida 10 belgi. Rasm qo\'shsangiz tezroq hal qilinadi</string>
+    <string name="fault_description_hint">Kamida 5 belgi. Rasm qo\'shsangiz tezroq hal qilinadi</string>
     <string name="fault_photos_label">Rasmlar (3 tagacha)</string>
     <string name="fault_photo_add">Qo\'shish</string>
     <string name="fault_submit_service">Texnik xizmatga yuborish</string>
@@ -397,6 +398,17 @@
     <string name="pin_use_credentials">Login va parol bilan kirish</string>
     <string name="pin_timeout_hint">Ilova %1$d daqiqa ishlatilmasa qayta PIN so\'raladi</string>
     <string name="pin_open_quick">PIN bilan kirish</string>
+    <string name="pin_wrong_error">PIN-kod noto\'g\'ri. Qaytadan urining.</string>
+    <string name="pin_requires_login">Tezkor kirish uchun avval login va parol bilan kiring.</string>
+    <string name="pin_biometric_title">Barmoq izi bilan tasdiqlash</string>
+    <string name="pin_biometric_subtitle">Raqamli Inventar ilovasini ochish</string>
+    <string name="pin_biometric_unavailable">Bu qurilmada biometrik kirish sozlanmagan.</string>
+    <string name="pin_biometric_failed">Biometrik tasdiqlash amalga oshmadi.</string>
+    <string name="profile_change_pin">PIN-kodni o\'zgartirish</string>
+    <string name="profile_lock_now">Ilovani qulflash</string>
+    <string name="profile_pin_dialog_title">Yangi 4 raqamli PIN-kod</string>
+    <string name="profile_pin_dialog_label">4 ta raqam kiriting</string>
+    <string name="profile_pin_saved">PIN-kod yangilandi</string>
 
     <string name="public_qr_open">Ommaviy QR tekshirish</string>
     <string name="public_qr_badge">TTPU mulki</string>

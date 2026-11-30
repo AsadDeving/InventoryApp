@@ -118,9 +118,13 @@ fun LoginScreen(
 
     when (subScreen) {
         AuthSubScreen.PIN -> {
+            val requiresLoginMsg = stringResource(R.string.pin_requires_login)
+            var infoError by rememberSaveable { mutableStateOf<String?>(requiresLoginMsg) }
             PinLockScreen(
                 onSwitchToCredentials = { subScreen = AuthSubScreen.LOGIN },
-                onPinVerified = { subScreen = AuthSubScreen.LOGIN },
+                onPinSubmitted = { infoError = requiresLoginMsg },
+                onBiometricClick = { infoError = requiresLoginMsg },
+                errorMessage = infoError,
                 modifier = modifier,
             )
             return
@@ -361,16 +365,23 @@ private fun TwoFactorStep(state: LoginUiState, actions: LoginActions) {
 @Composable
 fun PinLockScreen(
     onSwitchToCredentials: () -> Unit,
-    onPinVerified: (String) -> Unit = {},
+    onPinSubmitted: (String) -> Unit = {},
+    onBiometricClick: () -> Unit = {},
+    timeoutMinutes: Int = 30,
+    biometricEnabled: Boolean = true,
+    errorMessage: String? = null,
     modifier: Modifier = Modifier,
 ) {
     var pin by rememberSaveable { mutableStateOf("") }
 
     fun appendDigit(digit: String) {
         if (pin.length < 4) {
-            pin += digit
-            if (pin.length == 4) {
-                onPinVerified(pin)
+            val next = pin + digit
+            if (next.length == 4) {
+                pin = ""
+                onPinSubmitted(next)
+            } else {
+                pin = next
             }
         }
     }
@@ -434,6 +445,18 @@ fun PinLockScreen(
                 }
             }
 
+            if (!errorMessage.isNullOrBlank()) {
+                Text(
+                    text = errorMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .testTag("pinError")
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+
             Spacer(Modifier.height(Spacing.s100))
 
             // 3x4 PIN Keypad
@@ -450,6 +473,7 @@ fun PinLockScreen(
                 rows.forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s250)) {
                         row.forEach { key ->
+                            val enabled = key != "BIO" || biometricEnabled
                             Surface(
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.surface,
@@ -457,9 +481,9 @@ fun PinLockScreen(
                                     .size(68.dp)
                                     .clip(CircleShape)
                                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                                    .clickable {
+                                    .clickable(enabled = enabled) {
                                         when (key) {
-                                            "BIO" -> onPinVerified("BIOMETRIC")
+                                            "BIO" -> onBiometricClick()
                                             "DEL" -> if (pin.isNotEmpty()) pin = pin.dropLast(1)
                                             else -> appendDigit(key)
                                         }
@@ -471,7 +495,7 @@ fun PinLockScreen(
                                         "BIO" -> Icon(
                                             painter = painterResource(R.drawable.ic_fingerprint),
                                             contentDescription = stringResource(R.string.pin_biometric_btn),
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = if (biometricEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                             modifier = Modifier.size(26.dp),
                                         )
                                         "DEL" -> Text(
@@ -495,13 +519,15 @@ fun PinLockScreen(
 
             Spacer(Modifier.height(Spacing.s100))
 
-            InventarSecondaryButton(
-                text = stringResource(R.string.pin_biometric_btn),
-                onClick = { onPinVerified("BIOMETRIC") },
-                leadingIcon = R.drawable.ic_fingerprint,
-                modifier = Modifier.fillMaxWidth(),
-                testTag = "pinBiometricBtn",
-            )
+            if (biometricEnabled) {
+                InventarSecondaryButton(
+                    text = stringResource(R.string.pin_biometric_btn),
+                    onClick = onBiometricClick,
+                    leadingIcon = R.drawable.ic_fingerprint,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "pinBiometricBtn",
+                )
+            }
 
             TextButton(
                 onClick = onSwitchToCredentials,
@@ -515,7 +541,7 @@ fun PinLockScreen(
             }
 
             Text(
-                text = stringResource(R.string.pin_timeout_hint, 30),
+                text = stringResource(R.string.pin_timeout_hint, timeoutMinutes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

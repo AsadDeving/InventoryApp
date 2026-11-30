@@ -54,6 +54,11 @@ class ProfileViewModel(
     fun onToggleEmail(enabled: Boolean) = settingsRepository.setNotifyEmail(enabled)
     fun onTogglePin(enabled: Boolean) = settingsRepository.setPinEnabled(enabled)
     fun onToggleBiometric(enabled: Boolean) = settingsRepository.setBiometricEnabled(enabled)
+    fun onChangePin(pin: String) {
+        if (pin.length == 4 && pin.all { it.isDigit() }) {
+            settingsRepository.setPinCode(pin)
+        }
+    }
 
     fun onRefreshOfflineCache() {
         viewModelScope.launch {

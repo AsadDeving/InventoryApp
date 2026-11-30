@@ -3,6 +3,8 @@ package uz.ttpu.inventar.android.ui.movement
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +31,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,14 +93,25 @@ data class IssueActions(
 fun IssueRoute(
     onBack: () -> Unit,
     kind: MovementKind = MovementKind.ISSUE,
-    viewModel: IssueViewModel = koinViewModel(key = kind.name) { parametersOf(kind) },
+    initialItemId: String? = null,
+    viewModel: IssueViewModel = koinViewModel(key = "${kind.name}-${initialItemId.orEmpty()}") { parametersOf(kind) },
     scanner: AndroidScanner = koinInject(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(initialItemId) {
+        if (initialItemId != null) viewModel.preloadItem(initialItemId)
+    }
     TerminalScanEffect(scanner)
     HardwareScansEffect(scanner, viewModel::onScan)
     BackHandler(onBack = onBack)
-    val camera = ContextCompat.checkSelfPermission(LocalContext.current, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    val context = LocalContext.current
+    var camera by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+    }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { camera = it }
+    LaunchedEffect(Unit) {
+        if (!camera) cameraPermission.launch(Manifest.permission.CAMERA)
+    }
     IssueScreen(
         state = state,
         showCamera = camera,
@@ -124,9 +141,16 @@ fun IssueScreen(state: IssueUiState, actions: IssueActions, showCamera: Boolean 
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
+        val stepNumber = when (state.step) {
+            IssueStep.SCAN_ITEM -> 1
+            IssueStep.SCAN_ROOM -> 2
+            IssueStep.PICK_RECIPIENT -> 3
+            IssueStep.CONFIRM, IssueStep.SENDING -> 4
+            IssueStep.DONE -> null
+        }
         InventarDetailTopBar(
             title = stringResource(titleRes),
-            subtitle = stringResource(R.string.transfer_step_1_of_2),
+            subtitle = stepNumber?.let { stringResource(R.string.transfer_step_progress, it, 4) },
             onBack = actions.onBack,
         )
 

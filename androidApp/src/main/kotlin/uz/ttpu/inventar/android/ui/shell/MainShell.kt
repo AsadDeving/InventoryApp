@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +43,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import uz.ttpu.inventar.android.R
 import uz.ttpu.inventar.android.ui.approval.TasksRoute
 import uz.ttpu.inventar.android.ui.counting.CountingRoute
+import uz.ttpu.inventar.android.ui.fault.FaultReportRoute
 import uz.ttpu.inventar.android.ui.gate.GateRoute
 import uz.ttpu.inventar.android.ui.home.HomeRoute
 import uz.ttpu.inventar.android.ui.item.ItemCardScreen
@@ -52,6 +54,7 @@ import uz.ttpu.inventar.android.ui.profile.ProfileRoute
 import uz.ttpu.inventar.android.ui.property.MyPropertyRoute
 import uz.ttpu.inventar.android.ui.scan.ScanRoute
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
+import uz.ttpu.inventar.android.ui.writeoff.WriteOffRoute
 import uz.ttpu.inventar.domain.auth.Role
 import uz.ttpu.inventar.domain.auth.User
 import uz.ttpu.inventar.domain.movement.MovementKind
@@ -83,6 +86,8 @@ private enum class ShellSubRoute {
     TRANSFER,
     COUNTING_OVERLAY,
     GATE_OVERLAY,
+    MY_PROPERTY_OVERLAY,
+    SCAN_OVERLAY,
 }
 
 /** Logged-in app: bottom navigation whose tabs depend on the user's roles (K1.4). */
@@ -91,6 +96,7 @@ fun MainShell(
     user: User,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    onLockNow: () -> Unit = {},
     shellViewModel: ShellViewModel = koinViewModel(),
 ) {
     val tabs = remember(user.roles) { tabsFor(user.roles) }
@@ -177,6 +183,17 @@ fun MainShell(
                     BackHandler { subRoute = ShellSubRoute.NONE }
                     GateRoute()
                 }
+                ShellSubRoute.MY_PROPERTY_OVERLAY -> {
+                    BackHandler { subRoute = ShellSubRoute.NONE }
+                    MyPropertyRoute(onOpenTasks = {
+                        subRoute = ShellSubRoute.NONE
+                        selectedName = MainTab.TASKS.name
+                    })
+                }
+                ShellSubRoute.SCAN_OVERLAY -> {
+                    BackHandler { subRoute = ShellSubRoute.NONE }
+                    ScanRoute()
+                }
                 ShellSubRoute.NONE -> when (selected) {
                     MainTab.HOME -> HomeRoute(
                         user = user,
@@ -185,9 +202,9 @@ fun MainShell(
                         onOpenIssue = { subRoute = ShellSubRoute.ISSUE },
                         onOpenTransfer = { subRoute = ShellSubRoute.TRANSFER },
                         onOpenGate = { openTabOrOverlay(MainTab.GATE, ShellSubRoute.GATE_OVERLAY) },
-                        onOpenMyProperty = { openTabOrOverlay(MainTab.MY_PROPERTY, ShellSubRoute.NONE) },
-                        onOpenScan = { openTabOrOverlay(MainTab.SCAN, ShellSubRoute.NONE) },
-                        onOpenFault = { openTabOrOverlay(MainTab.MY_PROPERTY, ShellSubRoute.NONE) },
+                        onOpenMyProperty = { openTabOrOverlay(MainTab.MY_PROPERTY, ShellSubRoute.MY_PROPERTY_OVERLAY) },
+                        onOpenScan = { openTabOrOverlay(MainTab.SCAN, ShellSubRoute.SCAN_OVERLAY) },
+                        onOpenFault = { openTabOrOverlay(MainTab.MY_PROPERTY, ShellSubRoute.MY_PROPERTY_OVERLAY) },
                         onOpenCounting = { openTabOrOverlay(MainTab.COUNTING, ShellSubRoute.COUNTING_OVERLAY) },
                         onOpenTasks = { openTabOrOverlay(MainTab.TASKS, ShellSubRoute.NONE) },
                     )
@@ -196,9 +213,12 @@ fun MainShell(
                     MainTab.GATE -> GateRoute()
                     MainTab.COUNTING -> CountingRoute(openSessionId = pushSessionId, onSessionOpened = { pushSessionId = null })
                     MainTab.TASKS -> TasksRoute(
-                        onOpenCounting = { openTabOrOverlay(MainTab.COUNTING, ShellSubRoute.COUNTING_OVERLAY) },
+                        onOpenCounting = { sessionId ->
+                            if (sessionId != null) pushSessionId = sessionId
+                            openTabOrOverlay(MainTab.COUNTING, ShellSubRoute.COUNTING_OVERLAY)
+                        },
                     )
-                    MainTab.PROFILE -> ProfileRoute(user = user, onLogout = onLogout)
+                    MainTab.PROFILE -> ProfileRoute(user = user, onLogout = onLogout, onLockNow = onLockNow)
                 }
             }
         }
@@ -209,9 +229,29 @@ fun MainShell(
 @Composable
 private fun PushItemCard(itemId: String, onClose: () -> Unit, viewModel: ItemCardViewModel = koinViewModel()) {
     val card by viewModel.state.collectAsStateWithLifecycle()
+    var faultItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    var writeOffItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    var transferItemId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(itemId) { viewModel.open(ScanTarget.Item(itemId)) }
-    BackHandler(onBack = onClose)
-    ItemCardScreen(card, onBack = { viewModel.close(); onClose() }, onChoose = viewModel::choose, onRetry = viewModel::retry)
+    Box(Modifier.fillMaxSize().statusBarsPadding()) {
+        when {
+            writeOffItemId != null -> WriteOffRoute(itemId = writeOffItemId!!, onBack = { writeOffItemId = null })
+            faultItemId != null -> FaultReportRoute(itemId = faultItemId!!, onBack = { faultItemId = null })
+            transferItemId != null -> IssueRoute(kind = MovementKind.TRANSFER, initialItemId = transferItemId, onBack = { transferItemId = null })
+            else -> {
+                BackHandler(onBack = onClose)
+                ItemCardScreen(
+                    state = card,
+                    onBack = { viewModel.close(); onClose() },
+                    onChoose = viewModel::choose,
+                    onRetry = viewModel::retry,
+                    onReportFault = { faultItemId = it },
+                    onWriteOff = { writeOffItemId = it },
+                    onTransfer = { transferItemId = it },
+                )
+            }
+        }
+    }
 }
 
 /** Android 13+: ask once for notification permission after login (K3.6). Denial is fine: Tasks still lists everything. */

@@ -153,6 +153,15 @@ class IssueAndAcceptanceTest {
     }
 
     @Test
+    fun transferPreloadsItemDirectlyIntoRoomStep() = runTest {
+        itemStatus = "IN_USE"
+        val vm = IssueViewModel(MovementKind.TRANSFER, ItemRepositoryImpl(ItemApi(client)), MovementRepositoryImpl(MovementApi(client)), parser, feedback)
+        vm.preloadItem("A1")
+        val loaded = vm.state.first { it.step == IssueStep.SCAN_ROOM }
+        assertEquals("A1", loaded.item?.id)
+    }
+
+    @Test
     fun exceptionNeedsANote() {
         val s = IssueUiState(isException = true, exceptionNote = "ok")
         assertFalse(s.basis.isValid)

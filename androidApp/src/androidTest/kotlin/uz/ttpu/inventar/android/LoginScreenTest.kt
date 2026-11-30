@@ -10,6 +10,7 @@ import org.junit.Rule
 import org.junit.Test
 import uz.ttpu.inventar.android.ui.login.LoginActions
 import uz.ttpu.inventar.android.ui.login.LoginScreen
+import uz.ttpu.inventar.android.ui.login.PinLockScreen
 import uz.ttpu.inventar.android.ui.theme.InventarTheme
 import uz.ttpu.inventar.core.AppError
 import uz.ttpu.inventar.presentation.login.LoginUiState
@@ -37,5 +38,25 @@ class LoginScreenTest {
         }
         compose.onNodeWithTag("loginSubmit").assertIsNotEnabled()
         compose.onNodeWithTag("loginError").assertExists()
+    }
+
+    @Test
+    fun pinLockSubmitsFourDigitsAndDisplaysError() {
+        var submitted: String? = null
+        compose.setContent {
+            InventarTheme {
+                PinLockScreen(
+                    onSwitchToCredentials = {},
+                    onPinSubmitted = { submitted = it },
+                    errorMessage = "Incorrect PIN",
+                )
+            }
+        }
+        compose.onNodeWithTag("pinError").assertExists()
+        compose.onNodeWithTag("pinKey_1").performClick()
+        compose.onNodeWithTag("pinKey_2").performClick()
+        compose.onNodeWithTag("pinKey_3").performClick()
+        compose.onNodeWithTag("pinKey_4").performClick()
+        assertEquals("1234", submitted)
     }
 }

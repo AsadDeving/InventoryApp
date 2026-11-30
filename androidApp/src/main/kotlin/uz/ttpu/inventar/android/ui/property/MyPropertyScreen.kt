@@ -28,6 +28,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
@@ -45,16 +48,20 @@ import uz.ttpu.inventar.android.ui.components.InventarCard
 import uz.ttpu.inventar.android.ui.components.InventarPrimaryButton
 import uz.ttpu.inventar.android.ui.components.InventarSecondaryButton
 import uz.ttpu.inventar.android.ui.components.InventarTopBar
+import uz.ttpu.inventar.android.ui.fault.FaultReportRoute
 import uz.ttpu.inventar.android.ui.item.ItemCardScreen
 import uz.ttpu.inventar.android.ui.item.StatusChip
 import uz.ttpu.inventar.android.ui.item.label
+import uz.ttpu.inventar.android.ui.movement.IssueRoute
 import uz.ttpu.inventar.android.ui.text
 import uz.ttpu.inventar.android.ui.theme.InventarThemeExtras
 import uz.ttpu.inventar.android.ui.theme.InventoryNumberStyle
 import uz.ttpu.inventar.android.ui.theme.Radius
 import uz.ttpu.inventar.android.ui.theme.Spacing
+import uz.ttpu.inventar.android.ui.writeoff.WriteOffRoute
 import uz.ttpu.inventar.domain.item.AccountStatus
 import uz.ttpu.inventar.domain.item.ItemSummary
+import uz.ttpu.inventar.domain.movement.MovementKind
 import uz.ttpu.inventar.domain.scan.ScanTarget
 import uz.ttpu.inventar.presentation.item.ItemCardUiState
 import uz.ttpu.inventar.presentation.item.ItemCardViewModel
@@ -78,9 +85,33 @@ fun MyPropertyRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val card by cardViewModel.state.collectAsStateWithLifecycle()
+    var faultItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    var writeOffItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    var transferItemId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    writeOffItemId?.let { id ->
+        WriteOffRoute(itemId = id, onBack = { writeOffItemId = null })
+        return
+    }
+    faultItemId?.let { id ->
+        FaultReportRoute(itemId = id, onBack = { faultItemId = null })
+        return
+    }
+    transferItemId?.let { id ->
+        IssueRoute(kind = MovementKind.TRANSFER, initialItemId = id, onBack = { transferItemId = null })
+        return
+    }
     if (card != ItemCardUiState.Idle) {
         BackHandler(onBack = cardViewModel::close)
-        ItemCardScreen(card, onBack = cardViewModel::close, onChoose = cardViewModel::choose, onRetry = cardViewModel::retry)
+        ItemCardScreen(
+            state = card,
+            onBack = cardViewModel::close,
+            onChoose = cardViewModel::choose,
+            onRetry = cardViewModel::retry,
+            onReportFault = { faultItemId = it },
+            onWriteOff = { writeOffItemId = it },
+            onTransfer = { transferItemId = it },
+        )
         return
     }
     MyPropertyScreen(

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,7 +53,7 @@ private enum class TasksSegment { APPROVALS, COUNTING, REPAIR }
  */
 @Composable
 fun TasksRoute(
-    onOpenCounting: () -> Unit = {},
+    onOpenCounting: (String?) -> Unit = {},
     acceptances: AcceptanceViewModel = koinViewModel(),
     approvals: ApprovalsViewModel = koinViewModel(),
     counting: CountingViewModel = koinViewModel(),
@@ -142,6 +144,7 @@ fun TasksRoute(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
                         .padding(horizontal = Spacing.s250, vertical = Spacing.s100),
                     verticalArrangement = Arrangement.spacedBy(Spacing.s100),
                 ) {
@@ -154,10 +157,7 @@ fun TasksRoute(
                     } else {
                         countState.sessions.forEach { session ->
                             InventarCard(
-                                onClick = {
-                                    counting.openSession(session)
-                                    onOpenCounting()
-                                },
+                                onClick = { onOpenCounting(session.id) },
                                 modifier = Modifier.fillMaxWidth(),
                                 contentPadding = PaddingValues(Spacing.s200),
                             ) {
@@ -190,7 +190,7 @@ fun TasksRoute(
                     countState.rooms.forEach { room ->
                         val ratio = if (room.expected > 0) room.found.toFloat() / room.expected.toFloat() else 0f
                         InventarCard(
-                            onClick = onOpenCounting,
+                            onClick = { onOpenCounting(countState.session?.id) },
                             modifier = Modifier.fillMaxWidth(),
                             contentPadding = PaddingValues(Spacing.s200),
                         ) {

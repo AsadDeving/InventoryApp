@@ -147,9 +147,9 @@ fun HomeScreen(
             // Active inventory counting banner card (Figma 65:5115)
             val session = state.activeSession
             if (session != null || Role.COMMISSION_MEMBER in user.roles) {
-                val totalRooms = state.assignedRooms.size.coerceAtLeast(1)
+                val assignedCount = state.assignedRooms.size
                 val finishedRooms = state.assignedRooms.count { it.finished }
-                val progress = finishedRooms.toFloat() / totalRooms.toFloat()
+                val progress = if (assignedCount > 0) finishedRooms.toFloat() / assignedCount.toFloat() else 0f
 
                 InventarCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -160,7 +160,7 @@ fun HomeScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s100)) {
                         Text(
-                            text = stringResource(R.string.home_active_inventory, state.assignedRooms.size.coerceAtLeast(1)),
+                            text = stringResource(R.string.home_active_inventory, assignedCount),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -169,7 +169,7 @@ fun HomeScreen(
                                 R.string.home_active_inventory_sub,
                                 session?.name ?: stringResource(R.string.tab_counting),
                                 finishedRooms,
-                                state.assignedRooms.size.coerceAtLeast(1),
+                                assignedCount,
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = InventarThemeExtras.status.textSecondary,

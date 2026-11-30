@@ -68,19 +68,14 @@ import uz.ttpu.inventar.android.scan.TerminalScanEffect
 import uz.ttpu.inventar.android.scan.hidKeyCapture
 import uz.ttpu.inventar.android.ui.components.InventarCard
 import uz.ttpu.inventar.android.ui.components.InventarPillBadge
-import uz.ttpu.inventar.android.ui.components.InventarSecondaryButton
-import uz.ttpu.inventar.android.ui.components.InventarSegmentTabs
-import uz.ttpu.inventar.android.ui.components.SegmentTabItem
 import uz.ttpu.inventar.android.ui.fault.FaultReportRoute
 import uz.ttpu.inventar.android.ui.item.ItemCardScreen
-import uz.ttpu.inventar.android.ui.item.label
 import uz.ttpu.inventar.android.ui.movement.IssueRoute
 import uz.ttpu.inventar.android.ui.theme.InventarThemeExtras
 import uz.ttpu.inventar.android.ui.theme.InventoryNumberStyle
 import uz.ttpu.inventar.android.ui.theme.Radius
 import uz.ttpu.inventar.android.ui.theme.Spacing
 import uz.ttpu.inventar.android.ui.writeoff.WriteOffRoute
-import uz.ttpu.inventar.domain.item.TechCondition
 import uz.ttpu.inventar.domain.movement.MovementKind
 import uz.ttpu.inventar.domain.scan.ScanOutcome
 import uz.ttpu.inventar.domain.scan.ScanSource
@@ -136,8 +131,8 @@ fun ScanRoute(
         FaultReportRoute(itemId = id, onBack = { faultItemId = null })
         return
     }
-    transferItemId?.let {
-        IssueRoute(kind = MovementKind.TRANSFER, onBack = { transferItemId = null })
+    transferItemId?.let { id ->
+        IssueRoute(kind = MovementKind.TRANSFER, initialItemId = id, onBack = { transferItemId = null })
         return
     }
     if (card != ItemCardUiState.Idle) {
@@ -413,7 +408,6 @@ private fun ManualNumberBox(value: String, onChange: (String) -> Unit, onSubmit:
 private fun ResultCard(state: ScannerUiState) {
     val outcome = state.last ?: return
     val s = InventarThemeExtras.status
-    var selectedCondition by remember { mutableStateOf(TechCondition.GOOD) }
 
     when (outcome) {
         is ScanOutcome.Accepted -> {
@@ -432,79 +426,44 @@ private fun ResultCard(state: ScannerUiState) {
                 radius = Radius.r16,
                 contentPadding = PaddingValues(Spacing.s200),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s100)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.s100),
-                        verticalAlignment = Alignment.CenterVertically,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s100),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(s.successContainer, CircleShape),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .background(s.successContainer, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_check),
-                                contentDescription = null,
-                                tint = s.onSuccessContainer,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.s25),
-                        ) {
-                            Text(
-                                text = titleText,
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = codeText,
-                                style = InventoryNumberStyle,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        InventarPillBadge(
-                            text = stringResource(R.string.scan_place_badge),
-                            containerColor = s.successContainer,
-                            contentColor = s.onSuccessContainer,
+                        Icon(
+                            painter = painterResource(R.drawable.ic_check),
+                            contentDescription = null,
+                            tint = s.onSuccessContainer,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
-
-                    Text(
-                        text = stringResource(R.string.count_condition),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    InventarSegmentTabs(
-                        items = TechCondition.entries.map { cond ->
-                            SegmentTabItem(cond, stringResource(cond.label()))
-                        },
-                        selected = selectedCondition,
-                        onSelect = { selectedCondition = it },
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.s75),
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.s25),
                     ) {
-                        InventarSecondaryButton(
-                            text = stringResource(R.string.scan_photo_btn),
-                            onClick = {},
-                            leadingIcon = R.drawable.ic_camera,
-                            height = 40.dp,
-                            modifier = Modifier.weight(1f),
+                        Text(
+                            text = titleText,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
-                        InventarSecondaryButton(
-                            text = stringResource(R.string.scan_comment_btn),
-                            onClick = {},
-                            leadingIcon = R.drawable.ic_note,
-                            height = 40.dp,
-                            modifier = Modifier.weight(1f),
+                        Text(
+                            text = codeText,
+                            style = InventoryNumberStyle,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    InventarPillBadge(
+                        text = stringResource(R.string.scan_place_badge),
+                        containerColor = s.successContainer,
+                        contentColor = s.onSuccessContainer,
+                    )
                 }
             }
         }

@@ -85,6 +85,8 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
+    // K1.3 / FT-14.6: real biometric unlock prompt on Android devices.
+    implementation(libs.androidx.biometric)
     // K2.1 camera scanning: CameraX + bundled ML Kit model (works without Google Play services).
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
@@ -113,4 +115,5 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.espresso.core)
 }

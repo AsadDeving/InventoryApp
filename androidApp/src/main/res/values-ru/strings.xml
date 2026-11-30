@@ -375,6 +375,7 @@
 
     <string name="transfer_title_figma">Заявка на перемещение</string>
     <string name="transfer_step_1_of_2">Шаг 1 / 2</string>
+    <string name="transfer_step_progress">Шаг %1$d / %2$d</string>
     <string name="transfer_new_room">Новое помещение</string>
     <string name="transfer_new_mjsh">Новый МОЛ</string>
     <string name="transfer_mjsh_hint">Новый МОЛ подтвердит приём с помощью ЭЦП или одноразового кода</string>
@@ -385,7 +386,7 @@
     <string name="fault_warranty_banner">Гарантия действует до %1$s</string>
     <string name="fault_warranty_sub">Бесплатный гарантийный ремонт · Техслужба будет уведомлена</string>
     <string name="fault_description_label">Описание</string>
-    <string name="fault_description_hint">Минимум 10 символов. С фото проблему решат быстрее</string>
+    <string name="fault_description_hint">Минимум 5 символов. С фото проблему решат быстрее</string>
     <string name="fault_photos_label">Фотографии (до 3)</string>
     <string name="fault_photo_add">Добавить</string>
     <string name="fault_submit_service">Отправить в техслужбу</string>
@@ -408,6 +409,17 @@
     <string name="pin_use_credentials">Войти по логину и паролю</string>
     <string name="pin_timeout_hint">При неактивности %1$d мин потребуется повторный ввод PIN</string>
     <string name="pin_open_quick">Вход по PIN</string>
+    <string name="pin_wrong_error">Неверный PIN-код. Попробуйте снова.</string>
+    <string name="pin_requires_login">Сначала войдите по логину и паролю.</string>
+    <string name="pin_biometric_title">Вход по биометрии</string>
+    <string name="pin_biometric_subtitle">Разблокировка Raqamli Inventar</string>
+    <string name="pin_biometric_unavailable">Биометрия не настроена на этом устройстве.</string>
+    <string name="pin_biometric_failed">Не удалось подтвердить биометрию.</string>
+    <string name="profile_change_pin">Изменить PIN-код</string>
+    <string name="profile_lock_now">Заблокировать сейчас</string>
+    <string name="profile_pin_dialog_title">Новый 4-значный PIN-код</string>
+    <string name="profile_pin_dialog_label">Введите 4 цифры</string>
+    <string name="profile_pin_saved">PIN-код обновлён</string>
 
     <string name="public_qr_open">Публичная проверка QR</string>
     <string name="public_qr_badge">Имущество ТТПУ</string>
