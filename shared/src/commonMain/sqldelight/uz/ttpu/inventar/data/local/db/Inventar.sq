@@ -1,0 +1,165 @@
+-- K4.1 offline database (NFT-1.5: ≥ 5 000 items offline; NFT-2.5: survives app kill and reboot).
+-- A commission member downloads a session package before going out (FT-9.5) and counts without network.
+
+CREATE TABLE counting_session (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    startsOn TEXT NOT NULL,           -- YYYY-MM-DD
+    endsOn TEXT NOT NULL,
+    isChair INTEGER NOT NULL DEFAULT 0, -- the commission chair resolves conflicts (FT-9.7)
+    downloadedAt INTEGER NOT NULL      -- epoch ms
+);
+
+CREATE TABLE room (
+    sessionId TEXT NOT NULL,
+    id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    building TEXT,
+    finished INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (sessionId, id)
+);
+
+CREATE TABLE expected_item (
+    sessionId TEXT NOT NULL,
+    itemId TEXT NOT NULL,
+    roomId TEXT NOT NULL,
+    name TEXT NOT NULL,
+    inventoryNumber TEXT NOT NULL,
+    serialNumber TEXT,
+    status TEXT NOT NULL,
+    PRIMARY KEY (sessionId, itemId)
+);
+CREATE INDEX expected_room ON expected_item(sessionId, roomId);
+CREATE INDEX expected_inv ON expected_item(inventoryNumber);
+CREATE INDEX expected_serial ON expected_item(serialNumber);
+
+-- One row per item seen in a session. itemKey = item ID, or "code:<raw>" for a label the list doesn't know.
+CREATE TABLE count_result (
+    sessionId TEXT NOT NULL,
+    itemKey TEXT NOT NULL,
+    roomId TEXT NOT NULL,              -- room where it was found
+    mark TEXT NOT NULL,                -- EXPECTED | OTHER_ROOM | UNKNOWN (FT-9.6)
+    condition TEXT NOT NULL,           -- GOOD | NEEDS_REPAIR | UNUSABLE
+    comment TEXT,
+    photo BLOB,
+    scannedAt INTEGER NOT NULL,
+    PRIMARY KEY (sessionId, itemKey)
+);
+CREATE INDEX result_room ON count_result(sessionId, roomId);
+
+-- FT-14.5 / FT-9.7: every offline write waits here, in order, with its idempotency key.
+CREATE TABLE outbox (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    clientId TEXT NOT NULL UNIQUE,
+    dedupeKey TEXT NOT NULL UNIQUE,    -- a newer write for the same thing replaces an unsent older one
+    type TEXT NOT NULL,
+    payload TEXT NOT NULL,             -- JSON
+    createdAt INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    lastError TEXT,
+    state TEXT NOT NULL DEFAULT 'PENDING' -- PENDING | REJECTED (server refused it; the user retries or discards)
+);
+
+-- ---------- sessions ----------
+
+upsertSession:
+INSERT OR REPLACE INTO counting_session(id, name, startsOn, endsOn, isChair, downloadedAt) VALUES ?;
+
+sessions:
+SELECT * FROM counting_session ORDER BY startsOn DESC;
+
+sessionById:
+SELECT * FROM counting_session WHERE id = ?;
+
+deleteSessionRooms:
+DELETE FROM room WHERE sessionId = ?;
+
+deleteSessionItems:
+DELETE FROM expected_item WHERE sessionId = ?;
+
+-- ---------- rooms ----------
+
+insertRoom:
+INSERT OR REPLACE INTO room(sessionId, id, name, building, finished) VALUES ?;
+
+roomsWithProgress:
+SELECT r.id, r.name, r.building, r.finished,
+       (SELECT COUNT(*) FROM expected_item e WHERE e.sessionId = r.sessionId AND e.roomId = r.id) AS expected,
+       (SELECT COUNT(*) FROM count_result c WHERE c.sessionId = r.sessionId AND c.roomId = r.id AND c.mark = 'EXPECTED') AS found
+FROM room r WHERE r.sessionId = ? ORDER BY r.building, r.name;
+
+roomById:
+SELECT * FROM room WHERE sessionId = ? AND id = ?;
+
+setRoomFinished:
+UPDATE room SET finished = ? WHERE sessionId = ? AND id = ?;
+
+-- ---------- expected items ----------
+
+insertExpected:
+INSERT OR REPLACE INTO expected_item(sessionId, itemId, roomId, name, inventoryNumber, serialNumber, status) VALUES ?;
+
+expectedInRoom:
+SELECT e.*, c.mark, c.condition, c.comment
+FROM expected_item e
+LEFT JOIN count_result c ON c.sessionId = e.sessionId AND c.itemKey = e.itemId
+WHERE e.sessionId = ? AND e.roomId = ?
+ORDER BY e.name;
+
+expectedById:
+SELECT * FROM expected_item WHERE sessionId = ? AND itemId = ?;
+
+-- FT-9.6: an item without a readable label is found by inventory or serial number.
+findByNumber:
+SELECT * FROM expected_item
+WHERE sessionId = :sessionId AND (inventoryNumber = :number OR serialNumber = :number OR inventoryNumber LIKE '%' || :number)
+LIMIT 20;
+
+countExpected:
+SELECT COUNT(*) FROM expected_item WHERE sessionId = ?;
+
+-- ---------- results ----------
+
+upsertResult:
+INSERT OR REPLACE INTO count_result(sessionId, itemKey, roomId, mark, condition, comment, photo, scannedAt) VALUES ?;
+
+resultByKey:
+SELECT * FROM count_result WHERE sessionId = ? AND itemKey = ?;
+
+extrasInRoom:
+SELECT * FROM count_result WHERE sessionId = ? AND roomId = ? AND mark != 'EXPECTED' ORDER BY scannedAt DESC;
+
+-- ---------- outbox ----------
+
+enqueue:
+INSERT OR REPLACE INTO outbox(clientId, dedupeKey, type, payload, createdAt) VALUES (?, ?, ?, ?, ?);
+
+pendingBatch:
+SELECT * FROM outbox WHERE state = 'PENDING' ORDER BY seq LIMIT ?;
+
+pendingCount:
+SELECT COUNT(*) FROM outbox WHERE state = 'PENDING';
+
+rejected:
+SELECT * FROM outbox WHERE state = 'REJECTED' ORDER BY seq;
+
+removeSent:
+DELETE FROM outbox WHERE clientId = ?;
+
+markFailedAttempt:
+UPDATE outbox SET attempts = attempts + 1, lastError = ? WHERE clientId = ?;
+
+markState:
+UPDATE outbox SET state = ?, lastError = ? WHERE clientId = ?;
+
+outboxByClientId:
+SELECT * FROM outbox WHERE clientId = ?;
+
+-- NFT-3.8: a revoked device keeps nothing.
+wipeAll {
+    DELETE FROM outbox;
+    DELETE FROM count_result;
+    DELETE FROM expected_item;
+    DELETE FROM room;
+    DELETE FROM counting_session;
+}

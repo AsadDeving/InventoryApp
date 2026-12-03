@@ -1,0 +1,11 @@
+# Prism mock of api/openapi.yaml until the real backend exists (containerization plan).
+# Run:  docker compose -f tools/mock-api/docker-compose.yml up -d
+# Android emulator reaches it at http://10.0.2.2:4010
+services:
+  mock-api:
+    image: stoplight/prism:5
+    command: mock -h 0.0.0.0 /api/openapi.yaml
+    volumes:
+      - ../../api:/api:ro
+    ports:
+      - "4010:4010"

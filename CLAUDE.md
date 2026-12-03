@@ -17,15 +17,16 @@ reference paths outside this repo. Backend (Spring Boot) and web (Next.js) are o
 ## Stack
 Kotlin 2.4, Gradle Kotlin DSL + `gradle/libs.versions.toml`, AGP 9 (`com.android.kotlin.multiplatform.library`
 for `shared`), Koin, Napier, kotlinx.coroutines/Flow, JetBrains lifecycle ViewModel (KMP).
-Coming in later tasks: Ktor, kotlinx.serialization, kotlinx.datetime, SQLDelight + SQLCipher,
+Ktor 3 (OkHttp/Darwin), kotlinx.serialization, multiplatform-settings (iOS Keychain), AppCompat (per-app language).
+Coming in later tasks: kotlinx.datetime, SQLDelight + SQLCipher,
 multiplatform-settings, SKIE, CameraX + ML Kit, WorkManager, FCM.
 minSdk 29 (Android 10+, TZ §9.2), compile/target SDK 37. JDK 21 toolchain, bytecode JVM 11.
 
 ## Module rules
 - `shared/commonMain` has **no Android or iOS imports**. Hardware sits behind interfaces in
   `platform/` (Scanner, LabelPrinter, SecureStore, Haptics, Signer) with `actual`s per platform.
-- Packages in `commonMain`: `core/ network/ db/ sync/ domain/ feature/ platform/ di/`.
-- One ViewModel per screen in `feature/<screen>/`, exposing **one `StateFlow<UiState>`** plus plain
+- **Clean Architecture + MVVM** (see `docs/architecture.md`, enforced by `ArchitectureTest`): `domain/` (models, rules, repository interfaces) ← `data/` (`remote/` Ktor+DTOs, `local/`, `repository/` impls) ; `presentation/` (ViewModels) depends on domain only. Also `core/ platform/ di/`.
+- One ViewModel per screen in `presentation/<screen>/`, exposing **one `StateFlow<UiState>`** plus plain
   action functions. No generics on public types (Swift interop).
 - Every write goes to the **outbox** first, with a client UUID (idempotency key). UI never waits on network for a scan.
 - Item account status changes only through documented transitions (TZ §6.3):
@@ -33,6 +34,11 @@ minSdk 29 (Android 10+, TZ §9.2), compile/target SDK 37. JDK 21 toolchain, byte
   `Foydalanishda ↔ Qidiruvda`, `→ Hisobdan chiqarishga tavsiya etilgan → Hisobdan chiqarilgan` (final),
   `Yo'lda → Omborda` (rad etildi), `Foydalanishda → Omborda` (qaytarildi).
 - QR content is only `https://[domain]/a/{id}`; reject anything else (FT-4.2).
+
+## UI
+- Theme tokens live in `androidApp/.../ui/theme/Tokens.kt` (names = Figma variables). Never hard-code colours in screens.
+- Font: Geist (bundled, OFL). Inventory numbers use `InventoryNumberStyle` (Geist Mono).
+- `ThemeContrastTest` must pass; Figma dark `Text/Error` failed AA and is overridden.
 
 ## UX rules
 - Strings in uz (Latin), ru, en (NFT-4.1). Dates `DD.MM.YYYY`, money `12 000 000 so'm` (NFT-4.5).
@@ -43,6 +49,9 @@ minSdk 29 (Android 10+, TZ §9.2), compile/target SDK 37. JDK 21 toolchain, byte
 ```
 ./gradlew :androidApp:assembleDebug      # build APK
 ./gradlew :shared:testAndroidHostTest    # shared unit tests (JVM)
+./gradlew :androidApp:testDebugUnitTest  # Android JVM tests (theme contrast)
+./gradlew :androidApp:lintDebug          # must stay at 0 issues
+docker compose -f tools/mock-api/docker-compose.yml up -d   # Prism mock on :4010
 ./gradlew build                          # everything buildable on this OS (iOS targets skipped on Windows)
 ```
 

@@ -1,0 +1,421 @@
+<resources>
+    <string name="app_owner">TTPU property</string>
+
+    <string name="login_subtitle">Use your university account</string>
+    <string name="login_username">Username</string>
+    <string name="login_password">Password</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_hide_password">Hide password</string>
+    <string name="login_submit">Sign in</string>
+    <string name="login_2fa_title">Verification code</string>
+    <string name="login_2fa_hint">Enter the 6-digit code sent to your phone</string>
+    <string name="login_2fa_code">Code</string>
+    <string name="login_2fa_submit">Verify</string>
+    <string name="action_back">Back</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_scan">Scan</string>
+    <string name="tab_counting">Count</string>
+    <string name="tab_gate">Gate</string>
+    <string name="tab_my_property">My items</string>
+    <string name="tab_tasks">Tasks</string>
+    <string name="tab_profile">Profile</string>
+    <string name="home_greeting">Welcome, %1$s</string>
+    <string name="profile_language">Language</string>
+    <string name="profile_roles">Roles</string>
+    <string name="profile_logout">Sign out</string>
+    <string name="role_admin">Administrator</string>
+    <string name="role_warehouse_manager">Warehouse manager</string>
+    <string name="role_accountant">Accountant</string>
+    <string name="role_finance">Finance and procurement</string>
+    <string name="role_department_head">Department head</string>
+    <string name="role_responsible_person">Responsible person</string>
+    <string name="role_commission_member">Inventory commission member</string>
+    <string name="role_technician">Technical service</string>
+    <string name="role_security">Security service</string>
+    <string name="role_management">Management</string>
+
+    <string name="scan_hint">Fit the QR code inside the frame</string>
+    <string name="scan_mode_camera">Camera</string>
+    <string name="scan_mode_hardware">Scanner</string>
+    <string name="scan_mode_manual">By number</string>
+    <string name="scan_torch_on">Turn torch on</string>
+    <string name="scan_torch_off">Turn torch off</string>
+    <plurals name="scan_count">
+        <item quantity="one">%1$d scanned</item>
+        <item quantity="other">%1$d scanned</item>
+    </plurals>
+    <string name="scan_hardware_hint">Press the trigger on your Bluetooth scanner or terminal</string>
+    <string name="scan_manual_label">Inventory or serial number</string>
+    <string name="scan_manual_submit">Search</string>
+    <string name="scan_result_item">Item: %1$s</string>
+    <string name="scan_result_room">Room: %1$s</string>
+    <string name="scan_result_number">Search: %1$s</string>
+    <string name="scan_result_next">Room cards arrive in a later milestone</string>
+    <string name="scan_duplicate">This code was already scanned</string>
+    <string name="scan_rejected">This QR code does not belong to the TTPU system</string>
+    <string name="scan_camera_permission">Camera access is needed for scanning</string>
+    <string name="scan_camera_grant">Allow</string>
+
+    <!-- Item card (K2.2) -->
+    <string name="status_in_warehouse">In warehouse</string>
+    <string name="status_in_transit">In transit</string>
+    <string name="status_in_use">In use</string>
+    <string name="status_temporarily_outside">Temporarily outside</string>
+    <string name="status_in_repair">In repair</string>
+    <string name="status_searching">Being searched for</string>
+    <string name="status_write_off_recommended">Recommended for write-off</string>
+    <string name="status_written_off">Written off</string>
+    <string name="condition_good">Good</string>
+    <string name="condition_needs_repair">Needs repair</string>
+    <string name="condition_unusable">Unusable</string>
+    <string name="card_identification">Identification</string>
+    <string name="card_location">Location</string>
+    <string name="card_value">Value</string>
+    <string name="card_history">History</string>
+    <string name="card_serial">Serial number</string>
+    <string name="card_category">Category</string>
+    <string name="card_model">Model</string>
+    <string name="card_room">Room</string>
+    <string name="card_department">Department</string>
+    <string name="card_responsible">Responsible person</string>
+    <string name="card_condition">Condition</string>
+    <string name="card_purchase_date">Received on</string>
+    <string name="card_warranty">Warranty until</string>
+    <string name="card_initial_value">Initial value</string>
+    <string name="card_residual_value">Residual value</string>
+    <string name="card_no_history">No history yet</string>
+    <string name="card_from_cache">Offline: showing the last saved data</string>
+    <string name="card_not_found">Item not found: %1$s</string>
+    <string name="card_choose">Several items match, pick one</string>
+    <string name="card_retry">Try again</string>
+
+    <!-- Label verification (K2.3) -->
+    <string name="label_title">Label verification</string>
+    <string name="label_open">Verify labels</string>
+    <string name="label_queue_hint">Scan a label or pick an item from the list</string>
+    <string name="label_queue_empty">No labels waiting for verification</string>
+    <string name="label_scan_now">Scan the label you just stuck on</string>
+    <string name="label_match">Label verified</string>
+    <string name="label_wrong_item">This label belongs to another item: %1$s</string>
+    <string name="label_room_code">That is a room code; scan the item label</string>
+    <string name="label_foreign">This is not a TTPU label</string>
+    <string name="label_not_in_queue">This item is not in the verification list: %1$s</string>
+    <string name="label_verified_count">Verified today: %1$d</string>
+    <string name="label_change_item">Pick another item</string>
+
+    <!-- Initial labeling (K2.4) -->
+    <string name="il_open">Initial labeling</string>
+    <string name="il_title">Initial labeling</string>
+    <string name="il_scan_room">Scan the QR code next to the room door</string>
+    <string name="il_scan_label">Stick a new label on the object and scan it</string>
+    <string name="il_progress">Linked: %1$d / %2$d</string>
+    <string name="il_finish_room">Finish room</string>
+    <string name="il_label">Label: %1$s</string>
+    <string name="il_search">Inventory or serial number</string>
+    <string name="il_search_everywhere">Search all rooms</string>
+    <string name="il_extra_label">Not in the list: short description</string>
+    <string name="il_mark_extra">Mark as extra</string>
+    <string name="il_cancel">Cancel</string>
+    <string name="il_undo">Undo</string>
+    <string name="il_review_linked">Linked: %1$d</string>
+    <string name="il_review_extras">Here but not in the list: %1$d</string>
+    <string name="il_review_missing">In the list but not here: %1$d</string>
+    <string name="il_back_to_scan">Back to scanning</string>
+    <string name="il_submit">Send result</string>
+    <string name="il_done">Room finished. Linked: %1$d · extra: %2$d · missing: %3$d</string>
+    <string name="il_next_room">Next room</string>
+    <string name="il_notice_linked">Linked: %1$s</string>
+    <string name="il_notice_item_linked">This record is already linked to label %1$s</string>
+    <string name="il_notice_label_used">This label was already used: %1$s</string>
+    <string name="il_notice_not_room">Scan the room QR code first</string>
+    <string name="il_notice_not_label">That is a room code. Finish the current room first</string>
+    <string name="il_notice_foreign">This is not a TTPU code</string>
+    <string name="il_no_candidates">No matching records</string>
+    <string name="il_notice_restored">Unsent room restored</string>
+    <string name="il_discard_room">Discard room</string>
+
+    <!-- Issue and acceptance (K3.1) -->
+    <string name="issue_open">Issue to department</string>
+    <string name="issue_title">Issue to department</string>
+    <string name="issue_scan_item">Scan the label of the item to issue</string>
+    <string name="issue_scan_room">Scan the recipient room QR code</string>
+    <string name="issue_item">Item</string>
+    <string name="issue_room">Room</string>
+    <string name="issue_recipient">Recipient</string>
+    <string name="issue_search_recipient">Search recipient (full name)</string>
+    <string name="issue_service_letter">Service letter number</string>
+    <string name="issue_exception">Exception: with a manager\'s permission</string>
+    <string name="issue_exception_note">Approving manager and reason</string>
+    <string name="issue_send">Issue</string>
+    <string name="issue_in_transit_note">Until the recipient confirms, the item is \"In transit\" and the warehouse stays responsible.</string>
+    <string name="issue_done">Issued. Waiting for the recipient to confirm.</string>
+    <string name="issue_next">Next item</string>
+    <string name="issue_step_back">Previous step</string>
+    <string name="issue_not_in_warehouse">Only items in the warehouse can be issued. Current status: %1$s</string>
+    <string name="issue_expected_item">Scan the item label first</string>
+    <string name="issue_expected_room">Now scan the room QR code</string>
+    <string name="acc_title">Waiting for your confirmation</string>
+    <string name="acc_refresh">Refresh</string>
+    <string name="acc_empty">Nothing waiting for confirmation</string>
+    <string name="acc_from">%1$s · %2$s</string>
+    <string name="acc_responsibility_note">Once you confirm, you are responsible for this item.</string>
+    <string name="acc_confirm">Confirm</string>
+    <string name="acc_reject">Reject</string>
+    <string name="acc_code_sent">Code sent to %1$s</string>
+    <string name="acc_reason">Reason for rejecting</string>
+    <string name="acc_done_accepted">Accepted: %1$s</string>
+    <string name="acc_done_rejected">Rejected, going back to the warehouse: %1$s</string>
+
+    <!-- Transfers (K3.2) -->
+    <string name="transfer_open">Transfer</string>
+    <string name="transfer_title">Transfer an item</string>
+    <string name="transfer_reason">Reason (optional)</string>
+    <string name="transfer_send">Send transfer</string>
+    <string name="transfer_note">You stay responsible until the new responsible person confirms.</string>
+    <string name="transfer_done">Sent. Waiting for the new responsible person to confirm.</string>
+    <string name="transfer_not_in_use">Only items in use can be transferred. Current status: %1$s</string>
+
+    <!-- Fault report (K3.3) -->
+    <string name="fault_open">Report a fault</string>
+    <string name="fault_title">Fault report</string>
+    <string name="fault_description">What is not working?</string>
+    <string name="fault_urgency">Urgency</string>
+    <string name="fault_urgency_low">Low</string>
+    <string name="fault_urgency_normal">Normal</string>
+    <string name="fault_urgency_high">High</string>
+    <string name="fault_add_photo">Add photo</string>
+    <string name="fault_photo_added">Photo added (retake)</string>
+    <string name="fault_send">Send</string>
+    <string name="fault_done">Ticket opened: %1$s</string>
+    <string name="fault_warranty">The item is under warranty. Supplier: %1$s</string>
+    <string name="fault_written_off">Written-off items can\'t get a repair ticket</string>
+
+    <!-- My property + approvals (K3.4) -->
+    <string name="prop_title">My property</string>
+    <string name="prop_search">Name, number or room</string>
+    <string name="prop_empty">No items found</string>
+    <string name="appr_title">Approval requests</string>
+    <string name="appr_done_approved">Approved: %1$s</string>
+    <string name="appr_done_rejected">Rejected: %1$s</string>
+    <string name="appr_type_transfer">Transfer between departments</string>
+    <string name="appr_type_return">Return to warehouse</string>
+    <string name="appr_type_exit">Exit permit</string>
+    <string name="appr_type_write_off">Write-off</string>
+    <string name="appr_type_letter">Service letter</string>
+    <string name="appr_type_other">Other request</string>
+    <string name="home_my_property">My property</string>
+    <plurals name="prop_total">
+        <item quantity="one">%1$d item assigned to you</item>
+        <item quantity="other">%1$d items assigned to you</item>
+    </plurals>
+    <plurals name="prop_pending">
+        <item quantity="one">%1$d item waiting for your confirmation →</item>
+        <item quantity="other">%1$d items waiting for your confirmation →</item>
+    </plurals>
+
+    <!-- Security gate (K3.5) -->
+    <string name="gate_title">Exit check</string>
+    <string name="gate_hint">Scan the item\'s QR label</string>
+    <string name="gate_allowed">PERMITTED</string>
+    <string name="gate_denied">NO PERMIT</string>
+    <string name="gate_valid_until">Permit valid until %1$s</string>
+    <string name="gate_no_permit">No exit permit</string>
+    <string name="gate_expired">The permit has expired</string>
+    <string name="gate_written_off">The item is written off</string>
+    <string name="gate_unknown">No such item in the system</string>
+    <string name="gate_offline_hint">Could not check. Check the paper permit.</string>
+    <string name="gate_next">Next</string>
+    <string name="gate_tap_next">Tap the screen or scan the next item</string>
+    <string name="home_gate">Exit check</string>
+
+    <!-- Push (K3.6) -->
+    <string name="push_channel_default">Tasks and updates</string>
+    <string name="push_channel_critical">Critical alerts</string>
+
+    <!-- Counting (K4.2) -->
+    <string name="count_sessions">Inventory sessions</string>
+    <string name="count_download_hint">Download the list before you go: after that it works without internet.</string>
+    <string name="count_no_sessions">No sessions assigned to you</string>
+    <string name="count_downloaded">Downloaded · open</string>
+    <string name="count_tap_to_download">Tap to download</string>
+    <string name="count_update_list">Update</string>
+    <string name="count_scan_room">Scan the QR by the door or pick a room</string>
+    <string name="count_scan_room_first">Scan the room QR first</string>
+    <string name="count_progress">Found: %1$d / %2$d</string>
+    <string name="count_room_done">Counted</string>
+    <string name="count_extras">Not on the list (yellow)</string>
+    <string name="count_other_room">From another room: %1$s</string>
+    <string name="count_unknown">Unknown label: %1$s</string>
+    <string name="count_duplicate">Already counted: %1$s</string>
+    <string name="count_mark_other_room">Belongs to another room</string>
+    <string name="count_mark_unknown">Not on the list</string>
+    <string name="count_condition">Condition</string>
+    <string name="count_comment">Comment</string>
+    <string name="count_save">Save</string>
+    <string name="count_finish">Finish room</string>
+    <string name="count_finish_title">Finish counting this room?</string>
+    <plurals name="count_finish_missing">
+        <item quantity="one">%1$d item was not found. It goes into the commission report.</item>
+        <item quantity="other">%1$d items were not found. They go into the commission report.</item>
+    </plurals>
+    <plurals name="sync_pending">
+        <item quantity="one">%1$d record waiting to send</item>
+        <item quantity="other">%1$d records waiting to send</item>
+    </plurals>
+
+    <!-- Sync (K4.3) -->
+    <string name="sync_now">Send now</string>
+    <string name="sync_rejected">Server refused: %1$s</string>
+    <string name="sync_discard">Discard</string>
+    <string name="conflicts_title">Conflicts</string>
+    <string name="conflicts_hint">Two members recorded the same item differently. Pick the right one.</string>
+    <string name="conflicts_none">No conflicts</string>
+    <plurals name="sync_conflicts_sent">
+        <item quantity="one">%1$d record differs from another member\'s: the chair decides</item>
+        <item quantity="other">%1$d records differ from another member\'s: the chair decides</item>
+    </plurals>
+
+    <!-- E-IMZO signing (K5.1) -->
+    <string name="acc_sign_eimzo">Sign with E-IMZO</string>
+    <string name="acc_signing">Sign in the E-IMZO app, then come back here…</string>
+    <string name="acc_sign_not_done">Not signed. Try again or confirm with the SMS code.</string>
+
+    <!-- Label reprint (K5.2) -->
+    <string name="reprint_title">Reprint label</string>
+    <string name="reprint_no_printer">No paired printer. Pair it in Bluetooth settings and allow Bluetooth access.</string>
+    <string name="reprint_reason">Reason (e.g. label torn)</string>
+    <string name="reprint_print">Print</string>
+    <string name="reprint_done">Printed. The ID is unchanged.</string>
+    <string name="reprint_failed">Could not print: %1$s</string>
+
+    <!-- Write-off and repair return (K5.3) -->
+    <string name="wo_open">Write-off application</string>
+    <string name="wo_title">Write-off application</string>
+    <string name="wo_reason">Reason</string>
+    <string name="wo_reason_unusable">Unusable</string>
+    <string name="wo_reason_obsolete">Obsolete</string>
+    <string name="wo_reason_lost">Lost</string>
+    <string name="wo_reason_stolen">Stolen</string>
+    <string name="wo_reason_emergency">Emergency</string>
+    <string name="wo_description">Description (minimum length: %1$d)</string>
+    <string name="wo_photos_required">Photos: %1$d / %2$d (at least one needed)</string>
+    <string name="wo_photos_optional">Photos: %1$d / %2$d (optional)</string>
+    <string name="wo_remove_photos">Remove photos</string>
+    <string name="wo_not_allowed">An application can\'t be filed for an item in this status</string>
+    <string name="wo_done">Application sent: %1$s</string>
+    <string name="wo_next_steps">Next: technical expertise → commission act → rector\'s approval.</string>
+    <string name="appr_type_repair_return">Back from repair</string>
+
+    <!-- Figma Mobile UI Redesign Strings -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_mark_read">Mark all read</string>
+    <string name="notifications_empty">No new notifications</string>
+    <string name="home_greeting_morning">Good morning, %1$s</string>
+    <string name="home_active_inventory">Inventory: %1$d rooms assigned to you</string>
+    <string name="home_active_inventory_sub">%1$s · %2$d / %3$d rooms finished · Offline package ready</string>
+    <string name="home_continue_counting">Continue counting</string>
+    <string name="home_quick_scan">Scan</string>
+    <string name="home_quick_fault">Fault report</string>
+    <string name="home_quick_transfer">Transfer</string>
+    <string name="home_quick_property">My property</string>
+    <string name="home_pending_approvals">Awaiting approval</string>
+    <string name="home_pending_empty">No pending approval requests right now</string>
+
+    <string name="tasks_subtitle_summary">%1$d approvals, %2$d counting rooms</string>
+    <string name="tasks_tab_approvals">Approvals</string>
+    <string name="tasks_tab_counting">Counting</string>
+    <string name="tasks_tab_repair">Repair</string>
+
+    <string name="prop_pending_title">%1$d items issued to you</string>
+    <string name="prop_pending_subtitle">From warehouse · Confirm with E-IMZO or code</string>
+    <string name="prop_kpi_items">items</string>
+    <string name="prop_kpi_residual">residual value</string>
+    <string name="prop_kpi_repair">in repair</string>
+    <string name="prop_assigned_items">Assigned items</string>
+    <string name="prop_show_all">Show all</string>
+
+    <string name="card_opened_via_qr">Opened via QR</string>
+    <string name="card_warranty_active">Under warranty until %1$s</string>
+    <string name="card_action_transfer">Transfer</string>
+    <string name="card_action_fault">Fault</string>
+    <string name="card_recent_history">Recent activity</string>
+
+    <string name="scan_place_badge">In place</string>
+    <string name="scan_photo_btn">Photo</string>
+    <string name="scan_comment_btn">Comment</string>
+
+    <string name="count_offline_banner">Offline mode · %1$d results queued</string>
+    <string name="count_expected_found">%1$d / %2$d expected items found</string>
+    <string name="count_tab_all">All</string>
+    <string name="count_tab_missing">Missing</string>
+    <string name="count_tab_found">Found</string>
+    <string name="count_tab_other">Other</string>
+    <string name="count_status_waiting">Pending</string>
+    <string name="count_status_in_place">In place</string>
+    <string name="count_status_other_room">Other room</string>
+    <string name="count_status_surplus">Surplus</string>
+    <string name="count_continue_scan">Continue scanning</string>
+    <string name="count_summary_title">Counting summary</string>
+    <string name="count_summary_missing_title">Missing items</string>
+    <string name="count_summary_missing_note">Once finished, these items move to «Searching» status and the responsible person receives a 10-business-day explanation request.</string>
+    <string name="count_sign_eri">Sign with E-IMZO</string>
+
+    <string name="transfer_title_figma">Transfer application</string>
+    <string name="transfer_step_1_of_2">Step 1 / 2</string>
+    <string name="transfer_step_progress">Step %1$d / %2$d</string>
+    <string name="transfer_new_room">New room</string>
+    <string name="transfer_new_mjsh">New responsible person</string>
+    <string name="transfer_mjsh_hint">The new responsible person will confirm via E-IMZO or one-time code</string>
+    <string name="transfer_reason_label">Reason</string>
+    <string name="transfer_dept_notice">Inter-department transfer: requires approval from both department heads</string>
+    <string name="transfer_submit">Submit application</string>
+
+    <string name="fault_warranty_banner">Warranty valid until %1$s</string>
+    <string name="fault_warranty_sub">Free warranty repair · Technical service will be notified</string>
+    <string name="fault_description_label">Description</string>
+    <string name="fault_description_hint">At least 5 characters. Adding a photo speeds up resolution</string>
+    <string name="fault_photos_label">Photos (up to 3)</string>
+    <string name="fault_photo_add">Add</string>
+    <string name="fault_submit_service">Send to technical service</string>
+
+    <string name="profile_subtitle">Personal settings and security</string>
+    <string name="profile_channels_title">Notification channels</string>
+    <string name="profile_channel_in_app">In-app</string>
+    <string name="profile_channel_telegram">Telegram bot (@ttpu_inventar_bot)</string>
+    <string name="profile_channel_email">Email</string>
+    <string name="profile_security_title">Security</string>
+    <string name="profile_pin_quick">Quick unlock with PIN</string>
+    <string name="profile_biometric">Biometric unlock</string>
+    <string name="profile_offline_title">Offline mode</string>
+    <string name="profile_offline_status">Saved sessions: %1$d · Queued: %2$d</string>
+    <string name="profile_offline_refresh">Refresh list</string>
+
+    <string name="login_university_subtitle">Turin Polytechnic University</string>
+    <string name="pin_enter_prompt">Enter PIN code</string>
+    <string name="pin_biometric_btn">Unlock with biometrics</string>
+    <string name="pin_use_credentials">Sign in with username and password</string>
+    <string name="pin_timeout_hint">PIN will be requested again after %1$d minutes of inactivity</string>
+    <string name="pin_open_quick">Sign in with PIN</string>
+    <string name="pin_wrong_error">Incorrect PIN. Please try again.</string>
+    <string name="pin_requires_login">Sign in with username and password first.</string>
+    <string name="pin_biometric_title">Biometric unlock</string>
+    <string name="pin_biometric_subtitle">Unlock Raqamli Inventar</string>
+    <string name="pin_biometric_unavailable">Biometrics are not configured on this device.</string>
+    <string name="pin_biometric_failed">Biometric authentication failed.</string>
+    <string name="profile_change_pin">Change PIN code</string>
+    <string name="profile_lock_now">Lock app now</string>
+    <string name="profile_pin_dialog_title">New 4-digit PIN</string>
+    <string name="profile_pin_dialog_label">Enter 4 digits</string>
+    <string name="profile_pin_saved">PIN updated</string>
+
+    <string name="public_qr_open">Public QR view</string>
+    <string name="public_qr_badge">TTPU Property</string>
+    <string name="public_qr_found_note">If you found this item, please contact the facilities department:</string>
+    <string name="public_qr_call_btn">Call facilities department</string>
+    <string name="public_qr_staff_login">Sign in as staff</string>
+    <string name="public_qr_scan_hint">Scan a TTPU asset QR code or enter its ID</string>
+    <string name="public_qr_input_label">QR link or item ID</string>
+    <string name="public_qr_check_btn">Check</string>
+    <string name="public_qr_scan_another">Check another QR</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window theme only; all UI colours come from the Compose InventarTheme (Figma tokens). -->
+    <style name="Theme.Inventar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">#FFF7F7F8</item>
+    </style>
+</resources>

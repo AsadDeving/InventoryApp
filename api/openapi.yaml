@@ -1,0 +1,955 @@
+openapi: 3.1.0
+info:
+  title: Raqamli inventar API (mobile draft)
+  version: 0.1.0-draft
+  description: |
+    DRAFT written by the mobile team for K1.2 so the app can run against a Prism mock.
+    The backend developer owns the real contract (due week 3); replace this file with theirs
+    and fix any differences in shared/network.
+    Errors use RFC 9457 application/problem+json with an extra machine-readable `code`.
+servers:
+  - url: http://localhost:4010
+    description: Prism mock (tools/mock-api)
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      summary: Username + password login (NFT-3.4 lockout after 5 failures)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Logged in, or a second factor is required (NFT-3.2)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+              examples:
+                ok:
+                  value:
+                    status: OK
+                    tokens: { accessToken: mock-access, refreshToken: mock-refresh, expiresInSeconds: 900 }
+                twoFactor:
+                  value: { status: TWO_FACTOR_REQUIRED, challengeId: ch-123 }
+        '401': { $ref: '#/components/responses/Problem' }
+        '423': { $ref: '#/components/responses/Problem' }
+  /api/v1/auth/2fa:
+    post:
+      operationId: verifyTwoFactor
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TwoFactorRequest' }
+      responses:
+        '200':
+          description: Second factor accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+              example:
+                status: OK
+                tokens: { accessToken: mock-access, refreshToken: mock-refresh, expiresInSeconds: 900 }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/auth/refresh:
+    post:
+      operationId: refreshTokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '200':
+          description: New token pair (refresh token rotates)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      responses:
+        '204': { description: Session and refresh token revoked }
+  /api/v1/devices:
+    post:
+      operationId: registerDevice
+      summary: Register this phone so an admin can revoke it remotely (NFT-3.8)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceRegistration' }
+      responses:
+        '200':
+          description: Registered (idempotent on deviceId)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceRegistered' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/me:
+    get:
+      operationId: me
+      responses:
+        '200':
+          description: Current user, roles and session settings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CurrentUser' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/public/items/{id}:
+    get:
+      operationId: getPublicItem
+      summary: Unauthenticated public asset summary for QR lookup (Figma 16:1364, FT-8.7)
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Public asset summary (no financial values or personal data)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicItem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/items/{id}:
+    get:
+      operationId: getItem
+      summary: Item card opened from a QR scan (FT-8.1); fields filtered by the user's role (FT-8.7)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Item card
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemCard' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/items/{id}/history:
+    get:
+      operationId: getItemHistory
+      summary: Movements, repairs, counts and value changes, newest first (FT-6.6, §6.2)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: History
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/HistoryEntry' }
+  /api/v1/items:
+    get:
+      operationId: findItems
+      summary: Find by inventory or serial number when the label is missing (FT-9.6)
+      parameters:
+        - { name: number, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Matches (usually 0 or 1)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ItemSummary' }
+  /api/v1/labeling/queue:
+    get:
+      operationId: labelingQueue
+      summary: Items whose label is printed but not yet verified by a scan (FT-4.5)
+      responses:
+        '200':
+          description: Queue for the current warehouse
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ItemSummary' }
+  /api/v1/items/{id}/label-verification:
+    post:
+      operationId: verifyLabel
+      summary: Mark the item "Markirovka qilingan" after its new label was scanned (FT-4.5). Idempotent on clientId.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LabelVerification' }
+      responses:
+        '200':
+          description: Verified (also returned for a repeated clientId)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LabelVerified' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/rooms/{roomId}/expected-items:
+    get:
+      operationId: roomExpectedItems
+      summary: Imported records expected in a room, for initial labeling (FT-1.5)
+      parameters:
+        - { name: roomId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Room and its expected records
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomExpected' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/initial-labeling/rooms/{roomId}:
+    post:
+      operationId: submitInitialLabeling
+      summary: One finished room - label links, extra objects, missing records (FT-1.5). Idempotent on clientId.
+      parameters:
+        - { name: roomId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InitialLabelingResult' }
+      responses:
+        '200':
+          description: Accepted counts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InitialLabelingAccepted' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/employees:
+    get:
+      operationId: searchEmployees
+      summary: Find a recipient by name (data from the HR system, TZ 7.1)
+      parameters:
+        - { name: query, in: query, required: true, schema: { type: string, minLength: 2 } }
+      responses:
+        '200':
+          description: Matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/EmployeeSummary' }
+  /api/v1/issues:
+    post:
+      operationId: issueItem
+      summary: Warehouse issues an item to a room and recipient; item becomes IN_TRANSIT (FT-5.1, FT-5.2). Idempotent on clientId.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IssueRequest' }
+      responses:
+        '200':
+          description: Issued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IssueCreated' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/v1/acceptances/pending:
+    get:
+      operationId: pendingAcceptances
+      summary: Items issued to the current user, waiting for confirmation (FT-5.3, FT-14.2)
+      responses:
+        '200':
+          description: Pending list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PendingAcceptance' }
+  /api/v1/acceptances/{issueId}/otp:
+    post:
+      operationId: requestAcceptanceCode
+      summary: Send a one-time confirmation code to the recipient (FT-5.3)
+      parameters:
+        - { name: issueId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Code sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OtpSent' }
+  /api/v1/acceptances/{issueId}/confirm:
+    post:
+      operationId: confirmAcceptance
+      parameters:
+        - { name: issueId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, clientId]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+                clientId: { type: string, format: uuid }
+      responses:
+        '204': { description: 'Accepted: item IN_USE, responsibility moves to the recipient' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/acceptances/{issueId}/reject:
+    post:
+      operationId: rejectAcceptance
+      summary: Reject with a reason; item returns to the warehouse (FT-5.4)
+      parameters:
+        - { name: issueId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason, clientId]
+              properties:
+                reason: { type: string, minLength: 5 }
+                clientId: { type: string, format: uuid }
+      responses:
+        '204': { description: Rejected }
+  /api/v1/transfers:
+    post:
+      operationId: transferItem
+      summary: Move an item in use to another room / responsible person; the new person confirms (FT-6.1, FT-6.2). Idempotent on clientId.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clientId, itemId, roomId, newResponsibleId]
+              properties:
+                clientId: { type: string, format: uuid }
+                itemId: { type: string }
+                roomId: { type: string }
+                newResponsibleId: { type: string }
+                reason: { type: [string, 'null'] }
+      responses:
+        '200':
+          description: Transfer created, waiting for confirmation
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [transferId]
+                properties:
+                  transferId: { type: string }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/faults:
+    post:
+      operationId: reportFault
+      summary: Fault report from a scanned item (FT-7.1); opens a repair ticket (FT-7.2). Idempotent on clientId.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [clientId, itemId, description, urgency]
+              properties:
+                clientId: { type: string, format: uuid }
+                itemId: { type: string }
+                description: { type: string, minLength: 5 }
+                urgency: { type: string, enum: [LOW, NORMAL, HIGH] }
+                photo: { type: string, format: binary }
+      responses:
+        '200':
+          description: Ticket opened; warranty info for FT-7.3
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ticketId]
+                properties:
+                  ticketId: { type: string }
+                  underWarranty: { type: boolean, default: false }
+                  supplierContact: { type: [string, 'null'] }
+  /api/v1/me/items:
+    get:
+      operationId: myItems
+      summary: Items the current user is responsible for (FT-14.1 "Mening mulkim")
+      responses:
+        '200':
+          description: My items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ItemSummary' }
+  /api/v1/approvals:
+    get:
+      operationId: pendingApprovals
+      summary: All approval requests waiting on the current user, in one list (FT-14.2)
+      responses:
+        '200':
+          description: Pending approvals
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Approval' }
+  /api/v1/approvals/{id}/approve:
+    post:
+      operationId: approve
+      summary: Approve with one tap (FT-14.2). Idempotent on clientId.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApprovalDecision' }
+      responses:
+        '204': { description: Approved }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/approvals/{id}/reject:
+    post:
+      operationId: rejectApproval
+      summary: Reject with a reason (FT-14.2). Idempotent on clientId.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApprovalDecision' }
+      responses:
+        '204': { description: Rejected }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/v1/gate/items/{itemId}:
+    get:
+      operationId: gateCheck
+      summary: Security gate check of a scanned item (FT-6.5). The server records the check in the item history (FT-6.6).
+      parameters:
+        - { name: itemId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The item and its active exit permit, if any
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [item]
+                properties:
+                  item: { $ref: '#/components/schemas/ItemSummary' }
+                  permit: { $ref: '#/components/schemas/ExitPermit' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/devices/{deviceId}/push-token:
+    put:
+      operationId: registerPushToken
+      summary: Store or replace this device's FCM / APNs token (K3.6, FT-13.x). Called after login and whenever the token rotates.
+      parameters:
+        - { name: deviceId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pushToken]
+              properties:
+                pushToken: { type: string }
+      responses:
+        '204': { description: Stored }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/counting/sessions:
+    get:
+      operationId: countingSessions
+      summary: Inventory sessions the current user is a commission member of (FT-9.x)
+      responses:
+        '200':
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CountingSession' }
+  /api/v1/counting/sessions/{sessionId}/package:
+    get:
+      operationId: countingPackage
+      summary: Everything needed to count offline - rooms and expected items (FT-9.5, NFT-1.5)
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Session package
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionPackage' }
+  /api/v1/sync/batch:
+    post:
+      operationId: syncBatch
+      summary: Ordered batch of offline writes; each operation is idempotent on clientId (FT-9.7, FT-14.5)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [operations]
+              properties:
+                operations:
+                  type: array
+                  items:
+                    type: object
+                    required: [clientId, type, payload]
+                    properties:
+                      clientId: { type: string, format: uuid }
+                      type: { type: string, enum: [count.result, count.roomFinished, label.reprint] }
+                      payload: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: One result per operation. CONFLICT means stored for the chair; REJECTED means not stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required: [clientId, status]
+                      properties:
+                        clientId: { type: string, format: uuid }
+                        status: { type: string, enum: [ACCEPTED, DUPLICATE, CONFLICT, REJECTED] }
+                        message: { type: [string, 'null'] }
+  /api/v1/counting/sessions/{sessionId}/conflicts:
+    get:
+      operationId: countingConflicts
+      summary: Items recorded differently by two members; chair only (FT-9.7)
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Conflicts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SessionConflict' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /api/v1/counting/conflicts/{conflictId}/resolve:
+    post:
+      operationId: resolveConflict
+      summary: Chair picks one recorded version (FT-9.7). Idempotent on clientId.
+      parameters:
+        - { name: conflictId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [optionId, clientId]
+              properties:
+                optionId: { type: string }
+                clientId: { type: string, format: uuid }
+      responses:
+        '204': { description: Resolved }
+  /api/v1/signing/challenges:
+    post:
+      operationId: startSigning
+      summary: Prepare a document for E-IMZO Mobile signing and return its deep link (K5.1, FT-5.3, FT-2.4). Idempotent on clientId.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, documentId, clientId]
+              properties:
+                purpose: { type: string, enum: [ACCEPTANCE, WRITE_OFF, APPROVAL] }
+                documentId: { type: string }
+                clientId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Challenge
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [challengeId, deepLink]
+                properties:
+                  challengeId: { type: string }
+                  deepLink: { type: string, example: 'eimzo://sign?qc=...' }
+                  expiresInSeconds: { type: integer, default: 120 }
+  /api/v1/signing/challenges/{challengeId}:
+    get:
+      operationId: signingStatus
+      summary: Signing status; the backend applies the signed action itself once E-IMZO verifies the signature
+      parameters:
+        - { name: challengeId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [PENDING, SIGNED, REJECTED, EXPIRED] }
+  /api/v1/write-offs:
+    post:
+      operationId: submitWriteOff
+      summary: Responsible person's write-off application with photos (FT-11.1, FT-11.2 first step). Idempotent on clientId.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [clientId, itemId, reason, description]
+              properties:
+                clientId: { type: string, format: uuid }
+                itemId: { type: string }
+                reason: { type: string, enum: [UNUSABLE, OBSOLETE, LOST, STOLEN, EMERGENCY] }
+                description: { type: string, minLength: 10 }
+                photo:
+                  type: array
+                  maxItems: 3
+                  items: { type: string, format: binary }
+      responses:
+        '200':
+          description: Application created; it continues to technical expertise (FT-11.2)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [applicationId]
+                properties:
+                  applicationId: { type: string }
+        '409': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, example: jkarimov }
+        password: { type: string, format: password, example: secret }
+    TwoFactorRequest:
+      type: object
+      required: [challengeId, code]
+      properties:
+        challengeId: { type: string }
+        code: { type: string, pattern: '^[0-9]{6}$', example: '123456' }
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string }
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken, expiresInSeconds]
+      properties:
+        accessToken: { type: string, example: mock-access }
+        refreshToken: { type: string, example: mock-refresh }
+        expiresInSeconds: { type: integer, example: 900 }
+    LoginResponse:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [OK, TWO_FACTOR_REQUIRED] }
+        tokens: { $ref: '#/components/schemas/TokenPair' }
+        challengeId: { type: string, description: Present when status is TWO_FACTOR_REQUIRED }
+    DeviceRegistration:
+      type: object
+      required: [deviceId, platform, model, osVersion, appVersion]
+      properties:
+        deviceId: { type: string, format: uuid }
+        platform: { type: string, enum: [ANDROID, IOS] }
+        model: { type: string, example: Pixel 8 }
+        osVersion: { type: string, example: '15' }
+        appVersion: { type: string, example: 0.1.0 }
+        pushToken: { type: [string, 'null'] }
+    DeviceRegistered:
+      type: object
+      required: [deviceId]
+      properties:
+        deviceId: { type: string, format: uuid }
+    Role:
+      type: string
+      description: TZ §4.2. A user can have several roles.
+      enum: [ADMIN, WAREHOUSE_MANAGER, ACCOUNTANT, FINANCE, DEPARTMENT_HEAD, RESPONSIBLE_PERSON,
+             COMMISSION_MEMBER, TECHNICIAN, SECURITY, MANAGEMENT]
+    CurrentUser:
+      type: object
+      required: [id, fullName, roles, sessionTimeoutMinutes]
+      properties:
+        id: { type: string, example: u-42 }
+        fullName: { type: string, example: Jasur Karimov }
+        position: { type: [string, 'null'], example: Katta o'qituvchi }
+        department: { type: [string, 'null'], example: Kompyuter muhandisligi kafedrasi }
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/Role' }
+          example: [RESPONSIBLE_PERSON, COMMISSION_MEMBER]
+        sessionTimeoutMinutes: { type: integer, description: 'NFT-3.6, configurable for mobile', example: 30 }
+    AccountStatus:
+      type: string
+      description: TZ §6.3, the 8 account states
+      enum: [IN_WAREHOUSE, IN_TRANSIT, IN_USE, TEMPORARILY_OUTSIDE, IN_REPAIR, SEARCHING, WRITE_OFF_RECOMMENDED, WRITTEN_OFF]
+    TechCondition:
+      type: string
+      enum: [GOOD, NEEDS_REPAIR, UNUSABLE]
+    ItemSummary:
+      type: object
+      required: [id, name, inventoryNumber, status]
+      properties:
+        id: { type: string, example: AV-004311 }
+        name: { type: string, example: Monitor Dell P2422H }
+        inventoryNumber: { type: string, example: TTPU-AV-004311 }
+        serialNumber: { type: [string, 'null'] }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+        roomName: { type: [string, 'null'], example: B blok, 105-xona }
+    ItemCard:
+      type: object
+      required: [id, name, inventoryNumber, category, status, condition]
+      properties:
+        id: { type: string, example: AV-004311 }
+        name: { type: string, example: Monitor Dell P2422H }
+        inventoryNumber: { type: string, example: TTPU-AV-004311 }
+        category: { type: string, example: Kompyuter va orgtexnika }
+        model: { type: [string, 'null'], example: P2422H }
+        manufacturer: { type: [string, 'null'], example: Dell }
+        serialNumber: { type: [string, 'null'], example: CN-0ABC123 }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+        condition: { $ref: '#/components/schemas/TechCondition' }
+        building: { type: [string, 'null'], example: B blok }
+        roomName: { type: [string, 'null'], example: 105-xona }
+        department: { type: [string, 'null'], example: Kompyuter muhandisligi kafedrasi }
+        responsiblePerson: { type: [string, 'null'], example: Jasur Karimov }
+        purchaseDate: { type: [string, 'null'], format: date, example: '2024-09-12' }
+        warrantyUntil: { type: [string, 'null'], format: date, example: '2027-09-12' }
+        initialValue: { type: [integer, 'null'], description: "so'm; null when the role may not see values", example: 3450000 }
+        residualValue: { type: [integer, 'null'], example: 2160000 }
+    HistoryEntry:
+      type: object
+      required: [date, type, title]
+      properties:
+        date: { type: string, format: date-time, example: '2026-11-03T10:15:00+05:00' }
+        type: { type: string, enum: [RECEIPT, ISSUE, TRANSFER, RETURN, REPAIR, COUNT, VALUE, LABEL, OTHER] }
+        title: { type: string, example: "Ombordan berildi: B blok, 105-xona" }
+        actor: { type: [string, 'null'], example: Dilnoza Yusupova }
+    LabelVerification:
+      type: object
+      required: [scannedCode, clientId]
+      properties:
+        scannedCode: { type: string, example: 'https://inventar.ttpu.uz/a/AV-004311' }
+        clientId: { type: string, format: uuid }
+    LabelVerified:
+      type: object
+      required: [itemId, labeledAt]
+      properties:
+        itemId: { type: string }
+        labeledAt: { type: string, format: date-time }
+    RoomInfo:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, example: B-105 }
+        name: { type: string, example: 105-xona }
+        building: { type: [string, 'null'], example: B blok }
+    RoomExpected:
+      type: object
+      required: [room, items]
+      properties:
+        room: { $ref: '#/components/schemas/RoomInfo' }
+        items:
+          type: array
+          items:
+            type: object
+            required: [item]
+            properties:
+              item: { $ref: '#/components/schemas/ItemSummary' }
+              alreadyLabeled: { type: boolean, default: false }
+    InitialLabelingResult:
+      type: object
+      required: [clientId, links, extras, missingItemIds]
+      properties:
+        clientId: { type: string, format: uuid }
+        links:
+          type: array
+          items:
+            type: object
+            required: [labelId, itemId]
+            properties:
+              labelId: { type: string }
+              itemId: { type: string }
+        extras:
+          type: array
+          items:
+            type: object
+            required: [labelId, description]
+            properties:
+              labelId: { type: string }
+              description: { type: string }
+        missingItemIds:
+          type: array
+          items: { type: string }
+    InitialLabelingAccepted:
+      type: object
+      required: [linked, extras, missing]
+      properties:
+        linked: { type: integer }
+        extras: { type: integer }
+        missing: { type: integer }
+    EmployeeSummary:
+      type: object
+      required: [id, fullName]
+      properties:
+        id: { type: string }
+        fullName: { type: string }
+        department: { type: [string, 'null'] }
+        position: { type: [string, 'null'] }
+    IssueRequest:
+      type: object
+      required: [clientId, itemId, roomId, recipientId]
+      description: Either serviceLetterNumber or exceptionNote is required (FT-5.1)
+      properties:
+        clientId: { type: string, format: uuid }
+        itemId: { type: string }
+        roomId: { type: string }
+        recipientId: { type: string }
+        serviceLetterNumber: { type: [string, 'null'] }
+        exceptionNote: { type: [string, 'null'] }
+    IssueCreated:
+      type: object
+      required: [issueId, status]
+      properties:
+        issueId: { type: string }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+    PendingAcceptance:
+      type: object
+      required: [issueId, item, room, fromName, issuedAt]
+      properties:
+        issueId: { type: string }
+        item: { $ref: '#/components/schemas/ItemSummary' }
+        room: { $ref: '#/components/schemas/RoomInfo' }
+        fromName: { type: string }
+        issuedAt: { type: string, format: date-time }
+        kind: { type: string, enum: [ISSUE, TRANSFER], default: ISSUE }
+    OtpSent:
+      type: object
+      required: [sentTo, expiresInSeconds]
+      properties:
+        sentTo: { type: string, example: '+998 ** *** 12 34' }
+        expiresInSeconds: { type: integer }
+    Approval:
+      type: object
+      required: [id, type, title, requestedBy, requestedAt]
+      properties:
+        id: { type: string }
+        type:
+          type: string
+          description: Apps show unknown values as a generic request
+          enum: [TRANSFER_DEPARTMENT, RETURN_TO_WAREHOUSE, EXIT_PERMIT, WRITE_OFF, SERVICE_LETTER, REPAIR_RETURN, OTHER]
+        title: { type: string, example: 'Noutbukni olib chiqish' }
+        item: { $ref: '#/components/schemas/ItemSummary' }
+        requestedBy: { type: string, example: Jasur Karimov }
+        requestedAt: { type: string, format: date-time }
+        note: { type: [string, 'null'] }
+    ApprovalDecision:
+      type: object
+      required: [clientId]
+      properties:
+        clientId: { type: string, format: uuid }
+        reason: { type: [string, 'null'], minLength: 5, description: Required when rejecting }
+    ExitPermit:
+      type: object
+      required: [id, purpose, validUntil]
+      properties:
+        id: { type: string }
+        purpose: { type: string, example: Konferensiya }
+        validUntil: { type: string, format: date, example: '2026-11-10' }
+        issuedTo: { type: [string, 'null'] }
+    CountingSession:
+      type: object
+      required: [id, name, startsOn, endsOn]
+      properties:
+        id: { type: string }
+        name: { type: string, example: Yillik inventarizatsiya 2026 }
+        startsOn: { type: string, format: date }
+        endsOn: { type: string, format: date }
+        isChair: { type: boolean, default: false }
+    SessionPackage:
+      type: object
+      required: [session, rooms, items]
+      properties:
+        session: { $ref: '#/components/schemas/CountingSession' }
+        rooms:
+          type: array
+          items: { $ref: '#/components/schemas/RoomInfo' }
+        items:
+          type: array
+          items:
+            type: object
+            required: [itemId, roomId, name, inventoryNumber, status]
+            properties:
+              itemId: { type: string }
+              roomId: { type: string }
+              name: { type: string }
+              inventoryNumber: { type: string }
+              serialNumber: { type: [string, 'null'] }
+              status: { $ref: '#/components/schemas/AccountStatus' }
+    SessionConflict:
+      type: object
+      required: [id, itemId, itemName, options]
+      properties:
+        id: { type: string }
+        itemId: { type: string }
+        itemName: { type: string }
+        inventoryNumber: { type: [string, 'null'] }
+        options:
+          type: array
+          items:
+            type: object
+            required: [id, memberName, roomName, condition, scannedAt]
+            properties:
+              id: { type: string }
+              memberName: { type: string }
+              roomName: { type: string }
+              condition: { $ref: '#/components/schemas/TechCondition' }
+              scannedAt: { type: string, format: date-time }
+    PublicItem:
+      type: object
+      required: [id, inventoryNumber, name, category]
+      properties:
+        id: { type: string }
+        inventoryNumber: { type: string }
+        name: { type: string }
+        category: { type: string }
+        location: { type: [string, 'null'] }
+        department: { type: [string, 'null'] }
+        contactPhone: { type: string, default: '+998 71 246-70-82' }
+        contactRoom: { type: [string, 'null'] }
+    Problem:
+      type: object
+      required: [status, title]
+      properties:
+        type: { type: string, example: 'https://inventar.ttpu.uz/problems/invalid-credentials' }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: [string, 'null'] }
+        code:
+          type: [string, 'null']
+          description: Stable machine-readable error code the apps map to translated messages
+          enum: [INVALID_CREDENTIALS, ACCOUNT_LOCKED, TWO_FACTOR_INVALID, TOKEN_EXPIRED, DEVICE_REVOKED,
+                 FORBIDDEN, NOT_FOUND, VALIDATION_FAILED, CONFLICT, null]
