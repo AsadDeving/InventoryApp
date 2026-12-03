@@ -1,10 +1,9 @@
 // swift-tools-version: 5.9
-// Raqamli Inventar — Shared KMP XCFramework Swift Package template (K1.1).
+// Raqamli Inventar — Shared KMP XCFramework Swift Package (ios-v0.1.0).
 //
-// Consumption options for the iOS developer (see docs/ios/BUILD.md):
-// 1. Remote release binary (default below): replace <VERSION> and <CHECKSUM> with the values
-//    published by the GitHub Actions release on tag `ios-v<VERSION>`.
-// 2. Local macOS build: comment out the remote `url`/`checksum` target and uncomment `path`.
+// Consumption options for the iOS developer (see docs/ios/HANDOFF.md and docs/ios/BUILD.md):
+// 1. Remote release binary (default below): add this repo URL in Xcode with Exact Version `ios-v0.1.0`.
+// 2. Local macOS build: comment out the remote target and uncomment the local `path:` target.
 
 import PackageDescription
 
@@ -23,8 +22,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "Shared",
-            url: "https://github.com/OWNER/REPO/releases/download/ios-v0.1.0/Shared.xcframework.zip",
-            checksum: "REPLACE_WITH_SWIFT_PACKAGE_COMPUTE_CHECKSUM_OUTPUT"
+            url: "https://github.com/AsadDeving/InventoryApp/releases/download/ios-v0.1.0/Shared.xcframework.zip",
+            checksum: "00c642f85f01ece37d4f0606dfa0830074ec4dc972ad66935953909d101e1ea6"
         ),
         // Local development alternative (after `./gradlew :shared:assembleSharedXCFramework` on macOS):
         // .binaryTarget(
