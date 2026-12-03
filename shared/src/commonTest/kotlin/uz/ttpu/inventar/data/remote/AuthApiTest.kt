@@ -124,7 +124,7 @@ class AuthApiTest {
             val auth = request.headers[HttpHeaders.Authorization]
             when {
                 path.endsWith("/auth/refresh") ->
-                    respond("""{"accessToken":"new","refreshToken":"r2","expiresInSeconds":900}""", HttpStatusCode.OK, json)
+                    respond("""{"accessToken":"new","refreshToken":"r2","expiresIn":900}""", HttpStatusCode.OK, json)
                 auth == "Bearer new" -> respond(user, HttpStatusCode.OK, json)
                 else -> respond(
                     """{"status":401,"title":"expired","code":"TOKEN_EXPIRED"}""",

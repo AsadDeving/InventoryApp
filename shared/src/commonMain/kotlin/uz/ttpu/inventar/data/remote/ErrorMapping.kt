@@ -19,11 +19,11 @@ internal fun problemToAppError(status: Int, problem: ProblemDto?): AppError =
         "ACCOUNT_LOCKED" -> AppError.AccountLocked
         "TWO_FACTOR_INVALID" -> AppError.TwoFactorInvalid
         "TOKEN_EXPIRED" -> AppError.SessionExpired
-        "DEVICE_REVOKED" -> AppError.DeviceRevoked
-        "FORBIDDEN" -> AppError.Forbidden
-        "NOT_FOUND" -> AppError.NotFound
-        "VALIDATION_FAILED" -> AppError.Validation(problem.detail)
-        "CONFLICT" -> AppError.Conflict
+        "DEVICE_REVOKED", "ERR_DEVICE_REVOKED" -> AppError.DeviceRevoked
+        "FORBIDDEN", "ERR_ACCESS_DENIED" -> AppError.Forbidden
+        "NOT_FOUND", "ERR_RESOURCE_NOT_FOUND" -> AppError.NotFound
+        "VALIDATION_FAILED", "ERR_VALIDATION_FAILED" -> AppError.Validation(problem.detail)
+        "CONFLICT", "ERR_STATE_CONFLICT" -> AppError.Conflict
         else -> when (status) {
             400, 422 -> AppError.Validation(problem?.detail)
             401 -> AppError.SessionExpired

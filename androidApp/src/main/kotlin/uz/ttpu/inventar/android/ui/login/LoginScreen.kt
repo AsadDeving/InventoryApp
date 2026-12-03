@@ -3,7 +3,6 @@ package uz.ttpu.inventar.android.ui.login
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -52,6 +51,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import uz.ttpu.inventar.android.R
@@ -349,7 +350,7 @@ private fun TwoFactorStep(state: LoginUiState, actions: LoginActions) {
         fontWeight = FontWeight.SemiBold,
     )
     Text(
-        text = stringResource(R.string.login_2fa_hint),
+        text = stringResource(if (state.requiresTotp) R.string.login_totp_hint else R.string.login_2fa_hint),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -376,12 +377,12 @@ private fun TwoFactorStep(state: LoginUiState, actions: LoginActions) {
 @Composable
 fun PinLockScreen(
     onSwitchToCredentials: () -> Unit,
+    modifier: Modifier = Modifier,
     onPinSubmitted: (String) -> Unit = {},
     onBiometricClick: () -> Unit = {},
     timeoutMinutes: Int = 30,
     biometricEnabled: Boolean = true,
     errorMessage: String? = null,
-    modifier: Modifier = Modifier,
 ) {
     var pin by rememberSaveable { mutableStateOf("") }
 
@@ -552,7 +553,7 @@ fun PinLockScreen(
             }
 
             Text(
-                text = stringResource(R.string.pin_timeout_hint, timeoutMinutes),
+                text = pluralStringResource(R.plurals.pin_timeout_hint, timeoutMinutes, timeoutMinutes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -596,14 +597,14 @@ fun PublicQrRoute(
  */
 @Composable
 fun PublicQrScreen(
+    onStaffLogin: () -> Unit,
+    modifier: Modifier = Modifier,
     state: PublicQrUiState = PublicQrUiState(),
     cameraAllowed: Boolean = false,
     onCameraCode: (String) -> Unit = {},
     onQueryChanged: (String) -> Unit = {},
     onSubmitQuery: () -> Unit = {},
     onClear: () -> Unit = {},
-    onStaffLogin: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val status = InventarThemeExtras.status
@@ -646,7 +647,7 @@ fun PublicQrScreen(
                     }
                 }
                 InventarPillBadge(
-                    text = stringResource(R.string.public_qr_badge),
+                    text = item?.ownershipLabel?.takeIf(String::isNotBlank) ?: stringResource(R.string.public_qr_badge),
                     containerColor = status.successContainer,
                     contentColor = status.onSuccessContainer,
                     leadingIcon = R.drawable.ic_shield_check,
@@ -676,6 +677,13 @@ fun PublicQrScreen(
                             value = state.query,
                             onValueChange = onQueryChanged,
                             label = { Text(stringResource(R.string.public_qr_input_label)) },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_search),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
                             singleLine = true,
                             shape = RoundedCornerShape(Radius.r8),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -713,7 +721,6 @@ fun PublicQrScreen(
                     }
                 }
             } else {
-                // Public asset summary card from GET /api/v1/public/items/{id}
                 InventarCard(
                     modifier = Modifier.fillMaxWidth().testTag("publicQrCard"),
                     contentPadding = PaddingValues(Spacing.s200),
@@ -729,11 +736,12 @@ fun PublicQrScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        PublicKeyValueRow(
-                            label = stringResource(R.string.card_category),
-                            value = item.category,
-                        )
+                        if (item.category != null || item.location != null || item.department != null) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        }
+                        item.category?.let { category ->
+                            PublicKeyValueRow(label = stringResource(R.string.card_category), value = category)
+                        }
                         item.location?.let { loc ->
                             PublicKeyValueRow(
                                 label = stringResource(R.string.card_room),
@@ -784,7 +792,7 @@ fun PublicQrScreen(
                 onClick = {
                     runCatching {
                         context.startActivity(
-                            Intent(Intent.ACTION_DIAL, Uri.parse("tel:${supportPhone.filter { !it.isWhitespace() }}")),
+                            Intent(Intent.ACTION_DIAL, "tel:${supportPhone.filter { !it.isWhitespace() }}".toUri()),
                         )
                     }
                 },

@@ -1,5 +1,9 @@
 package uz.ttpu.inventar.presentation.login
 
+import io.ktor.http.HttpHeaders
+import io.ktor.http.content.TextContent
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -8,6 +12,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import uz.ttpu.inventar.core.AppError
+import uz.ttpu.inventar.data.remote.AppJson
+import uz.ttpu.inventar.data.remote.AuthTokens
+import uz.ttpu.inventar.domain.auth.Role
 import uz.ttpu.inventar.domain.auth.SessionState
 import uz.ttpu.inventar.testing.FakeBackend
 import kotlin.test.AfterTest
@@ -16,6 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -102,5 +110,74 @@ class LoginViewModelTest {
 
         assertEquals(LoginStage.CREDENTIALS, vm.state.value.stage)
         assertEquals("", vm.state.value.code)
+    }
+
+    @Test
+    fun backendLoginSendsBothFactorsTogetherAndLogsOutWithRefreshToken() = runTest {
+        val backend = FakeBackend(backgroundScope, useBackendApi = true)
+        val vm = LoginViewModel(backend.session)
+        vm.onUsernameChanged(" jkarimov ")
+        vm.onPasswordChanged("secret")
+        vm.submit()
+
+        assertTrue(backend.calls.isEmpty())
+        assertEquals(LoginStage.TWO_FACTOR, vm.state.value.stage)
+        vm.onCodeChanged("012345")
+        vm.submit()
+        vm.state.first { !it.isSubmitting }
+
+        val user = assertIs<SessionState.LoggedIn>(backend.session.state.value).user
+        assertEquals(setOf(Role.WAREHOUSE_MANAGER, Role.MANAGEMENT), user.roles)
+        assertEquals(listOf("auth/login"), backend.calls)
+        val login = backend.requests.single()
+        val body = AppJson.parseToJsonElement((login.body as TextContent).text).jsonObject
+        assertEquals("jkarimov", body.getValue("username").jsonPrimitive.content)
+        assertEquals("secret", body.getValue("password").jsonPrimitive.content)
+        assertEquals("012345", body.getValue("totpCode").jsonPrimitive.content)
+        assertEquals("ANDROID", body.getValue("deviceType").jsonPrimitive.content)
+        assertTrue(body.getValue("deviceId").jsonPrimitive.content.isNotBlank())
+        assertNull(login.headers[HttpHeaders.Authorization])
+
+        backend.session.restore()
+        assertEquals(user, assertIs<SessionState.LoggedIn>(backend.session.state.value).user)
+        backend.session.logout()
+        assertEquals(listOf("auth/login", "security/devices", "auth/logout"), backend.calls)
+        assertEquals("Bearer a1", backend.requests[1].headers[HttpHeaders.Authorization])
+        val logout = backend.requests.last()
+        assertEquals("""{"refreshToken":"r1"}""", (logout.body as TextContent).text)
+        assertNull(logout.headers[HttpHeaders.Authorization])
+        assertNull(backend.tokenStore.read())
+    }
+
+    @Test
+    fun failedBackendLoginDoesNotTryToRefresh() = runTest {
+        val backend = FakeBackend(backgroundScope, useBackendApi = true).apply { loginFails = "ERR_AUTH_FAILED" }
+        val previousTokens = AuthTokens("previous", "previous-refresh")
+        backend.tokenStore.save(previousTokens)
+        val vm = LoginViewModel(backend.session)
+        vm.onUsernameChanged("jkarimov")
+        vm.onPasswordChanged("secret")
+        vm.submit()
+        vm.onCodeChanged("012345")
+        vm.submit()
+        vm.state.first { !it.isSubmitting }
+
+        assertEquals(AppError.InvalidSignIn, vm.state.value.error)
+        assertEquals("", vm.state.value.code)
+        assertEquals(listOf("auth/login"), backend.calls)
+        assertEquals(previousTokens, backend.tokenStore.read())
+    }
+
+    @Test
+    fun backendRestoreWipesDataForARevokedDevice() = runTest {
+        val backend = FakeBackend(backgroundScope, useBackendApi = true)
+        backend.session.login("jkarimov", "secret", "012345").getOrThrow()
+        backend.revokedDeviceId = backend.secureStore.get("device.id")
+
+        backend.session.restore()
+
+        assertEquals(AppError.DeviceRevoked, assertIs<SessionState.LoggedOut>(backend.session.state.value).reason)
+        assertEquals(1, backend.wipes)
+        assertNull(backend.tokenStore.read())
     }
 }

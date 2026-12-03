@@ -25,7 +25,7 @@ class ItemRepositoryImpl(private val api: ItemApi, private val cacheSize: Int = 
         val card = api.card(id)
         card.onSuccess { fresh ->
             // History is secondary: a failure there must not hide the card.
-            val history = api.history(id).getOrElse { cached(id)?.second.orEmpty() }
+            val history = api.history(fresh.id).getOrElse { cached(id)?.second.orEmpty() }
             remember(id, fresh, history)
             return Result.success(CardResult(fresh, history, fromCache = false))
         }

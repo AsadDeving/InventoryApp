@@ -55,6 +55,34 @@ data class CurrentUserDto(
     val sessionTimeoutMinutes: Int,
 )
 
+@Serializable
+internal data class BackendLoginRequestDto(
+    val username: String,
+    val password: String,
+    val totpCode: String,
+    val deviceId: String,
+    val deviceName: String,
+    val deviceType: String,
+)
+
+@Serializable
+internal data class BackendLoginResponseDto(
+    val accessToken: String,
+    val refreshToken: String,
+    val user: BackendUserDto,
+)
+
+@Serializable
+internal data class BackendUserDto(
+    val id: String,
+    val username: String,
+    val roles: Set<String> = emptySet(),
+    val employeeId: String? = null,
+)
+
+@Serializable
+internal data class BackendDeviceDto(val deviceId: String, val revoked: Boolean = false)
+
 /** RFC 9457 problem details plus our machine-readable [code]. */
 @Serializable
 data class ProblemDto(

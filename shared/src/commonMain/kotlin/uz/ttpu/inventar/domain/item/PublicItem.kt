@@ -11,11 +11,12 @@ data class PublicItem(
     val id: String,
     val inventoryNumber: String,
     val name: String,
-    val category: String,
+    val category: String? = null,
     val location: String? = null,
     val department: String? = null,
     val contactPhone: String = DEFAULT_SUPPORT_PHONE,
     val contactRoom: String? = null,
+    val ownershipLabel: String? = null,
 ) {
     companion object {
         const val DEFAULT_SUPPORT_PHONE = "+998 71 246-70-82"

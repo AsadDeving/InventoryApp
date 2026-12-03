@@ -32,4 +32,5 @@ data class User(
     val roles: Set<Role>,
     /** NFT-3.6: inactivity timeout for this user's mobile session, set by the server. */
     val sessionTimeoutMinutes: Int,
+    val employeeId: String? = null,
 )

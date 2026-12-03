@@ -11,6 +11,7 @@
     <string name="login_submit">Kirish</string>
     <string name="login_2fa_title">Tasdiqlash kodi</string>
     <string name="login_2fa_hint">Telefoningizga yuborilgan 6 xonali kodni kiriting</string>
+    <string name="login_totp_hint">Autentifikator ilovasidagi 6 xonali kodni kiriting</string>
     <string name="login_2fa_code">Kod</string>
     <string name="login_2fa_submit">Tasdiqlash</string>
     <string name="action_back">Orqaga</string>
@@ -23,7 +24,6 @@
     <string name="tab_my_property">Mulkim</string>
     <string name="tab_tasks">Vazifalar</string>
     <string name="tab_profile">Profil</string>
-    <string name="home_greeting">Xush kelibsiz, %1$s</string>
     <string name="profile_language">Til</string>
     <string name="profile_roles">Rollar</string>
     <string name="profile_logout">Chiqish</string>
@@ -57,7 +57,6 @@
     <string name="scan_result_item">Buyum: %1$s</string>
     <string name="scan_result_room">Xona: %1$s</string>
     <string name="scan_result_number">Qidiruv: %1$s</string>
-    <string name="scan_result_next">Xona kartochkasi keyingi bosqichda qo\'shiladi</string>
     <string name="scan_duplicate">Bu kod allaqachon skanerlangan</string>
     <string name="scan_rejected">Bu QR-kod TTPU tizimiga tegishli emas</string>
     <string name="scan_camera_permission">Skanerlash uchun kameraga ruxsat kerak</string>
@@ -77,17 +76,13 @@
     <string name="condition_unusable">Yaroqsiz</string>
     <string name="card_identification">Identifikatsiya</string>
     <string name="card_location">Joylashuv</string>
-    <string name="card_value">Qiymat</string>
-    <string name="card_history">Tarix</string>
     <string name="card_serial">Seriya raqami</string>
     <string name="card_category">Toifa</string>
     <string name="card_model">Model</string>
     <string name="card_room">Xona</string>
     <string name="card_department">Bo\'lim</string>
     <string name="card_responsible">Moddiy javobgar shaxs</string>
-    <string name="card_condition">Texnik holat</string>
     <string name="card_purchase_date">Kirim sanasi</string>
-    <string name="card_warranty">Kafolat muddati</string>
     <string name="card_initial_value">Boshlang\'ich qiymat</string>
     <string name="card_residual_value">Qoldiq qiymat</string>
     <string name="card_no_history">Tarix hali yo\'q</string>
@@ -146,9 +141,6 @@
     <string name="issue_title">Bo\'limga berish</string>
     <string name="issue_scan_item">Beriladigan buyum yorlig\'ini skanerlang</string>
     <string name="issue_scan_room">Qabul qiluvchi xona QR-kodini skanerlang</string>
-    <string name="issue_item">Buyum</string>
-    <string name="issue_room">Xona</string>
-    <string name="issue_recipient">Qabul qiluvchi</string>
     <string name="issue_search_recipient">Qabul qiluvchini qidirish (F.I.Sh.)</string>
     <string name="issue_service_letter">Xizmat xati raqami</string>
     <string name="issue_exception">Istisno: rahbar ruxsati bilan</string>
@@ -174,16 +166,11 @@
     <string name="acc_done_rejected">Rad etildi, omborga qaytadi: %1$s</string>
 
     <!-- Transfers (K3.2) -->
-    <string name="transfer_open">Ko\'chirish</string>
-    <string name="transfer_title">Buyumni ko\'chirish</string>
     <string name="transfer_reason">Sabab (ixtiyoriy)</string>
-    <string name="transfer_send">Ko\'chirishni yuborish</string>
-    <string name="transfer_note">Yangi moddiy javobgar shaxs tasdiqlaguncha javobgarlik sizda qoladi.</string>
     <string name="transfer_done">Yuborildi. Yangi javobgar shaxs tasdig\'i kutilmoqda.</string>
     <string name="transfer_not_in_use">Faqat foydalanishdagi buyumni ko\'chirish mumkin. Hozirgi holati: %1$s</string>
 
     <!-- Fault report (K3.3) -->
-    <string name="fault_open">Nosozlik haqida xabar berish</string>
     <string name="fault_title">Nosozlik xabari</string>
     <string name="fault_description">Nima ishlamayapti?</string>
     <string name="fault_urgency">Shoshilinchlik</string>
@@ -210,7 +197,6 @@
     <string name="appr_type_write_off">Hisobdan chiqarish</string>
     <string name="appr_type_letter">Xizmat xati</string>
     <string name="appr_type_other">Boshqa so\'rov</string>
-    <string name="home_my_property">Mening mulkim</string>
     <plurals name="prop_total">
         <item quantity="other">%1$d ta buyum sizga biriktirilgan</item>
     </plurals>
@@ -258,13 +244,6 @@
     <string name="count_comment">Izoh</string>
     <string name="count_save">Saqlash</string>
     <string name="count_finish">Xonani yakunlash</string>
-    <string name="count_finish_title">Xona sanog\'ini yakunlaysizmi?</string>
-    <plurals name="count_finish_missing">
-        <item quantity="other">%1$d ta buyum topilmadi. Ular komissiya hisobotiga tushadi.</item>
-    </plurals>
-    <plurals name="sync_pending">
-        <item quantity="other">%1$d ta yozuv yuborilishi kutilmoqda</item>
-    </plurals>
 
     <!-- Sync (K4.3) -->
     <string name="sync_now">Yuborish</string>
@@ -313,8 +292,10 @@
     <string name="notifications_mark_read">Barchasi o\'qildi</string>
     <string name="notifications_empty">Yangi bildirishnomalar yo\'q</string>
     <string name="home_greeting_morning">Xayrli tong, %1$s</string>
-    <string name="home_active_inventory">Inventarizatsiya: sizga %1$d xona biriktirildi</string>
-    <string name="home_active_inventory_sub">%1$s · %2$d / %3$d xona yakunlandi · Internetsiz paket yuklangan</string>
+    <plurals name="home_active_inventory">
+        <item quantity="other">Inventarizatsiya: sizga %1$d xona biriktirildi</item>
+    </plurals>
+    <string name="home_active_inventory_sub" tools:ignore="PluralsCandidate">%1$s · %2$d / %3$d xona yakunlandi · Internetsiz paket yuklangan</string>
     <string name="home_continue_counting">Sanoqni davom ettirish</string>
     <string name="home_quick_scan">Skanerlash</string>
     <string name="home_quick_fault">Nosozlik xabari</string>
@@ -323,15 +304,13 @@
     <string name="home_pending_approvals">Tasdiq kutilmoqda</string>
     <string name="home_pending_empty">Hozircha tasdiq kutilayotgan so\'rovlar yo\'q</string>
 
-    <string name="tasks_subtitle_summary">%1$d ta tasdiq, %2$d ta sanoq xonasi</string>
+    <string name="tasks_subtitle_summary" tools:ignore="PluralsCandidate">%1$d ta tasdiq, %2$d ta sanoq xonasi</string>
     <string name="tasks_tab_approvals">Tasdiqlash</string>
     <string name="tasks_tab_counting">Sanoq</string>
     <string name="tasks_tab_repair">Ta\'mir</string>
 
-    <string name="prop_pending_title">Sizga %1$d ta buyum berildi</string>
     <string name="prop_pending_subtitle">Ombordan · ERI yoki kod bilan tasdiqlang</string>
     <string name="prop_kpi_items">buyum</string>
-    <string name="prop_kpi_residual">qoldiq qiymat</string>
     <string name="prop_kpi_repair">ta\'mirda</string>
     <string name="prop_assigned_items">Biriktirilgan buyumlar</string>
     <string name="prop_show_all">Barchasi</string>
@@ -343,11 +322,11 @@
     <string name="card_recent_history">Oxirgi harakatlar</string>
 
     <string name="scan_place_badge">Joyida</string>
-    <string name="scan_photo_btn">Rasm</string>
-    <string name="scan_comment_btn">Izoh</string>
 
-    <string name="count_offline_banner">Internetsiz rejim · %1$d ta natija navbatda</string>
-    <string name="count_expected_found">%1$d / %2$d kutilgan buyum topildi</string>
+    <plurals name="count_offline_banner">
+        <item quantity="other">Internetsiz rejim · %1$d ta natija navbatda</item>
+    </plurals>
+    <string name="count_expected_found" tools:ignore="PluralsCandidate">%1$d / %2$d kutilgan buyum topildi</string>
     <string name="count_tab_all">Barchasi</string>
     <string name="count_tab_missing">Topilmagan</string>
     <string name="count_tab_found">Topilgan</string>
@@ -356,19 +335,16 @@
     <string name="count_status_in_place">Joyida</string>
     <string name="count_status_other_room">Boshqa xonadan</string>
     <string name="count_status_surplus">Ortiqcha</string>
-    <string name="count_continue_scan">Skanerlashni davom ettirish</string>
     <string name="count_summary_title">Sanoq yakuni</string>
     <string name="count_summary_missing_title">Topilmaganlar</string>
     <string name="count_summary_missing_note">Yakunlangach bu buyumlar «Qidiruvda» holatiga o\'tadi va MJShga 10 ish kuni ichida tushuntirish so\'rovi yuboriladi.</string>
     <string name="count_sign_eri">ERI bilan imzolash</string>
 
     <string name="transfer_title_figma">Ko\'chirish arizasi</string>
-    <string name="transfer_step_1_of_2">1 / 2 qadam</string>
-    <string name="transfer_step_progress">%1$d / %2$d qadam</string>
+    <string name="transfer_step_progress" tools:ignore="PluralsCandidate">%1$d / %2$d qadam</string>
     <string name="transfer_new_room">Yangi xona</string>
     <string name="transfer_new_mjsh">Yangi MJSh</string>
     <string name="transfer_mjsh_hint">Yangi MJSh ERI yoki bir martalik kod bilan tasdiqlaydi</string>
-    <string name="transfer_reason_label">Sabab</string>
     <string name="transfer_dept_notice">Boshqa bo\'limga o\'tkazish: ikkala bo\'lim boshlig\'i tasdiqlashi kerak</string>
     <string name="transfer_submit">Arizani yuborish</string>
 
@@ -396,7 +372,9 @@
     <string name="pin_enter_prompt">PIN-kodni kiriting</string>
     <string name="pin_biometric_btn">Barmoq izi bilan kirish</string>
     <string name="pin_use_credentials">Login va parol bilan kirish</string>
-    <string name="pin_timeout_hint">Ilova %1$d daqiqa ishlatilmasa qayta PIN so\'raladi</string>
+    <plurals name="pin_timeout_hint">
+        <item quantity="other">Ilova %1$d daqiqa ishlatilmasa qayta PIN so\'raladi</item>
+    </plurals>
     <string name="pin_open_quick">PIN bilan kirish</string>
     <string name="pin_wrong_error">PIN-kod noto\'g\'ri. Qaytadan urining.</string>
     <string name="pin_requires_login">Tezkor kirish uchun avval login va parol bilan kiring.</string>

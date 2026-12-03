@@ -23,6 +23,8 @@ import uz.ttpu.inventar.data.remote.AuthTokens
 import uz.ttpu.inventar.data.remote.SessionEvents
 import uz.ttpu.inventar.data.remote.TokenStore
 import uz.ttpu.inventar.core.asAppError
+import uz.ttpu.inventar.data.remote.dto.BackendLoginRequestDto
+import uz.ttpu.inventar.data.remote.dto.BackendUserDto
 import uz.ttpu.inventar.data.remote.dto.CurrentUserDto
 import uz.ttpu.inventar.data.remote.dto.DeviceRegistrationDto
 import uz.ttpu.inventar.data.remote.dto.LoginResponseDto
@@ -53,6 +55,7 @@ class SessionRepositoryImpl(
 ) : SessionRepository {
     private val _state = MutableStateFlow<SessionState>(SessionState.Checking)
     override val state: StateFlow<SessionState> = _state.asStateFlow()
+    override val requiresTotp: Boolean get() = config.useBackendApi
     private val mutex = Mutex()
 
     init {
@@ -66,13 +69,23 @@ class SessionRepositoryImpl(
             return
         }
         val cached = cachedUser()
-        api.me().fold(
-            onSuccess = { signedIn(it.toDomain()) },
+        val restored = if (config.useBackendApi) {
+            val deviceId = secureStore.get(KEY_DEVICE_ID)
+            if (cached == null || deviceId == null) {
+                endSession(AppError.SessionExpired)
+                return
+            }
+            api.checkDevice(deviceId).map { cached }
+        } else {
+            api.me().map { it.toDomain() }
+        }
+        restored.fold(
+            onSuccess = ::signedIn,
             onFailure = { failure ->
                 when (val error = failure.asAppError()) {
                     AppError.NoConnection, AppError.Timeout ->
                         // Offline start: trust the cached profile; requests will refresh tokens later.
-                        _state.value = cached?.let { SessionState.LoggedIn(it) } ?: SessionState.LoggedOut()
+                        if (cached != null) signedIn(cached) else endSession(null)
                     AppError.DeviceRevoked -> endSession(error)
                     else -> endSession(if (error == AppError.SessionExpired) error else null)
                 }
@@ -80,14 +93,41 @@ class SessionRepositoryImpl(
         )
     }
 
-    override suspend fun login(username: String, password: String): Result<LoginStep> =
-        api.login(username.trim(), password).mapCatching { complete(it) }
+    override suspend fun login(username: String, password: String, totpCode: String?): Result<LoginStep> {
+        if (!config.useBackendApi) return api.login(username.trim(), password).mapCatching { complete(it) }
+
+        if (totpCode == null || totpCode.length != 6 || totpCode.any { it !in '0'..'9' }) {
+            return Result.failure(AppException(AppError.TwoFactorInvalid))
+        }
+        return api.login(
+            BackendLoginRequestDto(
+                username = username.trim(),
+                password = password,
+                totpCode = totpCode,
+                deviceId = deviceId(),
+                deviceName = platform.model,
+                deviceType = platform.kind.name,
+            ),
+        ).onFailure {
+            if (it.asAppError() == AppError.DeviceRevoked) endSession(AppError.DeviceRevoked)
+        }.mapCatching { response ->
+            val user = response.user.toDomain()
+            api.forgetCachedTokens()
+            tokens.save(AuthTokens(response.accessToken, response.refreshToken))
+            signedIn(user)
+            LoginStep.Done
+        }
+    }
 
     override suspend fun verifyTwoFactor(challengeId: String, code: String): Result<LoginStep> =
         api.verifyTwoFactor(challengeId, code).mapCatching { complete(it) }
 
     override suspend fun logout() {
-        api.logout() // best effort: offline logout still wipes local data
+        if (config.useBackendApi) {
+            tokens.read()?.let { api.logout(it.refreshToken) }
+        } else {
+            api.logout()
+        }
         endSession(reason = null)
     }
 
@@ -112,10 +152,9 @@ class SessionRepositoryImpl(
 
     private suspend fun registerDeviceOnce(): Result<Unit> {
         if (secureStore.get(KEY_DEVICE_REGISTERED) == "true") return Result.success(Unit)
-        val deviceId = secureStore.get(KEY_DEVICE_ID) ?: Uuid.random().toString().also { secureStore.put(KEY_DEVICE_ID, it) }
         return api.registerDevice(
             DeviceRegistrationDto(
-                deviceId = deviceId,
+                deviceId = deviceId(),
                 platform = platform.kind.name,
                 model = platform.model,
                 osVersion = platform.osVersion,
@@ -123,6 +162,9 @@ class SessionRepositoryImpl(
             ),
         ).map { secureStore.put(KEY_DEVICE_REGISTERED, "true") }
     }
+
+    private fun deviceId(): String =
+        secureStore.get(KEY_DEVICE_ID) ?: Uuid.random().toString().also { secureStore.put(KEY_DEVICE_ID, it) }
 
     private fun signedIn(user: User) {
         // K6.1: another person on this phone must not see the previous user's sessions or unsent counts.
@@ -167,4 +209,19 @@ internal fun CurrentUserDto.toDomain() = User(
     department = department,
     roles = roles.mapNotNull(Role::parse).toSet(),
     sessionTimeoutMinutes = sessionTimeoutMinutes,
+)
+
+private fun BackendUserDto.toDomain() = User(
+    id = id,
+    fullName = username,
+    position = null,
+    department = null,
+    roles = roles.mapNotNull { wireRole ->
+        when (val name = wireRole.removePrefix("ROLE_")) {
+            "RECTOR", "VICE_RECTOR" -> Role.MANAGEMENT
+            else -> Role.parse(name)
+        }
+    }.toSet(),
+    sessionTimeoutMinutes = 30,
+    employeeId = employeeId,
 )

@@ -23,6 +23,11 @@ fun AppError.message(language: Language): String {
             "Неверный логин или пароль.",
             "Wrong username or password.",
         )
+        AppError.InvalidSignIn -> Triple(
+            "Login, parol yoki tasdiqlash kodini tekshiring.",
+            "Проверьте логин, пароль и код подтверждения.",
+            "Check your username, password, and verification code.",
+        )
         AppError.AccountLocked -> Triple(
             "Hisob vaqtincha bloklandi: 5 marta noto'g'ri urinish.",
             "Учётная запись временно заблокирована: 5 неудачных попыток.",

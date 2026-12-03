@@ -163,7 +163,7 @@ class CountingViewModelTest {
     private object FakeLoggedOut : uz.ttpu.inventar.domain.auth.SessionRepository {
         override val state = kotlinx.coroutines.flow.MutableStateFlow<uz.ttpu.inventar.domain.auth.SessionState>(uz.ttpu.inventar.domain.auth.SessionState.LoggedOut())
         override suspend fun restore() {}
-        override suspend fun login(username: String, password: String) = Result.success<uz.ttpu.inventar.domain.auth.LoginStep>(uz.ttpu.inventar.domain.auth.LoginStep.Done)
+        override suspend fun login(username: String, password: String, totpCode: String?) = Result.success<uz.ttpu.inventar.domain.auth.LoginStep>(uz.ttpu.inventar.domain.auth.LoginStep.Done)
         override suspend fun verifyTwoFactor(challengeId: String, code: String) = Result.success<uz.ttpu.inventar.domain.auth.LoginStep>(uz.ttpu.inventar.domain.auth.LoginStep.Done)
         override suspend fun logout() {}
         override suspend fun checkInactivity() {}

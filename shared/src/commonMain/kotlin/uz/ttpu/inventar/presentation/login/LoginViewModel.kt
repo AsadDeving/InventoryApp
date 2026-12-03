@@ -21,11 +21,13 @@ data class LoginUiState(
     val code: String = "",
     val isSubmitting: Boolean = false,
     val error: AppError? = null,
+    val requiresTotp: Boolean = false,
 ) {
     val canSubmit: Boolean
         get() = !isSubmitting && when (stage) {
             LoginStage.CREDENTIALS -> username.isNotBlank() && password.isNotEmpty()
-            LoginStage.TWO_FACTOR -> code.length == CODE_LENGTH
+            LoginStage.TWO_FACTOR -> code.length == CODE_LENGTH &&
+                (!requiresTotp || (username.isNotBlank() && password.isNotEmpty()))
         }
 
     companion object {
@@ -34,13 +36,14 @@ data class LoginUiState(
 }
 
 /**
- * K1.3 login: username + password, then a 6-digit code when the role needs 2FA (NFT-3.2).
+ * K1.3 login: the backend takes the password and authenticator code in one request (NFT-3.2).
+ * The draft API still uses a separate challenge when it asks for 2FA.
  * On success it does nothing visible itself: [SessionRepository.state] flips to LoggedIn and the
  * app's root switches screens. Same ViewModel drives the iOS login screen.
  */
 class LoginViewModel(private val session: SessionRepository) : ViewModel() {
 
-    private val _state = MutableStateFlow(LoginUiState())
+    private val _state = MutableStateFlow(LoginUiState(requiresTotp = session.requiresTotp))
     val state: StateFlow<LoginUiState> = _state.asStateFlow()
 
     private var challengeId: String? = null
@@ -49,9 +52,9 @@ class LoginViewModel(private val session: SessionRepository) : ViewModel() {
 
     fun onPasswordChanged(value: String) = _state.update { it.copy(password = value, error = null) }
 
-    /** Keeps only digits and caps the length, so paste from SMS works but junk doesn't. */
+    /** Both APIs accept six ASCII digits, including leading zeros. */
     fun onCodeChanged(value: String) = _state.update {
-        it.copy(code = value.filter(Char::isDigit).take(LoginUiState.CODE_LENGTH), error = null)
+        it.copy(code = value.filter { digit -> digit in '0'..'9' }.take(LoginUiState.CODE_LENGTH), error = null)
     }
 
     fun backToCredentials() {
@@ -62,11 +65,19 @@ class LoginViewModel(private val session: SessionRepository) : ViewModel() {
     fun submit() {
         val current = _state.value
         if (!current.canSubmit) return
+        if (current.stage == LoginStage.CREDENTIALS && current.requiresTotp) {
+            _state.update { it.copy(stage = LoginStage.TWO_FACTOR, error = null) }
+            return
+        }
         _state.update { it.copy(isSubmitting = true, error = null) }
         viewModelScope.launch {
             val result = when (current.stage) {
                 LoginStage.CREDENTIALS -> session.login(current.username, current.password)
-                LoginStage.TWO_FACTOR -> session.verifyTwoFactor(challengeId.orEmpty(), current.code)
+                LoginStage.TWO_FACTOR -> if (current.requiresTotp) {
+                    session.login(current.username, current.password, current.code)
+                } else {
+                    session.verifyTwoFactor(challengeId.orEmpty(), current.code)
+                }
             }
             result.fold(
                 onSuccess = { step ->

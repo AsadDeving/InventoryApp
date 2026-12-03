@@ -7,6 +7,7 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.auth.Auth
+import io.ktor.client.plugins.auth.AuthCircuitBreaker
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -14,6 +15,7 @@ import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -26,7 +28,6 @@ import kotlinx.serialization.json.Json
 import uz.ttpu.inventar.core.AppException
 import uz.ttpu.inventar.data.remote.dto.ProblemDto
 import uz.ttpu.inventar.data.remote.dto.RefreshRequestDto
-import uz.ttpu.inventar.data.remote.dto.TokenPairDto
 
 /** One JSON setup for the whole app: tolerate new server fields so old app versions keep working. */
 val AppJson: Json = Json {
@@ -41,11 +42,13 @@ internal object ApiPaths {
     const val REFRESH = "api/v1/auth/refresh"
     const val LOGOUT = "api/v1/auth/logout"
     const val DEVICES = "api/v1/devices"
+    const val BACKEND_DEVICES = "api/v1/security/devices"
     const val ME = "api/v1/me"
+}
 
-    /** Requests that must NOT carry the bearer token (they are how you get one). */
-    fun isPublic(encodedPath: String): Boolean =
-        listOf(LOGIN, TWO_FACTOR, REFRESH).any { encodedPath.endsWith(it) }
+/** Public requests skip bearer authentication and its automatic 401 retry. */
+internal fun HttpRequestBuilder.withoutBearerAuth() {
+    attributes.put(AuthCircuitBreaker, Unit)
 }
 
 /**
@@ -82,20 +85,20 @@ fun createHttpClient(
     }
     install(Auth) {
         bearer {
-            sendWithoutRequest { request -> !ApiPaths.isPublic(request.url.encodedPathSegments.joinToString("/")) }
+            sendWithoutRequest { request -> !request.attributes.contains(AuthCircuitBreaker) }
             loadTokens {
                 tokenStore.read()?.let { BearerTokens(it.accessToken, it.refreshToken) }
             }
             refreshTokens {
                 val refreshToken = oldTokens?.refreshToken
                 val fresh = refreshToken?.let {
-                    runCatching {
+                    apiCall {
                         val response = client.post(ApiPaths.REFRESH) {
                             markAsRefreshTokenRequest()
                             contentType(ContentType.Application.Json)
                             setBody(RefreshRequestDto(it))
                         }
-                        if (response.status.isSuccess()) response.body<TokenPairDto>() else null
+                        if (response.status.isSuccess()) response.body<AuthTokens>() else null
                     }.getOrNull()
                 }
                 if (fresh == null) {
@@ -103,7 +106,7 @@ fun createHttpClient(
                     onSessionExpired()
                     null
                 } else {
-                    tokenStore.save(AuthTokens(fresh.accessToken, fresh.refreshToken))
+                    tokenStore.save(fresh)
                     BearerTokens(fresh.accessToken, fresh.refreshToken)
                 }
             }

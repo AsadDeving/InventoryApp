@@ -2,7 +2,7 @@ package uz.ttpu.inventar.data.remote
 
 /**
  * Where the API lives. Supplied by each app at startup:
- * - Android debug: Prism mock on the laptop, `http://10.0.2.2:4010/` (emulator → host)
+ * - Android debug: the Prism mock on port 4010 or the backend on port 8080 (emulator → host)
  * - release: the university server (TLS 1.2+, NFT-3.3)
  */
 data class ApiConfig(
@@ -18,6 +18,8 @@ data class ApiConfig(
     val certificatePins: List<String> = emptyList(),
     /** K6.1: HTTP log lines (method, URL, status). Off in release builds. */
     val logHttp: Boolean = true,
+    /** Use the backend export for flows that have been integrated with it. */
+    val useBackendApi: Boolean = false,
 ) {
     /** Host part of [baseUrl], for pinning. */
     val host: String get() = baseUrl.substringAfter("://").substringBefore('/').substringBefore(':')

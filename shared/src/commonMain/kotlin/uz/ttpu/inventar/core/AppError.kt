@@ -12,6 +12,7 @@ sealed class AppError {
 
     /** Wrong username or password. */
     data object InvalidCredentials : AppError()
+    data object InvalidSignIn : AppError()
 
     /** NFT-3.4: account locked after 5 failed attempts. */
     data object AccountLocked : AppError()

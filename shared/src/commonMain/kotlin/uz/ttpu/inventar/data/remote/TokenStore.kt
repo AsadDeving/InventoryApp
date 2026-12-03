@@ -1,6 +1,9 @@
 package uz.ttpu.inventar.data.remote
 
+import kotlinx.serialization.Serializable
+
 /** Access + refresh token. Never logged (K6.1). */
+@Serializable
 data class AuthTokens(val accessToken: String, val refreshToken: String)
 
 /**

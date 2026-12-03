@@ -15,13 +15,19 @@ plugins {
 
 kotlin {
     // iOS: the iOS developer consumes this as the "Shared" XCFramework (built on macOS CI).
-    // K1.1: include iosX64 alongside iosArm64 and iosSimulatorArm64 for Intel Mac simulators.
-    val xcf = XCFramework("Shared")
-    listOf(iosArm64(), iosSimulatorArm64(), iosX64()).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "Shared"
-            isStatic = true
-            xcf.add(this)
+    // Only register iOS targets on macOS (or with -PenableIos=true) so `./gradlew build` on Windows/Linux
+    // skips iOS metadata downloads and avoids Kotlin's MetadataDependencyTransformationTask config-cache issue.
+    val enableIos = System.getProperty("os.name").startsWith("Mac", ignoreCase = true) ||
+        providers.gradleProperty("enableIos").map(String::toBoolean).getOrElse(false)
+    if (enableIos) {
+        // K1.1: include iosX64 alongside iosArm64 and iosSimulatorArm64 for Intel Mac simulators.
+        val xcf = XCFramework("Shared")
+        listOf(iosArm64(), iosSimulatorArm64(), iosX64()).forEach { iosTarget ->
+            iosTarget.binaries.framework {
+                baseName = "Shared"
+                isStatic = true
+                xcf.add(this)
+            }
         }
     }
 
@@ -61,10 +67,12 @@ kotlin {
             implementation(libs.sqlcipher.android)
             implementation(libs.androidx.sqlite)
         }
-        iosMain.dependencies {
-            implementation(libs.ktor.client.darwin)
-            implementation(libs.sqldelight.native.driver)
-            implementation(libs.multiplatform.settings)
+        if (enableIos) {
+            iosMain.dependencies {
+                implementation(libs.ktor.client.darwin)
+                implementation(libs.sqldelight.native.driver)
+                implementation(libs.multiplatform.settings)
+            }
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

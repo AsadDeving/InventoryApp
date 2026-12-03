@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 class ErrorMessagesTest {
 
     private val allErrors = listOf(
-        AppError.NoConnection, AppError.Timeout, AppError.InvalidCredentials, AppError.AccountLocked,
+        AppError.NoConnection, AppError.Timeout, AppError.InvalidCredentials, AppError.InvalidSignIn, AppError.AccountLocked,
         AppError.TwoFactorInvalid, AppError.SessionExpired, AppError.DeviceRevoked, AppError.Forbidden,
         AppError.NotFound, AppError.Conflict, AppError.Validation(null), AppError.Server(500), AppError.Unknown(null),
     )

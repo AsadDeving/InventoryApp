@@ -26,10 +26,11 @@ sealed class LoginStep {
  */
 interface SessionRepository {
     val state: StateFlow<SessionState>
+    val requiresTotp: Boolean get() = false
 
     /** Call once at app start. Works offline from the cached profile (FT-9.7). */
     suspend fun restore()
-    suspend fun login(username: String, password: String): Result<LoginStep>
+    suspend fun login(username: String, password: String, totpCode: String? = null): Result<LoginStep>
     suspend fun verifyTwoFactor(challengeId: String, code: String): Result<LoginStep>
     suspend fun logout()
 

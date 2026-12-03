@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_owner">Собственность TTPU</string>
 
     <string name="login_subtitle">Войдите с университетской учётной записью</string>
@@ -9,6 +9,7 @@
     <string name="login_submit">Войти</string>
     <string name="login_2fa_title">Код подтверждения</string>
     <string name="login_2fa_hint">Введите 6-значный код, отправленный на ваш телефон</string>
+    <string name="login_totp_hint">Введите 6-значный код из приложения-аутентификатора</string>
     <string name="login_2fa_code">Код</string>
     <string name="login_2fa_submit">Подтвердить</string>
     <string name="action_back">Назад</string>
@@ -20,7 +21,6 @@
     <string name="tab_my_property">Моё</string>
     <string name="tab_tasks">Задачи</string>
     <string name="tab_profile">Профиль</string>
-    <string name="home_greeting">Добро пожаловать, %1$s</string>
     <string name="profile_language">Язык</string>
     <string name="profile_roles">Роли</string>
     <string name="profile_logout">Выйти</string>
@@ -53,7 +53,6 @@
     <string name="scan_result_item">Предмет: %1$s</string>
     <string name="scan_result_room">Помещение: %1$s</string>
     <string name="scan_result_number">Поиск: %1$s</string>
-    <string name="scan_result_next">Карточка помещения появится на следующем этапе</string>
     <string name="scan_duplicate">Этот код уже отсканирован</string>
     <string name="scan_rejected">Этот QR-код не принадлежит системе TTPU</string>
     <string name="scan_camera_permission">Для сканирования нужен доступ к камере</string>
@@ -73,17 +72,13 @@
     <string name="condition_unusable">Непригоден</string>
     <string name="card_identification">Идентификация</string>
     <string name="card_location">Местонахождение</string>
-    <string name="card_value">Стоимость</string>
-    <string name="card_history">История</string>
     <string name="card_serial">Серийный номер</string>
     <string name="card_category">Категория</string>
     <string name="card_model">Модель</string>
     <string name="card_room">Помещение</string>
     <string name="card_department">Подразделение</string>
     <string name="card_responsible">Материально ответственное лицо</string>
-    <string name="card_condition">Техническое состояние</string>
     <string name="card_purchase_date">Дата поступления</string>
-    <string name="card_warranty">Гарантия до</string>
     <string name="card_initial_value">Первоначальная стоимость</string>
     <string name="card_residual_value">Остаточная стоимость</string>
     <string name="card_no_history">Истории пока нет</string>
@@ -142,9 +137,6 @@
     <string name="issue_title">Выдача в подразделение</string>
     <string name="issue_scan_item">Отсканируйте этикетку выдаваемого предмета</string>
     <string name="issue_scan_room">Отсканируйте QR-код помещения получателя</string>
-    <string name="issue_item">Предмет</string>
-    <string name="issue_room">Помещение</string>
-    <string name="issue_recipient">Получатель</string>
     <string name="issue_search_recipient">Поиск получателя (ФИО)</string>
     <string name="issue_service_letter">Номер служебной записки</string>
     <string name="issue_exception">Исключение: с разрешения руководителя</string>
@@ -170,16 +162,11 @@
     <string name="acc_done_rejected">Отклонено, возвращается на склад: %1$s</string>
 
     <!-- Transfers (K3.2) -->
-    <string name="transfer_open">Перемещение</string>
-    <string name="transfer_title">Перемещение предмета</string>
     <string name="transfer_reason">Причина (необязательно)</string>
-    <string name="transfer_send">Отправить перемещение</string>
-    <string name="transfer_note">Пока новое МОЛ не подтвердит, ответственность остаётся за вами.</string>
     <string name="transfer_done">Отправлено. Ожидается подтверждение нового МОЛ.</string>
     <string name="transfer_not_in_use">Переместить можно только предмет в эксплуатации. Текущий статус: %1$s</string>
 
     <!-- Fault report (K3.3) -->
-    <string name="fault_open">Сообщить о неисправности</string>
     <string name="fault_title">Сообщение о неисправности</string>
     <string name="fault_description">Что не работает?</string>
     <string name="fault_urgency">Срочность</string>
@@ -206,7 +193,6 @@
     <string name="appr_type_write_off">Списание</string>
     <string name="appr_type_letter">Служебная записка</string>
     <string name="appr_type_other">Другой запрос</string>
-    <string name="home_my_property">Моё имущество</string>
     <plurals name="prop_total">
         <item quantity="one">За вами закреплён %1$d предмет</item>
         <item quantity="few">За вами закреплено %1$d предмета</item>
@@ -260,19 +246,6 @@
     <string name="count_comment">Комментарий</string>
     <string name="count_save">Сохранить</string>
     <string name="count_finish">Завершить помещение</string>
-    <string name="count_finish_title">Завершить подсчёт помещения?</string>
-    <plurals name="count_finish_missing">
-        <item quantity="one">Не найден %1$d предмет. Он попадёт в отчёт комиссии.</item>
-        <item quantity="few">Не найдено %1$d предмета. Они попадут в отчёт комиссии.</item>
-        <item quantity="many">Не найдено %1$d предметов. Они попадут в отчёт комиссии.</item>
-        <item quantity="other">Не найдено %1$d предмета. Они попадут в отчёт комиссии.</item>
-    </plurals>
-    <plurals name="sync_pending">
-        <item quantity="one">%1$d запись ждёт отправки</item>
-        <item quantity="few">%1$d записи ждут отправки</item>
-        <item quantity="many">%1$d записей ждут отправки</item>
-        <item quantity="other">%1$d записи ждут отправки</item>
-    </plurals>
 
     <!-- Sync (K4.3) -->
     <string name="sync_now">Отправить</string>
@@ -324,8 +297,13 @@
     <string name="notifications_mark_read">Прочитать все</string>
     <string name="notifications_empty">Новых уведомлений нет</string>
     <string name="home_greeting_morning">Доброе утро, %1$s</string>
-    <string name="home_active_inventory">Инвентаризация: вам назначено %1$d пом.</string>
-    <string name="home_active_inventory_sub">%1$s · Завершено %2$d / %3$d · Офлайн-пакет загружен</string>
+    <plurals name="home_active_inventory">
+        <item quantity="one">Инвентаризация: вам назначено %1$d помещение</item>
+        <item quantity="few">Инвентаризация: вам назначено %1$d помещения</item>
+        <item quantity="many">Инвентаризация: вам назначено %1$d помещений</item>
+        <item quantity="other">Инвентаризация: вам назначено %1$d помещения</item>
+    </plurals>
+    <string name="home_active_inventory_sub" tools:ignore="PluralsCandidate">%1$s · Завершено %2$d / %3$d · Офлайн-пакет загружен</string>
     <string name="home_continue_counting">Продолжить подсчёт</string>
     <string name="home_quick_scan">Сканировать</string>
     <string name="home_quick_fault">Неисправность</string>
@@ -334,15 +312,13 @@
     <string name="home_pending_approvals">Ожидают подтверждения</string>
     <string name="home_pending_empty">Нет запросов, ожидающих подтверждения</string>
 
-    <string name="tasks_subtitle_summary">Подтверждений: %1$d, помещений: %2$d</string>
+    <string name="tasks_subtitle_summary" tools:ignore="PluralsCandidate">Подтверждений: %1$d, помещений: %2$d</string>
     <string name="tasks_tab_approvals">Подтверждение</string>
     <string name="tasks_tab_counting">Подсчёт</string>
     <string name="tasks_tab_repair">Ремонт</string>
 
-    <string name="prop_pending_title">Вам выдано предметов: %1$d</string>
     <string name="prop_pending_subtitle">Со склада · Подтвердите ЭЦП или кодом</string>
     <string name="prop_kpi_items">предм.</string>
-    <string name="prop_kpi_residual">остат. стоимость</string>
     <string name="prop_kpi_repair">в ремонте</string>
     <string name="prop_assigned_items">Закреплённые предметы</string>
     <string name="prop_show_all">Все</string>
@@ -354,11 +330,14 @@
     <string name="card_recent_history">Последние действия</string>
 
     <string name="scan_place_badge">На месте</string>
-    <string name="scan_photo_btn">Фото</string>
-    <string name="scan_comment_btn">Комментарий</string>
 
-    <string name="count_offline_banner">Офлайн-режим · В очереди: %1$d</string>
-    <string name="count_expected_found">Найдено %1$d / %2$d ожидаемых предметов</string>
+    <plurals name="count_offline_banner">
+        <item quantity="one">Офлайн-режим · В очереди: %1$d результат</item>
+        <item quantity="few">Офлайн-режим · В очереди: %1$d результата</item>
+        <item quantity="many">Офлайн-режим · В очереди: %1$d результатов</item>
+        <item quantity="other">Офлайн-режим · В очереди: %1$d результата</item>
+    </plurals>
+    <string name="count_expected_found" tools:ignore="PluralsCandidate">Найдено %1$d / %2$d ожидаемых предметов</string>
     <string name="count_tab_all">Все</string>
     <string name="count_tab_missing">Не найдено</string>
     <string name="count_tab_found">Найдено</string>
@@ -367,19 +346,16 @@
     <string name="count_status_in_place">На месте</string>
     <string name="count_status_other_room">Из др. комн.</string>
     <string name="count_status_surplus">Излишек</string>
-    <string name="count_continue_scan">Продолжить сканирование</string>
     <string name="count_summary_title">Итог подсчёта</string>
     <string name="count_summary_missing_title">Не найденные</string>
     <string name="count_summary_missing_note">После завершения эти предметы перейдут в статус «В розыске», а МОЛ получит запрос на объяснение в течение 10 рабочих дней.</string>
     <string name="count_sign_eri">Подписать ЭЦП</string>
 
     <string name="transfer_title_figma">Заявка на перемещение</string>
-    <string name="transfer_step_1_of_2">Шаг 1 / 2</string>
-    <string name="transfer_step_progress">Шаг %1$d / %2$d</string>
+    <string name="transfer_step_progress" tools:ignore="PluralsCandidate">Шаг %1$d / %2$d</string>
     <string name="transfer_new_room">Новое помещение</string>
     <string name="transfer_new_mjsh">Новый МОЛ</string>
     <string name="transfer_mjsh_hint">Новый МОЛ подтвердит приём с помощью ЭЦП или одноразового кода</string>
-    <string name="transfer_reason_label">Причина</string>
     <string name="transfer_dept_notice">Передача в другой отдел: требуется согласование руководителей обоих отделов</string>
     <string name="transfer_submit">Отправить заявку</string>
 
@@ -407,7 +383,12 @@
     <string name="pin_enter_prompt">Введите PIN-код</string>
     <string name="pin_biometric_btn">Войти по отпечатку пальца</string>
     <string name="pin_use_credentials">Войти по логину и паролю</string>
-    <string name="pin_timeout_hint">При неактивности %1$d мин потребуется повторный ввод PIN</string>
+    <plurals name="pin_timeout_hint">
+        <item quantity="one">При неактивности %1$d минуту потребуется повторный ввод PIN</item>
+        <item quantity="few">При неактивности %1$d минуты потребуется повторный ввод PIN</item>
+        <item quantity="many">При неактивности %1$d минут потребуется повторный ввод PIN</item>
+        <item quantity="other">При неактивности %1$d минуты потребуется повторный ввод PIN</item>
+    </plurals>
     <string name="pin_open_quick">Вход по PIN</string>
     <string name="pin_wrong_error">Неверный PIN-код. Попробуйте снова.</string>
     <string name="pin_requires_login">Сначала войдите по логину и паролю.</string>

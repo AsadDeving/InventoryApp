@@ -62,7 +62,7 @@ class ScanLatencyTest {
     private val loggedOut = object : SessionRepository {
         override val state = MutableStateFlow<SessionState>(SessionState.LoggedOut())
         override suspend fun restore() {}
-        override suspend fun login(username: String, password: String) = Result.success<LoginStep>(LoginStep.Done)
+        override suspend fun login(username: String, password: String, totpCode: String?) = Result.success<LoginStep>(LoginStep.Done)
         override suspend fun verifyTwoFactor(challengeId: String, code: String) = Result.success<LoginStep>(LoginStep.Done)
         override suspend fun logout() {}
         override suspend fun checkInactivity() {}

@@ -320,11 +320,13 @@ private fun LoadedCard(
                         verticalArrangement = Arrangement.spacedBy(Spacing.s50),
                     ) {
                         StatusChip(c.status)
-                        InventarPillBadge(
-                            text = stringResource(c.condition.label()),
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = InventarThemeExtras.status.textSecondary,
-                        )
+                        c.condition?.let { condition ->
+                            InventarPillBadge(
+                                text = stringResource(condition.label()),
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = InventarThemeExtras.status.textSecondary,
+                            )
+                        }
                         Formatters.date(c.warrantyUntil)?.let { wDate ->
                             InventarPillBadge(
                                 text = stringResource(R.string.card_warranty_active, wDate),
@@ -341,7 +343,7 @@ private fun LoadedCard(
                         c.responsiblePerson?.let { add(Triple(R.drawable.ic_tab_profile, stringResource(R.string.card_responsible), it)) }
                         Formatters.money(c.residualValue)?.let { add(Triple(R.drawable.ic_chart_bar, stringResource(R.string.card_residual_value), it)) }
                         Formatters.money(c.initialValue)?.let { add(Triple(R.drawable.ic_chart_bar, stringResource(R.string.card_initial_value), it)) }
-                        add(Triple(R.drawable.ic_tab_box, stringResource(R.string.card_category), c.category))
+                        c.category?.let { add(Triple(R.drawable.ic_tab_box, stringResource(R.string.card_category), it)) }
                         listOfNotNull(c.manufacturer, c.model).joinToString(" ").takeIf { it.isNotBlank() }?.let {
                             add(Triple(R.drawable.ic_note, stringResource(R.string.card_model), it))
                         }
@@ -533,7 +535,7 @@ private fun HistoryTimelineRow(
             verticalArrangement = Arrangement.spacedBy(Spacing.s25),
         ) {
             Text(
-                text = entry.title,
+                text = entry.resultingStatus?.let { stringResource(it.label()) } ?: entry.title,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )

@@ -306,7 +306,7 @@ private fun PendingBadge(state: CountingUiState, actions: CountingActions) {
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = stringResource(R.string.count_offline_banner, n),
+                        text = pluralStringResource(R.plurals.count_offline_banner, n, n),
                         style = MaterialTheme.typography.labelMedium,
                         color = s.onWarningContainer,
                     )

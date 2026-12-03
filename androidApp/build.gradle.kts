@@ -9,6 +9,13 @@ kotlin {
     compilerOptions { jvmTarget = JvmTarget.JVM_11 }
 }
 
+composeCompiler {
+    // Avoids ProduceMappingFileTask config-cache serialization error in Kotlin 2.4.20 + Gradle 9.
+    includeComposeMappingFile.set(false)
+}
+
+val useBackendApi = providers.gradleProperty("backendApi").map(String::toBooleanStrict).getOrElse(false)
+
 android {
     namespace = "uz.ttpu.inventar.android"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -23,6 +30,7 @@ android {
         // FT-4.2: QR labels link to this domain; codes for any other domain are rejected.
         // TODO(deploy): confirm with the backend developer (same placeholder as the release API URL).
         buildConfigField("String", "QR_DOMAINS", "\"inventar.ttpu.uz\"")
+        buildConfigField("boolean", "USE_BACKEND_API", useBackendApi.toString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // K3.6 push (FCM). No google-services.json in the repo: the Firebase app is created in code from
         // these values (gradle.properties / CI secrets). Empty = push disabled, the app works without it.
@@ -50,7 +58,8 @@ android {
         debug {
             // Prism mock (tools/mock-api) on the laptop. Default 10.0.2.2 = the host as seen from the emulator.
             // Real phone over USB: `adb reverse tcp:4010 tcp:4010` and build with -PapiBaseUrl=http://localhost:4010/
-            val debugApiUrl = providers.gradleProperty("apiBaseUrl").getOrElse("http://10.0.2.2:4010/")
+            val defaultPort = if (useBackendApi) 8080 else 4010
+            val debugApiUrl = providers.gradleProperty("apiBaseUrl").getOrElse("http://10.0.2.2:$defaultPort/")
             buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
             buildConfigField("String", "CERT_PINS", "\"\"")
         }
@@ -77,6 +86,10 @@ android {
     }
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    }
+    lint {
+        // CLAUDE.md: `:androidApp:lintDebug` must stay at 0 issues.
+        warningsAsErrors = true
     }
 }
 

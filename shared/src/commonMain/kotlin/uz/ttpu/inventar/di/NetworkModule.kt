@@ -22,6 +22,7 @@ import uz.ttpu.inventar.data.repository.GateRepositoryImpl
 import uz.ttpu.inventar.domain.gate.GateRepository
 import uz.ttpu.inventar.data.remote.PropertyApi
 import uz.ttpu.inventar.data.repository.ApprovalRepositoryImpl
+import uz.ttpu.inventar.data.repository.BackendPropertyRepository
 import uz.ttpu.inventar.data.repository.PropertyRepositoryImpl
 import uz.ttpu.inventar.domain.approval.ApprovalRepository
 import uz.ttpu.inventar.domain.property.PropertyRepository
@@ -39,6 +40,7 @@ import uz.ttpu.inventar.domain.label.LabelRepository
 import uz.ttpu.inventar.domain.labeling.InitialLabelingRepository
 import uz.ttpu.inventar.domain.movement.MovementRepository
 import uz.ttpu.inventar.data.remote.AuthApi
+import uz.ttpu.inventar.data.remote.ApiConfig
 import uz.ttpu.inventar.data.remote.ItemApi
 import uz.ttpu.inventar.data.remote.LabelApi
 import uz.ttpu.inventar.data.remote.InitialLabelingApi
@@ -64,7 +66,7 @@ val networkModule = module {
         )
     }
     single { AuthApi(get()) }
-    single { ItemApi(get()) }
+    single { ItemApi(get(), useBackendApi = get<ApiConfig>().useBackendApi) }
     single { LabelApi(get()) }
     single { InitialLabelingApi(get()) }
     single { MovementApi(get()) }
@@ -78,7 +80,10 @@ val networkModule = module {
     single { FaultApi(get()) }
     single<FaultRepository> { FaultRepositoryImpl(get()) }
     single { PropertyApi(get()) }
-    single<PropertyRepository> { PropertyRepositoryImpl(get()) }
+    single<PropertyRepository> {
+        if (get<ApiConfig>().useBackendApi) BackendPropertyRepository(get(), get())
+        else PropertyRepositoryImpl(get())
+    }
     single<ApprovalRepository> { ApprovalRepositoryImpl(get()) }
     single { GateApi(get()) }
     single<GateRepository> { GateRepositoryImpl(get()) }

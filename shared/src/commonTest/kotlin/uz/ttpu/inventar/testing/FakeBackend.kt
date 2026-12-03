@@ -21,11 +21,12 @@ import kotlin.time.TestTimeSource
  * A scriptable in-memory backend for the auth endpoints, wired through the real
  * HttpClient + SessionRepository so tests exercise the same code path as the app.
  */
-class FakeBackend(scope: CoroutineScope) {
+class FakeBackend(scope: CoroutineScope, useBackendApi: Boolean = false) {
     var twoFactorRequired = false
     var loginFails: String? = null // problem code, e.g. "INVALID_CREDENTIALS"
     var meFails: String? = null
     var offline = false
+    var revokedDeviceId: String? = null
     /** K6.1: how often the offline database was wiped. */
     var wipes = 0
     var userId = "u-42"
@@ -51,11 +52,21 @@ class FakeBackend(scope: CoroutineScope) {
         when (path) {
             "auth/login" -> when {
                 loginFails != null -> respond("""{"status":401,"title":"x","code":"$loginFails"}""", HttpStatusCode.Unauthorized, problem)
+                useBackendApi -> respond(
+                    """{"accessToken":"a1","refreshToken":"r1","tokenType":"Bearer","expiresIn":900,
+                        "user":{"id":"$userId","username":"jkarimov","employeeId":"employee-1",
+                        "roles":["ROLE_WAREHOUSE_MANAGER","ROLE_RECTOR","ROLE_AUDITOR"]}}""",
+                    HttpStatusCode.OK, json,
+                )
                 twoFactorRequired -> respond("""{"status":"TWO_FACTOR_REQUIRED","challengeId":"ch-1"}""", HttpStatusCode.OK, json)
                 else -> respond("""{"status":"OK","tokens":$tokens}""", HttpStatusCode.OK, json)
             }
             "auth/2fa" -> respond("""{"status":"OK","tokens":$tokens}""", HttpStatusCode.OK, json)
             "devices" -> respond("""{"deviceId":"d"}""", HttpStatusCode.OK, json)
+            "security/devices" -> respond(
+                revokedDeviceId?.let { """[{"deviceId":"$it","revoked":true}]""" } ?: "[]",
+                HttpStatusCode.OK, json,
+            )
             "me" -> meFails?.let { code ->
                 respond("""{"status":403,"title":"x","code":"$code"}""", HttpStatusCode.Forbidden, problem)
             } ?: respond(
@@ -69,7 +80,7 @@ class FakeBackend(scope: CoroutineScope) {
     }
 
     val tokenStore = SecureTokenStore(secureStore)
-    private val config = ApiConfig(baseUrl = "https://test.local/", appVersion = "0.1.0")
+    private val config = ApiConfig(baseUrl = "https://test.local/", appVersion = "0.1.0", useBackendApi = useBackendApi)
     private val client = createHttpClient(engine, config, tokenStore) { events.notifyExpired() }
 
     val session = SessionRepositoryImpl(

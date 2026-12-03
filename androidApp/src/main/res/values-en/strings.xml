@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_owner">TTPU property</string>
 
     <string name="login_subtitle">Use your university account</string>
@@ -9,6 +9,7 @@
     <string name="login_submit">Sign in</string>
     <string name="login_2fa_title">Verification code</string>
     <string name="login_2fa_hint">Enter the 6-digit code sent to your phone</string>
+    <string name="login_totp_hint">Enter the 6-digit code from your authenticator app</string>
     <string name="login_2fa_code">Code</string>
     <string name="login_2fa_submit">Verify</string>
     <string name="action_back">Back</string>
@@ -20,7 +21,6 @@
     <string name="tab_my_property">My items</string>
     <string name="tab_tasks">Tasks</string>
     <string name="tab_profile">Profile</string>
-    <string name="home_greeting">Welcome, %1$s</string>
     <string name="profile_language">Language</string>
     <string name="profile_roles">Roles</string>
     <string name="profile_logout">Sign out</string>
@@ -51,7 +51,6 @@
     <string name="scan_result_item">Item: %1$s</string>
     <string name="scan_result_room">Room: %1$s</string>
     <string name="scan_result_number">Search: %1$s</string>
-    <string name="scan_result_next">Room cards arrive in a later milestone</string>
     <string name="scan_duplicate">This code was already scanned</string>
     <string name="scan_rejected">This QR code does not belong to the TTPU system</string>
     <string name="scan_camera_permission">Camera access is needed for scanning</string>
@@ -71,17 +70,13 @@
     <string name="condition_unusable">Unusable</string>
     <string name="card_identification">Identification</string>
     <string name="card_location">Location</string>
-    <string name="card_value">Value</string>
-    <string name="card_history">History</string>
     <string name="card_serial">Serial number</string>
     <string name="card_category">Category</string>
     <string name="card_model">Model</string>
     <string name="card_room">Room</string>
     <string name="card_department">Department</string>
     <string name="card_responsible">Responsible person</string>
-    <string name="card_condition">Condition</string>
     <string name="card_purchase_date">Received on</string>
-    <string name="card_warranty">Warranty until</string>
     <string name="card_initial_value">Initial value</string>
     <string name="card_residual_value">Residual value</string>
     <string name="card_no_history">No history yet</string>
@@ -140,9 +135,6 @@
     <string name="issue_title">Issue to department</string>
     <string name="issue_scan_item">Scan the label of the item to issue</string>
     <string name="issue_scan_room">Scan the recipient room QR code</string>
-    <string name="issue_item">Item</string>
-    <string name="issue_room">Room</string>
-    <string name="issue_recipient">Recipient</string>
     <string name="issue_search_recipient">Search recipient (full name)</string>
     <string name="issue_service_letter">Service letter number</string>
     <string name="issue_exception">Exception: with a manager\'s permission</string>
@@ -168,16 +160,11 @@
     <string name="acc_done_rejected">Rejected, going back to the warehouse: %1$s</string>
 
     <!-- Transfers (K3.2) -->
-    <string name="transfer_open">Transfer</string>
-    <string name="transfer_title">Transfer an item</string>
     <string name="transfer_reason">Reason (optional)</string>
-    <string name="transfer_send">Send transfer</string>
-    <string name="transfer_note">You stay responsible until the new responsible person confirms.</string>
     <string name="transfer_done">Sent. Waiting for the new responsible person to confirm.</string>
     <string name="transfer_not_in_use">Only items in use can be transferred. Current status: %1$s</string>
 
     <!-- Fault report (K3.3) -->
-    <string name="fault_open">Report a fault</string>
     <string name="fault_title">Fault report</string>
     <string name="fault_description">What is not working?</string>
     <string name="fault_urgency">Urgency</string>
@@ -204,7 +191,6 @@
     <string name="appr_type_write_off">Write-off</string>
     <string name="appr_type_letter">Service letter</string>
     <string name="appr_type_other">Other request</string>
-    <string name="home_my_property">My property</string>
     <plurals name="prop_total">
         <item quantity="one">%1$d item assigned to you</item>
         <item quantity="other">%1$d items assigned to you</item>
@@ -254,15 +240,6 @@
     <string name="count_comment">Comment</string>
     <string name="count_save">Save</string>
     <string name="count_finish">Finish room</string>
-    <string name="count_finish_title">Finish counting this room?</string>
-    <plurals name="count_finish_missing">
-        <item quantity="one">%1$d item was not found. It goes into the commission report.</item>
-        <item quantity="other">%1$d items were not found. They go into the commission report.</item>
-    </plurals>
-    <plurals name="sync_pending">
-        <item quantity="one">%1$d record waiting to send</item>
-        <item quantity="other">%1$d records waiting to send</item>
-    </plurals>
 
     <!-- Sync (K4.3) -->
     <string name="sync_now">Send now</string>
@@ -312,8 +289,11 @@
     <string name="notifications_mark_read">Mark all read</string>
     <string name="notifications_empty">No new notifications</string>
     <string name="home_greeting_morning">Good morning, %1$s</string>
-    <string name="home_active_inventory">Inventory: %1$d rooms assigned to you</string>
-    <string name="home_active_inventory_sub">%1$s · %2$d / %3$d rooms finished · Offline package ready</string>
+    <plurals name="home_active_inventory">
+        <item quantity="one">Inventory: %1$d room assigned to you</item>
+        <item quantity="other">Inventory: %1$d rooms assigned to you</item>
+    </plurals>
+    <string name="home_active_inventory_sub" tools:ignore="PluralsCandidate">%1$s · %2$d / %3$d rooms finished · Offline package ready</string>
     <string name="home_continue_counting">Continue counting</string>
     <string name="home_quick_scan">Scan</string>
     <string name="home_quick_fault">Fault report</string>
@@ -322,15 +302,13 @@
     <string name="home_pending_approvals">Awaiting approval</string>
     <string name="home_pending_empty">No pending approval requests right now</string>
 
-    <string name="tasks_subtitle_summary">%1$d approvals, %2$d counting rooms</string>
+    <string name="tasks_subtitle_summary" tools:ignore="PluralsCandidate">%1$d approvals, %2$d counting rooms</string>
     <string name="tasks_tab_approvals">Approvals</string>
     <string name="tasks_tab_counting">Counting</string>
     <string name="tasks_tab_repair">Repair</string>
 
-    <string name="prop_pending_title">%1$d items issued to you</string>
     <string name="prop_pending_subtitle">From warehouse · Confirm with E-IMZO or code</string>
     <string name="prop_kpi_items">items</string>
-    <string name="prop_kpi_residual">residual value</string>
     <string name="prop_kpi_repair">in repair</string>
     <string name="prop_assigned_items">Assigned items</string>
     <string name="prop_show_all">Show all</string>
@@ -342,11 +320,12 @@
     <string name="card_recent_history">Recent activity</string>
 
     <string name="scan_place_badge">In place</string>
-    <string name="scan_photo_btn">Photo</string>
-    <string name="scan_comment_btn">Comment</string>
 
-    <string name="count_offline_banner">Offline mode · %1$d results queued</string>
-    <string name="count_expected_found">%1$d / %2$d expected items found</string>
+    <plurals name="count_offline_banner">
+        <item quantity="one">Offline mode · %1$d result queued</item>
+        <item quantity="other">Offline mode · %1$d results queued</item>
+    </plurals>
+    <string name="count_expected_found" tools:ignore="PluralsCandidate">%1$d / %2$d expected items found</string>
     <string name="count_tab_all">All</string>
     <string name="count_tab_missing">Missing</string>
     <string name="count_tab_found">Found</string>
@@ -355,19 +334,16 @@
     <string name="count_status_in_place">In place</string>
     <string name="count_status_other_room">Other room</string>
     <string name="count_status_surplus">Surplus</string>
-    <string name="count_continue_scan">Continue scanning</string>
     <string name="count_summary_title">Counting summary</string>
     <string name="count_summary_missing_title">Missing items</string>
     <string name="count_summary_missing_note">Once finished, these items move to «Searching» status and the responsible person receives a 10-business-day explanation request.</string>
     <string name="count_sign_eri">Sign with E-IMZO</string>
 
     <string name="transfer_title_figma">Transfer application</string>
-    <string name="transfer_step_1_of_2">Step 1 / 2</string>
-    <string name="transfer_step_progress">Step %1$d / %2$d</string>
+    <string name="transfer_step_progress" tools:ignore="PluralsCandidate">Step %1$d / %2$d</string>
     <string name="transfer_new_room">New room</string>
     <string name="transfer_new_mjsh">New responsible person</string>
     <string name="transfer_mjsh_hint">The new responsible person will confirm via E-IMZO or one-time code</string>
-    <string name="transfer_reason_label">Reason</string>
     <string name="transfer_dept_notice">Inter-department transfer: requires approval from both department heads</string>
     <string name="transfer_submit">Submit application</string>
 
@@ -395,7 +371,10 @@
     <string name="pin_enter_prompt">Enter PIN code</string>
     <string name="pin_biometric_btn">Unlock with biometrics</string>
     <string name="pin_use_credentials">Sign in with username and password</string>
-    <string name="pin_timeout_hint">PIN will be requested again after %1$d minutes of inactivity</string>
+    <plurals name="pin_timeout_hint">
+        <item quantity="one">PIN will be requested again after %1$d minute of inactivity</item>
+        <item quantity="other">PIN will be requested again after %1$d minutes of inactivity</item>
+    </plurals>
     <string name="pin_open_quick">Sign in with PIN</string>
     <string name="pin_wrong_error">Incorrect PIN. Please try again.</string>
     <string name="pin_requires_login">Sign in with username and password first.</string>

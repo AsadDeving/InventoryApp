@@ -29,6 +29,7 @@ val androidModule = module {
             appVersion = BuildConfig.VERSION_NAME,
             certificatePins = BuildConfig.CERT_PINS.split(',').map(String::trim).filter(String::isNotEmpty),
             logHttp = BuildConfig.DEBUG, // K6.1: no request logs in release
+            useBackendApi = BuildConfig.USE_BACKEND_API,
         )
     }
     single { ScanConfig(BuildConfig.QR_DOMAINS.split(',').map(String::trim).filter(String::isNotEmpty).toSet()) }
