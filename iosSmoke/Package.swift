@@ -15,7 +15,10 @@ let package = Package(
         ),
         .testTarget(
             name: "IosSmokeTests",
-            dependencies: ["Shared"]
+            dependencies: ["Shared"],
+            linkerSettings: [
+                .linkedLibrary("sqlite3"),
+            ]
         ),
     ]
 )

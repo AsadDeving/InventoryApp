@@ -137,7 +137,7 @@ jobs:
           echo "Running iosSmoke on iOS Simulator UDID: $SIM_ID"
           xcodebuild -list
           xcodebuild test \
-            -scheme IosSmokeTests \
+            -scheme IosSmoke-Package \
             -destination "platform=iOS Simulator,id=$SIM_ID" \
             -derivedDataPath .derivedData
       - name: Package XCFramework zip and compute SPM checksum
@@ -214,7 +214,7 @@ jobs:
                     // ),
                 ]
             )
-            EOF
+          EOF
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add Package.swift
@@ -234,11 +234,17 @@ jobs:
           - In Xcode: **File → Add Package Dependencies…** → \`https://github.com/$REPO\` → Exact Version \`$TAG\`.
           EOF
           )
+          VERIFY_AGAINST_BUILT=true
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" \
-              "$OUT_DIR/Shared.xcframework.zip" \
-              "$OUT_DIR/Shared.xcframework.zip.sha256" \
-              --clobber
+            if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+              gh release upload "$TAG" \
+                "$OUT_DIR/Shared.xcframework.zip" \
+                "$OUT_DIR/Shared.xcframework.zip.sha256" \
+                --clobber
+            else
+              echo "Release $TAG already exists on tag push; preserving published asset and verifying checksum against Package.swift."
+              VERIFY_AGAINST_BUILT=false
+            fi
           else
             gh release create "$TAG" \
               "$OUT_DIR/Shared.xcframework.zip" \
@@ -253,6 +259,8 @@ jobs:
           DOWNLOADED_CHECKSUM=$(swift package compute-checksum "$VERIFY_DIR/Shared.xcframework.zip")
           echo "Built checksum:      $CHECKSUM"
           echo "Downloaded checksum: $DOWNLOADED_CHECKSUM"
-          test "$DOWNLOADED_CHECKSUM" = "$CHECKSUM"
+          if [ "$VERIFY_AGAINST_BUILT" = "true" ]; then
+            test "$DOWNLOADED_CHECKSUM" = "$CHECKSUM"
+          fi
           grep -q "checksum: \"$DOWNLOADED_CHECKSUM\"" Package.swift
           echo "Verified: downloaded release asset checksum matches Package.swift"

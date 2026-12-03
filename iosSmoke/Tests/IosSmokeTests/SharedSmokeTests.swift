@@ -1,7 +1,7 @@
 import XCTest
 import Shared
 
-private final class SmokeHaptics: Haptics {
+private final class SmokeHaptics: NSObject, Haptics {
     func success() {}
     func warning() {}
     func error() {}
