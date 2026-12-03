@@ -65,23 +65,23 @@ The iOS developer uses an **Intel Mac**, so `iosX64` is enabled in `shared/build
 | **Ktor Darwin** (`io.ktor:ktor-client-darwin:3.6.1`) | Yes | Yes | **Yes** *(verified)* | Resolves `ktor-client-darwin-iosx64:3.6.1`. |
 | **SQLDelight native driver** (`app.cash.sqldelight:native-driver:2.1.0`) | Yes | Yes | **Yes** *(verified)* | Resolves `native-driver-iosx64:2.1.0` (and `sqliter-driver-iosx64:1.3.3`). |
 | **SQLCipher on iOS** *(not yet linked in `shared/iosMain`)* | Yes *(via CocoaPods / SPM / XCFramework)* | Yes *(via CocoaPods / SPM / XCFramework)* | Yes *(x86_64 simulator slice)* | SQLDelight's `native-driver` does **not** bundle SQLCipher. Currently `IosDatabase.kt` uses native SQLite + iOS Data Protection (`NSFileProtectionComplete`). For K6.1 SQLCipher encryption on iOS, link `SQLCipher` (CocoaPods or SPM XCFramework containing `arm64`, `arm64-simulator`, `x86_64-simulator`) and pass an encryption key via `DatabaseConfiguration(encryptionConfig = ...)`. |
-| **JetBrains `lifecycle-viewmodel`** (`org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.11.0`) | Yes | Yes | **No — FAILED** *(verified via `:shared:dependencies --configuration iosX64CompileKlibraries`)* | `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.11.0` (and `2.9.6` pulled transitively by `koin-core-viewmodel:4.2.2`) failed to resolve for `iosX64`. **Fix option:** switch/substitute to Google's `androidx.lifecycle:lifecycle-viewmodel:2.9.4`, which **does** publish `androidx.lifecycle:lifecycle-viewmodel-iosx64:2.9.4` (already visible in the Gradle graph via `lifecycle-viewmodel-savedstate:2.9.4`). `iosX64()` is kept declared in `shared/build.gradle.kts` and not dropped silently. |
+| **JetBrains `lifecycle-viewmodel`** (`org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.11.0`) | Yes | Yes | **Yes (via `iosX64` substitution to `androidx.lifecycle:lifecycle-viewmodel:2.9.4`)** | Upstream `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.11.0` (and transitive `2.9.6` from `koin-core-viewmodel:4.2.2`) lacks an `iosx64` variant. `shared/build.gradle.kts` substitutes it with `androidx.lifecycle:lifecycle-viewmodel:2.9.4` on `iosX64` configurations only (`contains("iosX64")`), verified with `:shared:dependencies --configuration iosX64CompileKlibraries` (zero `FAILED` entries) without affecting Android, `iosArm64`, or `iosSimulatorArm64`. |
 | **`multiplatform-settings`** (`com.russhwolf:multiplatform-settings:1.3.0`) | Yes | Yes | **Yes** *(verified)* | Resolves `multiplatform-settings-iosx64:1.3.0`; backs `KeychainSecureStore`. |
 | **SKIE** (`co.touchlab.skie:0.10.15`) | Yes | Yes | Yes | Runs as a Kotlin/Native compiler plugin during framework linking for all declared Apple targets. |
-| **Koin** (`io.insert-koin:koin-core:4.2.2`, `koin-core-viewmodel:4.2.2`) | Yes | Yes | **Partial** *(verified)* | `koin-core-iosx64:4.2.2` and `koin-core-viewmodel-iosx64:4.2.2` both resolve, but `koin-core-viewmodel` transitively pulls `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.6` which fails for `iosX64`. |
+| **Koin** (`io.insert-koin:koin-core:4.2.2`, `koin-core-viewmodel:4.2.2`) | Yes | Yes | **Yes** *(verified with substitution)* | Both `koin-core-iosx64:4.2.2` and `koin-core-viewmodel-iosx64:4.2.2` resolve cleanly once transitive `lifecycle-viewmodel:2.9.6` is substituted on `iosX64`. |
 | **Napier** (`io.github.aakira:napier:2.7.1`) | Yes | Yes | **Yes** *(verified)* | Resolves `napier-iosx64:2.7.1`. |
 
 > **Kotlin/Native Tier note:** JetBrains classifies `iosX64` as Tier 3 in Kotlin 2.4+. All libraries above currently publish `iosX64` artifacts, and the macOS CI job (`./gradlew :shared:assembleSharedXCFramework`) compiles and links all three targets. If any future library upgrade drops `iosX64`, the CI job will fail loudly rather than dropping `iosX64` silently.
 
 ---
 
-## c) Push Notifications (FCM over APNs) & Generic Platform Interfaces
+## c) Push Notifications (FCM over APNs) & Generic Platform Interfaces *(later / post-MVP)*
 
-### Push on iOS: Confirmed (with one small clarification)
-**Confirmed:** iOS uses **FCM over APNs** (matching `2_KMP_Developer_Plan (2).md` and `docs/ios-integration.md`), and shared Kotlin code only needs:
-1. **Token registration:** Already implemented via `PushTokenSync` and exposed to Swift as `InitKoinIosKt.onPushToken(token: String)`.
+### Push on iOS: Confirmed (*later — out of scope for MVP without a paid Apple Developer account*)
+**Confirmed:** When push is enabled post-MVP, iOS uses **FCM over APNs** (matching `2_KMP_Developer_Plan (2).md` and `docs/ios-integration.md`), and shared Kotlin code only needs:
+1. **Token registration:** Already implemented via `PushTokenSync` and exposed to Swift as `KoinIosKt.onPushToken(token: String)`.
    - *Clarification:* Beyond a plain `registerPushToken(token)` use case, `PushTokenSync` also **caches tokens that arrive before login** in `SecureStore`, deduplicates unchanged tokens (`push.sentToken`), and automatically retries on next login. iOS simply forwards every FCM registration token to `onPushToken(token:)`.
-2. **Payload parsing & routing:** Already implemented via `PushRouter.parse(data: Map<String, String>)` + `PushInbox` and exposed to Swift as `InitKoinIosKt.onPushOpened(data: [String: String])`.
+2. **Payload parsing & routing:** Already implemented via `PushRouter.parse(data: Map<String, String>)` + `PushInbox` and exposed to Swift as `KoinIosKt.onPushOpened(data: [String: String])`.
    - `ShellViewModel` (`scope.shell()`) exposes `ShellUiState.destination: PushDestination?` (`Tasks`, `MyProperty`, `Item(itemId)`, `CountingSession(sessionId)`), so iOS and Android route every FT-13.x notification identically. Call `shellVm.consumed()` after navigating.
 - **iOS-only work (not in KMP):** APNs entitlement, `UNUserNotificationCenter` permission prompt, `FirebaseMessaging` SDK setup, mapping APNs device token to FCM token, and converting `userInfo` to `[String: String]`.
 

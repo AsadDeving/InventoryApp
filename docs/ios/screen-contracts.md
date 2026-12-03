@@ -61,16 +61,17 @@ Location: `uz.ttpu.inventar.core.AppError` (sealed class → Swift enum via `onE
 
 ---
 
-### 2. Scan
+### 2. Scan *(MVP)*
 - **ViewModel:** `ScannerViewModel` (`scope.scanner()`) — **M2 / K2.1**
 - **Status:** `implemented`
 - **`UiState` (`data class ScannerUiState`):**
-  - **Empty (idle):** `last == null`, `acceptedCount == 0`, `mode: ScanMode` (`CAMERA | HARDWARE | MANUAL`), `torchOn: Boolean`, `manualInput: String`
+  - **Empty (idle):** `last == null`, `acceptedCount == 0`, `mode: ScanMode` (`CAMERA | HARDWARE | MANUAL`), `cameraStatus: ScannerStatus` (`Ready | PermissionDenied | Unavailable`), `torchOn: Boolean`, `manualInput: String`
   - **Content:** `last: ScanOutcome?` (`Accepted(target, source)` | `Duplicate(target)` | `Rejected(raw)` | `Ignored`), `acceptedCount: Int`, `seq: Int`
-  - **Loading / Error:** Local synchronous parsing; camera/permission status comes from `Scanner.status: StateFlow<ScannerStatus>` (`Ready | PermissionDenied | Unavailable`).
+  - **Loading / Error:** Local synchronous parsing; camera/permission status is reported via `onCameraStatusChanged(status: ScannerStatus)` (and `Scanner.status: StateFlow<ScannerStatus>` when using a unified scanner stream).
 - **User actions:**
   - `setMode(mode: ScanMode)`
-  - `toggleTorch()`
+  - `toggleTorch()` *(only enabled in `CAMERA` mode when `cameraStatus == ScannerStatus.Ready`)*
+  - `onCameraStatusChanged(status: ScannerStatus)` *(turns torch off automatically if not `Ready`)*
   - `onManualInputChanged(value: String)`
   - `submitManual()`
   - `onCameraCode(text: String)`
@@ -303,7 +304,7 @@ Location: `uz.ttpu.inventar.core.AppError` (sealed class → Swift enum via `onE
 - **ViewModel:** `CountingViewModel` (`scope.counting()`) — **M4 / K4.3**
 - **Status:** `implemented`
 - **`UiState` fields on `CountingUiState`:** `pendingUploads: Long` ("N waiting to send" badge), `syncing: Boolean`, `rejected: List<RejectedWrite>`, `conflictsSent: Int`
-- **User actions:** `syncNow()`, `retryRejected(w: RejectedWrite)`, `discardRejected(w: RejectedWrite)` (plus `InitKoinIosKt.syncOutboxNow(completion:)` for iOS `BGProcessingTask`)
+- **User actions:** `syncNow()`, `retryRejected(w: RejectedWrite)`, `discardRejected(w: RejectedWrite)` (plus `KoinIosKt.syncOutboxNow(completion:)` for iOS `BGProcessingTask`)
 - **Offline behaviour:** Outbox persists in SQLDelight; `SyncScheduler` watches `Connectivity.online` and uploads in ordered batches with idempotency UUIDs on reconnect.
 - **API endpoints:** `POST /api/v1/sync/batch`
 

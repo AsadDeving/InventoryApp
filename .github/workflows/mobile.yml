@@ -135,8 +135,9 @@ jobs:
           sys.exit(1)
           ")
           echo "Running iosSmoke on iOS Simulator UDID: $SIM_ID"
+          xcodebuild -list
           xcodebuild test \
-            -scheme IosSmoke \
+            -scheme IosSmokeTests \
             -destination "platform=iOS Simulator,id=$SIM_ID" \
             -derivedDataPath .derivedData
       - name: Package XCFramework zip and compute SPM checksum

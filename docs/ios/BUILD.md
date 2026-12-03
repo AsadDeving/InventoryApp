@@ -17,12 +17,12 @@ Exact versions pinned in `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wra
 | **Gradle** | `9.5.1` | `gradle/wrapper/gradle-wrapper.properties` |
 | **AGP** | `9.1.1` | `gradle/libs.versions.toml` (`agp`) |
 | **JDK** | `21` (Zulu 21 in CI; JVM bytecode target `11`) | `.github/workflows/mobile.yml` |
-| **Xcode / macOS** | Xcode 16.x on `macos-14` runner (iOS deployment target **iOS 15+**, TZ §9.2) | `.github/workflows/mobile.yml`, `Package.swift` |
+| **Xcode / macOS** | **Xcode 16.4** on `macos-15` runner (iOS deployment target **iOS 15+**, TZ §9.2) | `.github/workflows/mobile.yml`, `Package.swift` |
 
 ### Framework configuration (`shared/build.gradle.kts`)
 - **Framework name:** `Shared` (`isStatic = true`)
 - **Targets included:** `iosArm64` (physical devices), `iosSimulatorArm64` (Apple Silicon simulator), and `iosX64` (Intel Mac simulator)
-  - **Known `iosX64` dependency blocker:** `./gradlew :shared:dependencies --configuration iosX64CompileKlibraries` showed that `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.11.0` (and transitive `2.9.6` from `koin-core-viewmodel:4.2.2`) does not resolve for `iosX64`, whereas `androidx.lifecycle:lifecycle-viewmodel:2.9.4` does publish `iosx64`. See `docs/ios/open-questions.md` §b before cutting the first `ios-v*` tag.
+  - **`iosX64` `lifecycle-viewmodel` resolution:** `shared/build.gradle.kts` substitutes `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel` → `androidx.lifecycle:lifecycle-viewmodel:2.9.4` on `iosX64` configurations only, leaving Android, `iosArm64`, and `iosSimulatorArm64` untouched.
 - **Swift interop:** SKIE `0.10.15` (`StateFlow` → `AsyncSequence`, sealed classes → Swift enums via `onEnum(of:)`, `suspend` → `async`)
 
 ---
@@ -49,28 +49,21 @@ Output directory: `shared/build/XCFrameworks/release/Shared.xcframework`.
 
 ## CI Build & Release Delivery
 
-Workflow: `.github/workflows/mobile.yml` (`ios` job on `macos-14`):
-1. Runs on every **pull request**, push to `main`, and tags `v*` / `ios-v*`.
-2. Executes `./gradlew :shared:iosSimulatorArm64Test :shared:assembleSharedXCFramework`.
+Workflow: `.github/workflows/mobile.yml` (`ios` job on `macos-15`, Xcode `16.4`):
+1. Runs on every **pull request**, push to `main`, tags `v*` / `ios-v*`, and `workflow_dispatch` (with `version` input, e.g. `0.1.0`).
+2. Executes `./gradlew :shared:iosSimulatorArm64Test :shared:assembleSharedXCFramework`, verifies every slice with `lipo -info`, and runs the SwiftPM `iosSmoke` test target via `xcodebuild test` on an iOS Simulator.
 3. Zips `Shared.xcframework` into `Shared.xcframework.zip` and runs `swift package compute-checksum`.
-4. Uploads `Shared.xcframework.zip` and `Shared.xcframework.zip.sha256` as workflow artifacts (checksum is also printed in the GitHub Actions Step Summary).
-5. On **`ios-v*` tags** (e.g. `git tag ios-v0.1.0 && git push origin ios-v0.1.0`), automatically creates a GitHub Release and attaches `Shared.xcframework.zip` and `Shared.xcframework.zip.sha256`.
+4. Uploads `Shared.xcframework.zip` and `Shared.xcframework.zip.sha256` as workflow artifacts (checksum + `lipo -info` output are printed in the GitHub Actions Step Summary).
+5. On **`workflow_dispatch`** (with `version`), rewrites root `Package.swift` with the release URL and checksum, commits it, tags `ios-v<version>` on that commit, publishes the GitHub Release, and downloads the released zip to re-verify its checksum against `Package.swift`.
 
 ---
 
 ## Consuming the Package in Xcode (iOS Developer)
 
 ### Option A: Remote GitHub Release (recommended)
-1. Download or reference the tagged release (`ios-vX.Y.Z`) and copy the checksum from the release notes or `Shared.xcframework.zip.sha256`.
-2. Update `Package.swift` at the repository root (or your SwiftPM wrapper repo):
-   ```swift
-   .binaryTarget(
-       name: "Shared",
-       url: "https://github.com/OWNER/REPO/releases/download/ios-v0.1.0/Shared.xcframework.zip",
-       checksum: "<64-char-sha256-from-release>"
-   )
-   ```
-3. In Xcode: **File → Add Package Dependencies…** → enter the package URL (or local folder) and add the `Shared` product to your app target.
+1. In Xcode: **File → Add Package Dependencies…**
+2. Enter repository URL: `https://github.com/AsadDeving/InventoryApp`
+3. Select **Exact Version** → `ios-v0.1.0` (or latest Friday tag from `CHANGELOG-ios.md`) and add product `Shared`.
 
 ### Option B: Local XCFramework (fastest iteration on macOS)
 1. Build locally (`./gradlew :shared:assembleSharedXCFramework`) or unzip the CI artifact into `shared/build/XCFrameworks/release/Shared.xcframework`.
@@ -87,7 +80,7 @@ Workflow: `.github/workflows/mobile.yml` (`ios` job on `macos-14`):
 
 ## Initializing Koin & Using `LoginViewModel`
 
-Call `InitKoinIosKt.doInitKoinIos(...)` once in your SwiftUI `@main App.init()`:
+Call `KoinIosKt.doInitKoinIos(...)` once in your SwiftUI `@main App.init()` (identical to [HANDOFF.md](HANDOFF.md) and [ios-integration.md](../ios-integration.md)):
 
 ```swift
 import Shared
@@ -96,16 +89,16 @@ import SwiftUI
 @main
 struct InventarApp: App {
     init() {
-        InitKoinIosKt.doInitKoinIos(
-            baseUrl: "http://127.0.0.1:4010/", // Prism mock: docker compose -f tools/mock-api/docker-compose.yml up -d
+        KoinIosKt.doInitKoinIos(
+            baseUrl: "http://127.0.0.1:4010/",   // Simulator; on real iPhone use http://<mac-lan-ip>:4010/
             appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0",
             qrDomains: ["inventar.ttpu.uz"],
-            scanFeedback: IosHaptics(),        // implements Haptics (: ScanFeedback)
-            connectivity: IosConnectivity(),   // wraps NWPathMonitor
-            secureStore: nil,                  // nil -> uses built-in KeychainSecureStore
-            signer: nil,                       // nil -> NoSigner (hides E-IMZO until M5)
-            labelPrinter: nil,                 // nil -> NoPrinter (until M5)
-            scanner: nil                       // nil -> screens forward scans via onCameraCode / onScan
+            scanFeedback: IosHaptics(),          // implements Haptics (: ScanFeedback) — MVP
+            connectivity: IosConnectivity(),     // wraps NWPathMonitor — MVP
+            secureStore: nil,                    // nil -> built-in KeychainSecureStore (MVP)
+            signer: nil,                         // nil -> NoSigner (E-IMZO is later)
+            labelPrinter: nil,                   // nil -> NoPrinter (Bluetooth printer is later)
+            scanner: nil                         // nil -> screens forward scans & cameraStatus directly (MVP)
         )
     }
 
