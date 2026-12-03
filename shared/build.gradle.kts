@@ -15,8 +15,9 @@ plugins {
 
 kotlin {
     // iOS: the iOS developer consumes this as the "Shared" XCFramework (built on macOS CI).
+    // K1.1: include iosX64 alongside iosArm64 and iosSimulatorArm64 for Intel Mac simulators.
     val xcf = XCFramework("Shared")
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
+    listOf(iosArm64(), iosSimulatorArm64(), iosX64()).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true

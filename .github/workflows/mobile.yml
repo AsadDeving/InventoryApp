@@ -5,7 +5,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["v*", "ios-v*"]
 
 concurrency:
   group: mobile-${{ github.ref }}
@@ -86,6 +86,8 @@ jobs:
   ios:
     runs-on: macos-14
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -93,9 +95,50 @@ jobs:
           distribution: zulu
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Shared tests on iOS simulator + XCFramework for the iOS developer
+      - name: Shared tests on iOS simulator + static XCFramework (arm64, simulatorArm64, x64)
         run: ./gradlew :shared:iosSimulatorArm64Test :shared:assembleSharedXCFramework
+      - name: Package XCFramework zip and compute SPM checksum
+        id: package_xcf
+        run: |
+          set -euo pipefail
+          OUT_DIR="shared/build/XCFrameworks/release"
+          (cd "$OUT_DIR" && zip -r -y Shared.xcframework.zip Shared.xcframework)
+          CHECKSUM=$(swift package compute-checksum "$OUT_DIR/Shared.xcframework.zip")
+          echo "$CHECKSUM" > "$OUT_DIR/Shared.xcframework.zip.sha256"
+          echo "checksum=$CHECKSUM" >> "$GITHUB_OUTPUT"
+          echo "### Shared.xcframework.zip" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **SPM Checksum:** \`$CHECKSUM\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: Shared.xcframework
-          path: shared/build/XCFrameworks/release/Shared.xcframework
+          name: Shared.xcframework.zip
+          path: |
+            shared/build/XCFrameworks/release/Shared.xcframework.zip
+            shared/build/XCFrameworks/release/Shared.xcframework.zip.sha256
+      - name: Publish GitHub Release asset on ios-v* tags
+        if: startsWith(github.ref, 'refs/tags/ios-v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          CHECKSUM: ${{ steps.package_xcf.outputs.checksum }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="shared/build/XCFrameworks/release"
+          NOTES=$(cat <<EOF
+          Shared KMP static XCFramework for iOS (\`iosArm64\`, \`iosSimulatorArm64\`, \`iosX64\`).
+
+          - **SPM Checksum:** \`$CHECKSUM\`
+          - Update \`Package.swift\` with tag \`$TAG\` and the checksum above (see \`docs/ios/BUILD.md\`).
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "$OUT_DIR/Shared.xcframework.zip" \
+              "$OUT_DIR/Shared.xcframework.zip.sha256" \
+              --clobber
+          else
+            gh release create "$TAG" \
+              "$OUT_DIR/Shared.xcframework.zip" \
+              "$OUT_DIR/Shared.xcframework.zip.sha256" \
+              --title "iOS Shared Framework $TAG" \
+              --notes "$NOTES"
+          fi
