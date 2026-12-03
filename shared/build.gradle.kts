@@ -117,7 +117,7 @@ kover {
 // androidx.lifecycle:lifecycle-viewmodel:2.9.4 does. Substitute only on iosX64 configurations so Android,
 // iosArm64, and iosSimulatorArm64 stay untouched.
 configurations.configureEach {
-    if (name.startsWith("iosX64", ignoreCase = true)) {
+    if (name.contains("iosX64", ignoreCase = true)) {
         resolutionStrategy.dependencySubstitution {
             substitute(module("org.jetbrains.androidx.lifecycle:lifecycle-viewmodel"))
                 .using(module("androidx.lifecycle:lifecycle-viewmodel:2.9.4"))
