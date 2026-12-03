@@ -5,7 +5,13 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["v*", "ios-v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "iOS release version (e.g. 0.1.0) — updates Package.swift, tags ios-v<version>, publishes Release"
+        required: true
+        type: string
 
 concurrency:
   group: mobile-${{ github.ref }}
@@ -13,6 +19,7 @@ concurrency:
 
 jobs:
   android:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -84,18 +91,176 @@ jobs:
           path: androidApp/build/outputs/bundle/release/*.aab
 
   ios:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
         with:
           distribution: zulu
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Shared tests on iOS simulator + XCFramework for the iOS developer
+      - name: Print Xcode & Swift versions
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Shared tests on iOS simulator + static XCFramework (arm64, simulatorArm64, x64)
         run: ./gradlew :shared:iosSimulatorArm64Test :shared:assembleSharedXCFramework
+      - name: Verify XCFramework slices with lipo -info
+        run: |
+          set -euo pipefail
+          echo "### XCFramework slices (\`lipo -info\`)" >> "$GITHUB_STEP_SUMMARY"
+          find shared/build/XCFrameworks/release/Shared.xcframework -type f -name "Shared" | sort | while read -r bin; do
+            INFO=$(lipo -info "$bin")
+            echo "$INFO"
+            echo "- \`$INFO\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Run SwiftPM iOS Simulator smoke test (iosSmoke)
+        working-directory: iosSmoke
+        run: |
+          set -euo pipefail
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)['devices']
+          for rt, devs in sorted(data.items(), reverse=True):
+              if 'iOS' in rt:
+                  for d in devs:
+                      if d.get('isAvailable') and 'iPhone' in d.get('name', ''):
+                          print(d['udid'])
+                          sys.exit(0)
+          sys.exit(1)
+          ")
+          echo "Running iosSmoke on iOS Simulator UDID: $SIM_ID"
+          xcodebuild -list
+          xcodebuild test \
+            -scheme IosSmoke-Package \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -derivedDataPath .derivedData
+      - name: Package XCFramework zip and compute SPM checksum
+        id: package_xcf
+        run: |
+          set -euo pipefail
+          OUT_DIR="shared/build/XCFrameworks/release"
+          (cd "$OUT_DIR" && zip -r -y Shared.xcframework.zip Shared.xcframework)
+          CHECKSUM=$(swift package compute-checksum "$OUT_DIR/Shared.xcframework.zip")
+          echo "$CHECKSUM" > "$OUT_DIR/Shared.xcframework.zip.sha256"
+          echo "checksum=$CHECKSUM" >> "$GITHUB_OUTPUT"
+          echo "### Shared.xcframework.zip" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **SPM Checksum:** \`$CHECKSUM\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: Shared.xcframework
-          path: shared/build/XCFrameworks/release/Shared.xcframework
+          name: Shared.xcframework.zip
+          path: |
+            shared/build/XCFrameworks/release/Shared.xcframework.zip
+            shared/build/XCFrameworks/release/Shared.xcframework.zip.sha256
+      - name: Rewrite Package.swift, tag ios-v<version>, publish Release, and verify checksum
+        if: (github.event_name == 'workflow_dispatch' && inputs.version != '') || startsWith(github.ref, 'refs/tags/ios-v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          CHECKSUM: ${{ steps.package_xcf.outputs.checksum }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="shared/build/XCFrameworks/release"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            VERSION="${INPUT_VERSION#ios-v}"
+            TAG="ios-v$VERSION"
+          else
+            TAG="$REF_NAME"
+            VERSION="${TAG#ios-v}"
+          fi
+          URL="https://github.com/$REPO/releases/download/$TAG/Shared.xcframework.zip"
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            sed 's/^  //' > Package.swift <<EOF
+            // swift-tools-version: 5.9
+            // Raqamli Inventar — Shared KMP XCFramework Swift Package ($TAG).
+            //
+            // Consumption options for the iOS developer (see docs/ios/HANDOFF.md and docs/ios/BUILD.md):
+            // 1. Remote release binary (default below): add this repo URL in Xcode with Exact Version \`$TAG\`.
+            // 2. Local macOS build: comment out the remote target and uncomment the local \`path:\` target.
+
+            import PackageDescription
+
+            let package = Package(
+                name: "Shared",
+                platforms: [
+                    // TZ §9.2: iOS 15 and above.
+                    .iOS(.v15),
+                ],
+                products: [
+                    .library(
+                        name: "Shared",
+                        targets: ["Shared"]
+                    ),
+                ],
+                targets: [
+                    .binaryTarget(
+                        name: "Shared",
+                        url: "$URL",
+                        checksum: "$CHECKSUM"
+                    ),
+                    // Local development alternative (after \`./gradlew :shared:assembleSharedXCFramework\` on macOS):
+                    // .binaryTarget(
+                    //     name: "Shared",
+                    //     path: "shared/build/XCFrameworks/release/Shared.xcframework"
+                    // ),
+                ]
+            )
+          EOF
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add Package.swift
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(ios): publish $TAG Package.swift checksum"
+              git push origin "HEAD:$REF_NAME"
+            fi
+            git tag -f "$TAG" HEAD
+            git push origin "refs/tags/$TAG"
+          fi
+
+          NOTES=$(cat <<EOF
+          Shared KMP static XCFramework for iOS (\`iosArm64\`, \`iosSimulatorArm64\`, \`iosX64\`).
+
+          - **SPM URL:** \`$URL\`
+          - **SPM Checksum:** \`$CHECKSUM\`
+          - In Xcode: **File → Add Package Dependencies…** → \`https://github.com/$REPO\` → Exact Version \`$TAG\`.
+          EOF
+          )
+          VERIFY_AGAINST_BUILT=true
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+              gh release upload "$TAG" \
+                "$OUT_DIR/Shared.xcframework.zip" \
+                "$OUT_DIR/Shared.xcframework.zip.sha256" \
+                --clobber
+            else
+              echo "Release $TAG already exists on tag push; preserving published asset and verifying checksum against Package.swift."
+              VERIFY_AGAINST_BUILT=false
+            fi
+          else
+            gh release create "$TAG" \
+              "$OUT_DIR/Shared.xcframework.zip" \
+              "$OUT_DIR/Shared.xcframework.zip.sha256" \
+              --title "iOS Shared Framework $TAG" \
+              --notes "$NOTES"
+          fi
+
+          # TASK B.3: download released asset, recompute checksum, and verify against Package.swift
+          VERIFY_DIR=$(mktemp -d)
+          gh release download "$TAG" --pattern "Shared.xcframework.zip" --dir "$VERIFY_DIR"
+          DOWNLOADED_CHECKSUM=$(swift package compute-checksum "$VERIFY_DIR/Shared.xcframework.zip")
+          echo "Built checksum:      $CHECKSUM"
+          echo "Downloaded checksum: $DOWNLOADED_CHECKSUM"
+          if [ "$VERIFY_AGAINST_BUILT" = "true" ]; then
+            test "$DOWNLOADED_CHECKSUM" = "$CHECKSUM"
+          fi
+          grep -q "checksum: \"$DOWNLOADED_CHECKSUM\"" Package.swift
+          echo "Verified: downloaded release asset checksum matches Package.swift"

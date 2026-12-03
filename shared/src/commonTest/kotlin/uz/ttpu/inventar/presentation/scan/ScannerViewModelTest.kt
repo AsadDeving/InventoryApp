@@ -13,6 +13,7 @@ import uz.ttpu.inventar.domain.scan.ScanSession
 import uz.ttpu.inventar.domain.scan.ScanSource
 import uz.ttpu.inventar.domain.scan.ScanTarget
 import uz.ttpu.inventar.platform.ScanFeedback
+import uz.ttpu.inventar.platform.ScannerStatus
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -87,5 +88,26 @@ class ScannerViewModelTest {
     fun cameraBurstOfSameCodeProducesOneBeep() {
         repeat(5) { vm.onCameraCode("https://inventar.ttpu.uz/a/A1") }
         assertEquals(listOf("ok"), feedback.events)
+    }
+
+    @Test
+    fun cameraStatusUpdatesStateAndDisablesTorchWhenNotReady() {
+        assertEquals(ScannerStatus.Ready, vm.state.value.cameraStatus)
+        vm.toggleTorch()
+        assertTrue(vm.state.value.torchOn)
+
+        vm.onCameraStatusChanged(ScannerStatus.PermissionDenied)
+        assertEquals(ScannerStatus.PermissionDenied, vm.state.value.cameraStatus)
+        assertFalse(vm.state.value.torchOn)
+        vm.toggleTorch()
+        assertFalse(vm.state.value.torchOn, "torch stays off when camera permission is denied")
+
+        vm.onCameraStatusChanged(ScannerStatus.Unavailable)
+        assertEquals(ScannerStatus.Unavailable, vm.state.value.cameraStatus)
+
+        vm.onCameraStatusChanged(ScannerStatus.Ready)
+        assertEquals(ScannerStatus.Ready, vm.state.value.cameraStatus)
+        vm.toggleTorch()
+        assertTrue(vm.state.value.torchOn)
     }
 }

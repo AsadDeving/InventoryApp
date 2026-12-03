@@ -18,25 +18,41 @@ import uz.ttpu.inventar.presentation.login.LoginViewModel
 import uz.ttpu.inventar.presentation.root.RootViewModel
 import uz.ttpu.inventar.presentation.scan.ScannerViewModel
 import uz.ttpu.inventar.data.remote.ApiConfig
+import uz.ttpu.inventar.platform.AssumeOnline
+import uz.ttpu.inventar.platform.Connectivity
 import uz.ttpu.inventar.platform.KeychainSecureStore
+import uz.ttpu.inventar.platform.LabelPrinter
+import uz.ttpu.inventar.platform.NoPrinter
+import uz.ttpu.inventar.platform.NoSigner
 import uz.ttpu.inventar.platform.ScanFeedback
+import uz.ttpu.inventar.platform.Scanner
 import uz.ttpu.inventar.platform.SecureStore
+import uz.ttpu.inventar.platform.Signer
 import kotlin.reflect.KClass
 import uz.ttpu.inventar.domain.movement.MovementKind
 
 /**
- * Call once from the iOS app's `init` (see docs/ios-integration.md).
- * Swift has no default arguments or reified generics, so iOS gets plain functions.
+ * Call once from the iOS app's `init` (see docs/ios-integration.md and docs/ios/BUILD.md).
+ * Swift has no Kotlin default arguments or reified generics, so iOS gets plain overloads.
  *
- * Hardware/camera scans are not a stream on iOS: Swift calls `viewModel.onScan(...)` /
- * `onCameraCode(...)` directly from the screen that is visible.
+ * [scanFeedback] accepts either `Haptics` (preferred, extends `ScanFeedback`) or `ScanFeedback`.
  */
 fun initKoinIos(
     baseUrl: String,
     appVersion: String,
     qrDomains: List<String>,
     scanFeedback: ScanFeedback,
-) = initKoinIos(baseUrl, appVersion, qrDomains, scanFeedback, uz.ttpu.inventar.platform.AssumeOnline)
+) = initKoinIos(
+    baseUrl = baseUrl,
+    appVersion = appVersion,
+    qrDomains = qrDomains,
+    scanFeedback = scanFeedback,
+    connectivity = AssumeOnline,
+    secureStore = null,
+    signer = null,
+    labelPrinter = null,
+    scanner = null,
+)
 
 /**
  * K4.5: same as above plus a real network watcher (Swift class implementing `Connectivity`
@@ -47,17 +63,53 @@ fun initKoinIos(
     appVersion: String,
     qrDomains: List<String>,
     scanFeedback: ScanFeedback,
-    connectivity: uz.ttpu.inventar.platform.Connectivity,
+    connectivity: Connectivity,
+) = initKoinIos(
+    baseUrl = baseUrl,
+    appVersion = appVersion,
+    qrDomains = qrDomains,
+    scanFeedback = scanFeedback,
+    connectivity = connectivity,
+    secureStore = null,
+    signer = null,
+    labelPrinter = null,
+    scanner = null,
+)
+
+/**
+ * Full iOS entry point accepting Swift implementations of all `commonMain/platform` interfaces:
+ * - [scanFeedback]: `Haptics` or `ScanFeedback` (FT-14.4)
+ * - [connectivity]: `NWPathMonitor`-backed [Connectivity] (K4.3, FT-14.5)
+ * - [secureStore]: optional custom Keychain [SecureStore]; pass `null` to use built-in [KeychainSecureStore]
+ * - [signer]: optional E-IMZO [Signer]; pass `null` to use [NoSigner]
+ * - [labelPrinter]: optional Bluetooth/MFi [LabelPrinter]; pass `null` to use [NoPrinter]
+ * - [scanner]: optional unified [Scanner] stream; pass `null` if screens forward scans directly
+ */
+fun initKoinIos(
+    baseUrl: String,
+    appVersion: String,
+    qrDomains: List<String>,
+    scanFeedback: ScanFeedback,
+    connectivity: Connectivity,
+    secureStore: SecureStore?,
+    signer: Signer?,
+    labelPrinter: LabelPrinter?,
+    scanner: Scanner?,
 ) {
     initKoin(
         extraModules = listOf(
             module {
-                single<SecureStore> { KeychainSecureStore() }
+                single<SecureStore> { secureStore ?: KeychainSecureStore() }
                 single { ApiConfig(baseUrl = baseUrl, appVersion = appVersion) }
                 single { ScanConfig(qrDomains.toSet()) }
                 single { scanFeedback }
                 single<app.cash.sqldelight.db.SqlDriver> { uz.ttpu.inventar.data.local.openIosDatabase() }
-                single<uz.ttpu.inventar.platform.Connectivity> { connectivity }
+                single<Connectivity> { connectivity }
+                single<Signer> { signer ?: NoSigner }
+                single<LabelPrinter> { labelPrinter ?: NoPrinter }
+                if (scanner != null) {
+                    single<Scanner> { scanner }
+                }
             },
         ),
     )

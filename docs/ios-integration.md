@@ -1,14 +1,16 @@
 # iOS integration guide (K2.5, updated for M3–M4 in K4.5)
 
+> **Start here for MVP:** See [docs/ios/HANDOFF.md](ios/HANDOFF.md) (one-page quickstart) and [docs/ios/IOS_REMAINING_WORK.md](ios/IOS_REMAINING_WORK.md) (full SwiftUI screen & protocol checklist).
+
 This is for the iOS developer: how to use the shared Kotlin module from SwiftUI. All business
 logic lives in Kotlin. The iOS app draws screens, talks to hardware, and forwards events.
 
 ## 1. Get the framework
 
-- CI builds `Shared.xcframework` on every PR and on `main`. It's in the run's artifacts (`Shared.xcframework`).
+- **Recommended (SPM):** Add `https://github.com/AsadDeving/InventoryApp` in Xcode with Exact Version `ios-v0.1.0` (see [docs/ios/BUILD.md](ios/BUILD.md)).
+- CI builds `Shared.xcframework.zip` on every PR and on `main` (`macos-15`, Xcode `16.4`).
 - Or build it locally on a Mac: `./gradlew :shared:assembleSharedXCFramework`; the output is in `shared/build/XCFrameworks/release/`.
-- Add it to the Xcode project (Embed: *Do Not Embed*, because it is a static framework).
-- **SKIE** (Touchlab) is applied, so the framework already contains Swift-friendly APIs:
+- **SKIE** (`0.10.15`, Touchlab) is applied, so the framework already contains Swift-friendly APIs:
   - a `StateFlow` becomes an `AsyncSequence`;
   - sealed classes become Swift enums through `onEnum(of:)`;
   - `suspend` functions become `async`.
@@ -17,31 +19,41 @@ logic lives in Kotlin. The iOS app draws screens, talks to hardware, and forward
 
 ```swift
 import Shared
+import SwiftUI
 
 @main
 struct InventarApp: App {
     init() {
-        InitKoinIosKt.doInitKoinIos(
-            baseUrl: "http://192.168.1.10:4010/",          // Prism mock on the laptop (dev)
-            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0",
+        KoinIosKt.doInitKoinIos(
+            baseUrl: "http://127.0.0.1:4010/",   // Simulator; on real iPhone use http://<mac-lan-ip>:4010/
+            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0",
             qrDomains: ["inventar.ttpu.uz"],
-            scanFeedback: IosScanFeedback()
+            scanFeedback: IosHaptics(),          // implements Haptics (: ScanFeedback) — MVP
+            connectivity: IosConnectivity(),     // wraps NWPathMonitor — MVP
+            secureStore: nil,                    // nil -> built-in KeychainSecureStore (MVP)
+            signer: nil,                         // nil -> NoSigner (E-IMZO is later)
+            labelPrinter: nil,                   // nil -> NoPrinter (Bluetooth printer is later)
+            scanner: nil                         // nil -> screens forward scans & cameraStatus directly (MVP)
         )
     }
-    var body: some Scene { WindowGroup { RootView() } }
+
+    var body: some Scene {
+        WindowGroup { RootView() }
+    }
 }
 ```
 
-`ScanFeedback` is a Kotlin interface, so it arrives in Swift as a protocol (FT-14.4):
+`Haptics` (extending `ScanFeedback`) is a Kotlin interface, so it arrives in Swift as a protocol (FT-14.4):
 
 ```swift
 import AudioToolbox
 import UIKit
+import Shared
 
-final class IosScanFeedback: ScanFeedback {
-    func success() { AudioServicesPlaySystemSound(1057); UIImpactFeedbackGenerator(style: .light).impactOccurred() }
-    func warning() { AudioServicesPlaySystemSound(1053); UINotificationFeedbackGenerator().notificationOccurred(.warning) }
-    func error()   { AudioServicesPlaySystemSound(1073); UINotificationFeedbackGenerator().notificationOccurred(.error) }
+final class IosHaptics: Haptics {
+    func success() { DispatchQueue.main.async { AudioServicesPlaySystemSound(1057); UIImpactFeedbackGenerator(style: .light).impactOccurred() } }
+    func warning() { DispatchQueue.main.async { AudioServicesPlaySystemSound(1053); UINotificationFeedbackGenerator().notificationOccurred(.warning) } }
+    func error()   { DispatchQueue.main.async { AudioServicesPlaySystemSound(1073); UINotificationFeedbackGenerator().notificationOccurred(.error) } }
 }
 ```
 
@@ -82,7 +94,7 @@ The same pattern works for every screen:
 | App root | `scope.root()` | `SessionState` (Checking / LoggedOut / LoggedIn) | `onAppForegrounded()`, `onUserInteraction()`, `logout()` |
 | Login | `scope.login()` | `LoginUiState` | `onUsernameChanged`, `onPasswordChanged`, `onCodeChanged`, `submit`, `backToCredentials` |
 | Home | `scope.home()` | `HomeUiState` | — |
-| Scan | `scope.scanner()` | `ScannerUiState` | `onCameraCode`, `onScan`, `setMode`, `toggleTorch`, `onManualInputChanged`, `submitManual` |
+| Scan | `scope.scanner()` | `ScannerUiState` | `onCameraCode`, `onCameraStatusChanged`, `onScan`, `setMode`, `toggleTorch`, `onManualInputChanged`, `submitManual` |
 | Item card | `scope.itemCard()` | `ItemCardUiState` | `open(target)`, `choose`, `retry`, `close` |
 | Label verification | `scope.labelVerification()` | `LabelVerificationUiState` | `select`, `onCameraCode`, `onScan`, `retry` |
 | Initial labeling | `scope.initialLabeling()` | `InitialLabelingUiState` | `onCameraCode`, `onScan`, `onQueryChanged`, `link`, `markExtra`, `review`, `submit` |
@@ -151,15 +163,15 @@ final class IosConnectivity: Connectivity {
         monitor.start(queue: .global())
     }
 }
-// InitKoinIosKt.doInitKoinIos(baseUrl:…, appVersion:…, qrDomains:…, scanFeedback:…, connectivity: IosConnectivity())
+// Passed via KoinIosKt.doInitKoinIos(..., connectivity: IosConnectivity(), ...)
 ```
 
-- Background upload: register a `BGProcessingTask` (requires network) and call `InitKoinIosKt.syncOutboxNow { ok in task.setTaskCompleted(success: ok.boolValue) }`.
+- Background upload: register a `BGProcessingTask` (requires network) and call `KoinIosKt.syncOutboxNow { ok in task.setTaskCompleted(success: ok.boolValue) }`.
 
-### Push (K3.6)
+### Push (K3.6 — *later / post-MVP*)
 
-- After APNs/FCM gives a token: `InitKoinIosKt.onPushToken(token:)`.
-- On a notification tap: `InitKoinIosKt.onPushOpened(data:)` with `userInfo` converted to `[String: String]`. The shell ViewModel's `destination` then says where to go (`Tasks`, `MyProperty`, `Item(itemId)`, `CountingSession(sessionId)`); call `consumed()` after navigating.
+- After APNs/FCM gives a token: `KoinIosKt.onPushToken(token:)`.
+- On a notification tap: `KoinIosKt.onPushOpened(data:)` with `userInfo` converted to `[String: String]`. The shell ViewModel's `destination` then says where to go (`Tasks`, `MyProperty`, `Item(itemId)`, `CountingSession(sessionId)`); call `consumed()` after navigating.
 - Payload fields: `type` (FT-13.x event name), optional `itemId`, `sessionId`, `title`, `body`.
 
 ## 8. M5, Profile & Public QR screens

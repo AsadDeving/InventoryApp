@@ -10,12 +10,14 @@ import uz.ttpu.inventar.domain.scan.ScanOutcome
 import uz.ttpu.inventar.domain.scan.ScanSession
 import uz.ttpu.inventar.domain.scan.ScanSource
 import uz.ttpu.inventar.platform.ScanFeedback
+import uz.ttpu.inventar.platform.ScannerStatus
 
 /** Bottom segmented control on Figma 15:1050: Kamera · Qo'l skaneri · Raqam bo'yicha. */
 enum class ScanMode { CAMERA, HARDWARE, MANUAL }
 
 data class ScannerUiState(
     val mode: ScanMode = ScanMode.CAMERA,
+    val cameraStatus: ScannerStatus = ScannerStatus.Ready,
     val torchOn: Boolean = false,
     val manualInput: String = "",
     /** Latest meaningful result for the bottom sheet; null before the first scan. */
@@ -45,8 +47,21 @@ class ScannerViewModel(
         it.copy(mode = mode, torchOn = it.torchOn && mode == ScanMode.CAMERA)
     }
 
-    /** FT-14.3: torch for dark storerooms. */
-    fun toggleTorch() = _state.update { it.copy(torchOn = !it.torchOn && it.mode == ScanMode.CAMERA) }
+    /** FT-14.3: torch for dark storerooms. Only enabled while in camera mode and camera is ready. */
+    fun toggleTorch() = _state.update {
+        it.copy(torchOn = !it.torchOn && it.mode == ScanMode.CAMERA && it.cameraStatus == ScannerStatus.Ready)
+    }
+
+    /**
+     * Reports camera availability from the platform UI (e.g. Swift AVFoundation permission check)
+     * when `scanner` is not wired as a continuous stream in Koin. Turns torch off if not Ready.
+     */
+    fun onCameraStatusChanged(status: ScannerStatus) = _state.update {
+        it.copy(
+            cameraStatus = status,
+            torchOn = it.torchOn && status == ScannerStatus.Ready,
+        )
+    }
 
     fun onManualInputChanged(value: String) = _state.update { it.copy(manualInput = value) }
 
