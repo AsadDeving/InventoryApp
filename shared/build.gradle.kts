@@ -111,3 +111,17 @@ kover {
         }
     }
 }
+
+// K1.1 (Intel Mac iosX64): org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.11.0 (and 2.9.6 pulled
+// transitively by koin-core-viewmodel:4.2.2) does not publish an iosx64 variant, whereas Google's
+// androidx.lifecycle:lifecycle-viewmodel:2.9.4 does. Substitute only on iosX64 configurations so Android,
+// iosArm64, and iosSimulatorArm64 stay untouched.
+configurations.configureEach {
+    if (name.startsWith("iosX64", ignoreCase = true)) {
+        resolutionStrategy.dependencySubstitution {
+            substitute(module("org.jetbrains.androidx.lifecycle:lifecycle-viewmodel"))
+                .using(module("androidx.lifecycle:lifecycle-viewmodel:2.9.4"))
+                .because("JetBrains lifecycle-viewmodel 2.11.0 / 2.9.6 lacks an iosx64 variant; androidx.lifecycle:lifecycle-viewmodel:2.9.4 publishes iosx64")
+        }
+    }
+}
